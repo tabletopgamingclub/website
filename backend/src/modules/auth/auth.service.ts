@@ -1,6 +1,7 @@
 import { AppError } from "../../errors/app-error.js";
 import { verifyPassword } from "../../lib/password/index.js";
 import { prisma } from "../../lib/prisma.js";
+import type { UserRole } from "../../lib/roles.js";
 import { signAccessToken } from "../../lib/token/index.js";
 
 const DUMMY_PASSWORD_HASH =
@@ -15,6 +16,7 @@ export interface PublicUser {
   id: string;
   username: string;
   name: string;
+  role: UserRole;
 }
 
 export interface LoginResult {
@@ -41,6 +43,7 @@ export async function login({ username, password }: LoginInput): Promise<LoginRe
       id: user.id,
       username: user.username,
       name: user.name,
+      role: user.role,
     },
   };
 }
