@@ -1,0 +1,5 @@
+-- AlterEnum
+ALTER TYPE "Role" RENAME VALUE 'SOCIO' TO 'MEMBER';
+
+-- AlterTable
+ALTER TABLE "users" ALTER COLUMN "role" SET DEFAULT 'MEMBER';

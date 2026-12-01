@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { ROLE_LABELS } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
 import { logoutAction } from "./actions";
 
@@ -22,6 +23,7 @@ export default async function ProfilePage() {
         <p className="text-sm uppercase tracking-wide opacity-60">Mi perfil</p>
         <h1 className="mt-2 text-3xl font-semibold">Hola, {user.name}</h1>
         <p className="mt-2 text-sm opacity-70">Usuario: {user.username}</p>
+        <p className="mt-1 text-sm opacity-70">Rol: {ROLE_LABELS[user.role]}</p>
 
         <div className="mt-8 flex items-center gap-4">
           <form action={logoutAction}>

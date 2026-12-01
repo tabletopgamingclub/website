@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Club Lúdico",
-  description: "Gestión de socios, juegos, reservas y actividades del club.",
+  description: "Gestión de miembros, juegos, reservas y actividades del club.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
