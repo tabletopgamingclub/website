@@ -87,7 +87,7 @@ Los secretos de access y refresh deben ser distintos; generá cada uno con `open
 Al arrancar, si no existe ningún usuario con rol `ADMIN`, el backend crea uno con `DEFAULT_ADMIN_USERNAME`, `DEFAULT_ADMIN_NAME` y `DEFAULT_ADMIN_PASSWORD`, con la contraseña hasheada con Argon2id.
 
 - Si ya existe un `ADMIN`, no se crea otro ni se modifica el existente, y las tres variables pueden faltar.
-- Si no hay `ADMIN` y falta alguna variable, o el usuario indicado ya existe como `SOCIO`, el arranque falla con un mensaje que indica qué corregir.
+- Si no hay `ADMIN` y falta alguna variable, o el usuario indicado ya existe como `MEMBER`, el arranque falla con un mensaje que indica qué corregir.
 - Cambiar `DEFAULT_ADMIN_PASSWORD` después de creado el administrador no cambia su contraseña.
 
 ## Endpoints

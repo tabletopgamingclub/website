@@ -1,6 +1,6 @@
 # Tabletop Gaming Club
 
-Aplicación web para la gestión de las actividades de un club de juegos de mesa: socios, ingenios (salas de juego), reservas de juegos y calendario de actividades. Desarrollada como proyecto de una materia de la facultad y pensada para uso real por las personas del club.
+Aplicación web para la gestión de las actividades de un club de juegos de mesa: miembros, ingenios (salas de juego), reservas de juegos y calendario de actividades. Desarrollada como proyecto de una materia de la facultad y pensada para uso real por las personas del club.
 
 ## Tecnologías
 
