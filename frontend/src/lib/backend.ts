@@ -33,3 +33,52 @@ export async function getProfileRequest(token: string): Promise<AuthenticatedUse
 export function isUnauthorizedError(error: unknown): boolean {
   return axios.isAxiosError(error) && error.response?.status === 401;
 }
+
+export interface UpdateProfileInput {
+  name: string;
+  username: string;
+}
+
+export async function updateProfileRequest(
+  token: string,
+  input: UpdateProfileInput,
+): Promise<AuthenticatedUser> {
+  const response = await api.patch<AuthenticatedUser>("/profile", input, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data;
+}
+
+interface ApiErrorBody {
+  error?: { code?: string; message?: string; details?: unknown };
+}
+
+export interface ApiError {
+  status: number;
+  message?: string;
+  fieldErrors?: Record<string, string>;
+}
+
+function isStringRecord(value: unknown): value is Record<string, string> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    Object.values(value).every((item) => typeof item === "string")
+  );
+}
+
+export function getApiError(error: unknown): ApiError | null {
+  if (!axios.isAxiosError<ApiErrorBody>(error) || !error.response) {
+    return null;
+  }
+
+  const { status, data } = error.response;
+  const details = data?.error?.details;
+
+  return {
+    status,
+    message: data?.error?.message,
+    fieldErrors: isStringRecord(details) ? details : undefined,
+  };
+}

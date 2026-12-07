@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ROLE_LABELS } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
 import { logoutAction } from "./actions";
+import { EditProfileForm } from "./edit-profile-form";
 
 export const metadata: Metadata = {
   title: "Mi perfil | Club Lúdico",
@@ -24,7 +25,10 @@ export default async function ProfilePage() {
         <h1 className="mt-2 text-3xl font-semibold">Hola, {user.name}</h1>
         <p className="mt-2 text-sm opacity-70">Usuario: {user.username}</p>
         <p className="mt-1 text-sm opacity-70">Rol: {ROLE_LABELS[user.role]}</p>
-
+        <div className="mt-6 border-t border-black/10 pt-6 dark:border-white/15">
+          <h2 className="mb-4 text-lg font-semibold">Editar perfil</h2>
+          <EditProfileForm name={user.name} username={user.username} />
+        </div>
         <div className="mt-8 flex items-center gap-4">
           <form action={logoutAction}>
             <button
