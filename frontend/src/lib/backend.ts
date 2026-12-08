@@ -16,6 +16,14 @@ export interface LoginResponse {
   user: AuthenticatedUser;
 }
 
+export interface AdminUser {
+  id: string;
+  username: string;
+  name: string;
+  role: UserRole;
+  createdAt: string;
+}
+
 export async function loginRequest(username: string, password: string): Promise<LoginResponse> {
   const response = await api.post<LoginResponse>("/auth/login", { username, password });
 
@@ -30,6 +38,18 @@ export async function getProfileRequest(token: string): Promise<AuthenticatedUse
   return response.data;
 }
 
+export async function getAdminUsersRequest(token: string): Promise<AdminUser[]> {
+  const response = await api.get<{ users: AdminUser[] }>("/admin/users", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data.users;
+}
+
 export function isUnauthorizedError(error: unknown): boolean {
   return axios.isAxiosError(error) && error.response?.status === 401;
+}
+
+export function isForbiddenError(error: unknown): boolean {
+  return axios.isAxiosError(error) && error.response?.status === 403;
 }
