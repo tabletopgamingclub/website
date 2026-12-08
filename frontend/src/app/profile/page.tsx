@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { logoutAction } from "@/app/actions";
 import { isAdmin, ROLE_LABELS } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
-import { logoutAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Mi perfil | Club Lúdico",
