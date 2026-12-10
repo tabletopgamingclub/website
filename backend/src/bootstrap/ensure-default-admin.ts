@@ -1,9 +1,10 @@
 import { env } from "../config/env.js";
 import { logger } from "../lib/logger.js";
 import { hashPassword } from "../lib/password/index.js";
-import { prisma } from "../lib/prisma.js";
 import { ROLES } from "../lib/roles.js";
 import { validatePassword, validateUsername } from "../modules/auth/auth.validation.js";
+import { DuplicateUsernameError } from "../modules/users/user.errors.js";
+import type { UserRepository } from "../modules/users/user.repository.js";
 
 interface DefaultAdminConfig {
   username: string;
@@ -11,54 +12,45 @@ interface DefaultAdminConfig {
   password: string;
 }
 
-export async function ensureDefaultAdmin(): Promise<void> {
-  if (await adminExists()) {
-    logger.debug("Ya existe un administrador; no se crea el inicial.");
-    return;
-  }
-
-  const { username, name, password } = parseDefaultAdminConfig(env.defaultAdmin);
-
-  const existingUser = await prisma.user.findUnique({
-    where: { username },
-    select: { role: true },
-  });
-
-  if (existingUser) {
-    throw new Error(
-      `No se pudo crear el administrador inicial: el usuario "${username}" ya existe con rol ${existingUser.role}. Elegí otro valor para DEFAULT_ADMIN_USERNAME.`,
-    );
-  }
-
-  const passwordHash = await hashPassword(password);
-
-  try {
-    await prisma.user.create({
-      data: { username, name, passwordHash, role: ROLES.admin },
-      select: { id: true },
-    });
-  } catch (error) {
-    if (getErrorCode(error) === "P2002" && (await adminExists())) {
-      logger.debug("Otra instancia creó el administrador inicial.");
+export function createEnsureDefaultAdmin(users: UserRepository) {
+  return async function ensureDefaultAdmin(): Promise<void> {
+    if (await users.existsAdmin()) {
+      logger.debug("Ya existe un administrador; no se crea el inicial.");
       return;
     }
 
-    throw new Error(
-      `No se pudo crear el administrador inicial (código ${getErrorCode(error) ?? "desconocido"}).`,
-      { cause: error },
-    );
-  }
+    const { username, name, password } = parseDefaultAdminConfig(env.defaultAdmin);
 
-  logger.info({ username }, "Se creó el administrador inicial.");
-}
+    const existingUser = await users.findByUsername(username);
 
-async function adminExists(): Promise<boolean> {
-  const admin = await prisma.user.findFirst({
-    where: { role: ROLES.admin },
-    select: { id: true },
-  });
+    if (existingUser) {
+      throw new Error(
+        `No se pudo crear el administrador inicial: el usuario "${username}" ya existe con rol ${existingUser.role}. Elegí otro valor para DEFAULT_ADMIN_USERNAME.`,
+      );
+    }
 
-  return admin !== null;
+    const passwordHash = await hashPassword(password);
+
+    try {
+      await users.create({ username, name, passwordHash, role: ROLES.admin });
+    } catch (error) {
+      if (error instanceof DuplicateUsernameError) {
+        if (await users.existsAdmin()) {
+          logger.debug("Otra instancia creó el administrador inicial.");
+          return;
+        }
+
+        throw new Error(
+          `No se pudo crear el administrador inicial: el usuario "${username}" ya existe. Elegí otro valor para DEFAULT_ADMIN_USERNAME.`,
+          { cause: error },
+        );
+      }
+
+      throw new Error("No se pudo crear el administrador inicial.", { cause: error });
+    }
+
+    logger.info({ username }, "Se creó el administrador inicial.");
+  };
 }
 
 function parseDefaultAdminConfig({
@@ -93,14 +85,4 @@ function parseDefaultAdminConfig({
   }
 
   return { username, name, password };
-}
-
-function getErrorCode(error: unknown): string | undefined {
-  if (typeof error === "object" && error !== null && "code" in error) {
-    const { code } = error;
-
-    return typeof code === "string" ? code : undefined;
-  }
-
-  return undefined;
 }

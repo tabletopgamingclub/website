@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 
 import { app } from "./app.js";
-import { ensureDefaultAdmin } from "./bootstrap/ensure-default-admin.js";
+import { ensureDefaultAdmin } from "./container.js";
 import { env } from "./config/env.js";
 import { logger } from "./lib/logger.js";
 import { prisma } from "./lib/prisma.js";
