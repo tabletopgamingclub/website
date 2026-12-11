@@ -1,5 +1,5 @@
 import { AppError } from "../../errors/app-error.js";
-import type { CreateEventInput } from "./events.service.js";
+import type { CreateEventInput } from "./event.js";
 
 const TITLE_MAX_LENGTH = 120;
 const DESCRIPTION_MAX_LENGTH = 1000;
