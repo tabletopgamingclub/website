@@ -53,3 +53,70 @@ export function isUnauthorizedError(error: unknown): boolean {
 export function isForbiddenError(error: unknown): boolean {
   return axios.isAxiosError(error) && error.response?.status === 403;
 }
+
+export interface EventSummary {
+  id: string;
+  title: string;
+  description: string | null;
+  date: string;
+  createdAt: string;
+  author: { id: string; name: string };
+}
+
+export interface CreateEventInput {
+  title: string;
+  description: string;
+  date: string;
+}
+
+export async function getEventsRequest(token: string): Promise<EventSummary[]> {
+  const response = await api.get<{ events: EventSummary[] }>("/events", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data.events;
+}
+
+export async function createEventRequest(
+  token: string,
+  input: CreateEventInput,
+): Promise<EventSummary> {
+  const response = await api.post<EventSummary>("/events", input, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data;
+}
+
+interface ApiErrorBody {
+  error?: { code?: string; message?: string; details?: unknown };
+}
+
+export interface ApiError {
+  status: number;
+  message?: string;
+  fieldErrors?: Record<string, string>;
+}
+
+function isStringRecord(value: unknown): value is Record<string, string> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    Object.values(value).every((item) => typeof item === "string")
+  );
+}
+
+export function getApiError(error: unknown): ApiError | null {
+  if (!axios.isAxiosError<ApiErrorBody>(error) || !error.response) {
+    return null;
+  }
+
+  const { status, data } = error.response;
+  const details = data?.error?.details;
+
+  return {
+    status,
+    message: data?.error?.message,
+    fieldErrors: isStringRecord(details) ? details : undefined,
+  };
+}
