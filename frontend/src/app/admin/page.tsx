@@ -43,22 +43,21 @@ export default async function AdminPage() {
         <p className="text-sm uppercase tracking-wide opacity-60">Panel de administración</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <h1 className="text-3xl font-semibold">Usuarios del club</h1>
-
-          <div className="flex items-center gap-4">
-            <Link
-              href="/admin/events"
-              className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
-            >
-              Eventos
-            </Link>
-            <Link
-              href="/profile"
-              className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
-            >
-              Volver a mi perfil
-            </Link>
-          </div>
+          <Link
+            href="/profile"
+            className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
+          >
+            Volver a mi perfil
+          </Link>
         </div>
+
+        <Link
+          href="/admin/events"
+          className="mt-6 inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+        >
+          Eventos
+        </Link>
+
         {users.length === 0 ? (
           <p className="mt-8 text-sm opacity-70">Todavía no hay usuarios registrados.</p>
         ) : (
