@@ -1,0 +1,12 @@
+model Penalty {
+  id          String   @id @default(cuid())
+  userId      String
+  appliedById String
+  reason      String
+  startsAt    DateTime @default(now())
+  endsAt      DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
