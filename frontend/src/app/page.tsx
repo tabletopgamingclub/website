@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { SiteHeader } from "@/components/site-header";
 
 export default function Home() {
@@ -11,11 +13,29 @@ export default function Home() {
       </a>
       <SiteHeader />
       <main id="contenido" className="flex flex-1 flex-col">
-        <section className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-16 sm:px-6">
-          <h1 className="text-3xl font-semibold">Club Lúdico</h1>
-          <p className="max-w-2xl text-lg opacity-70">
-            Un lugar para compartir juegos de mesa, conocer gente y organizar actividades del club.
-          </p>
+        <section
+          aria-labelledby="sobre-el-club"
+          className="flex flex-1 items-center px-4 py-16 sm:px-6"
+        >
+          <div className="mx-auto w-full max-w-5xl">
+            <h1
+              id="sobre-el-club"
+              className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl"
+            >
+              Club Lúdico
+            </h1>
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed opacity-70">
+              El Club Lúdico es un espacio para compartir juegos de mesa, organizar actividades y
+              conocer gente con los mismos intereses. Sumate a las próximas juntadas y formá parte
+              de la comunidad.
+            </p>
+            <Link
+              href="/events"
+              className="mt-6 inline-flex min-h-11 w-fit items-center rounded-md bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            >
+              Ver eventos
+            </Link>
+          </div>
         </section>
       </main>
     </>
