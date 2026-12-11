@@ -10,4 +10,5 @@ export interface UserRepository {
   create(data: CreateUserData): Promise<User>;
   update(id: string, data: UpdateUserData): Promise<User>;
   existsAdmin(): Promise<boolean>;
+  changeRole(id: string, role: UserRole): Promise<User>;
 }

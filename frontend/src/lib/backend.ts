@@ -111,6 +111,20 @@ export async function updateProfileRequest(
   return response.data;
 }
 
+export async function updateUserRoleRequest(
+  token: string,
+  userId: string,
+  role: UserRole,
+): Promise<AuthenticatedUser> {
+  const response = await api.patch<AuthenticatedUser>(
+    `/admin/users/${encodeURIComponent(userId)}/role`,
+    { role },
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+
+  return response.data;
+}
+
 interface ApiErrorBody {
   error?: { code?: string; message?: string; details?: unknown };
 }

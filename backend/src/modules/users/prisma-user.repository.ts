@@ -1,10 +1,15 @@
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import { ROLES } from "../../lib/roles.js";
-import { DuplicateUsernameError } from "./user.errors.js";
+import {
+  DuplicateUsernameError,
+  LastAdminError,
+  RoleChangeConflictError,
+  UserNotFoundError,
+} from "./user.errors.js";
 import type { CreateUserData, UpdateUserData, User, UserCredentials, UserSummary } from "./user.js";
 import type { UserRepository } from "./user.repository.js";
 
-type UserClient = Pick<PrismaClient, "user">;
+type UserClient = Pick<PrismaClient, "user" | "$transaction">;
 
 interface UserRow {
   id: string;
@@ -25,8 +30,16 @@ function toSummary(row: UserRow & { createdAt: Date }): UserSummary {
   return { ...toUser(row), createdAt: row.createdAt };
 }
 
+function hasPrismaCode(error: unknown, code: string): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === code;
+}
+
 function isUniqueViolation(error: unknown): boolean {
-  return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
+  return hasPrismaCode(error, "P2002");
+}
+
+function isTransactionConflict(error: unknown): boolean {
+  return hasPrismaCode(error, "P2034");
 }
 
 export class PrismaUserRepository implements UserRepository {
@@ -117,5 +130,42 @@ export class PrismaUserRepository implements UserRepository {
     });
 
     return admin !== null;
+  }
+
+  async changeRole(id: string, role: User["role"]): Promise<User> {
+    try {
+      return await this.prisma.$transaction(
+        async (tx) => {
+          const current = await tx.user.findUnique({ where: { id }, select: { role: true } });
+
+          if (!current) {
+            throw new UserNotFoundError(id);
+          }
+
+          if (current.role === ROLES.admin && role !== ROLES.admin) {
+            const admins = await tx.user.count({ where: { role: ROLES.admin } });
+
+            if (admins <= 1) {
+              throw new LastAdminError();
+            }
+          }
+
+          const user = await tx.user.update({
+            where: { id },
+            data: { role },
+            select: USER_SELECT,
+          });
+
+          return toUser(user);
+        },
+        { isolationLevel: "Serializable" },
+      );
+    } catch (error) {
+      if (isTransactionConflict(error)) {
+        throw new RoleChangeConflictError();
+      }
+
+      throw error;
+    }
   }
 }

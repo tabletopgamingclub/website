@@ -9,8 +9,8 @@ import {
   type AdminUser,
 } from "@/lib/backend";
 import { requireAdmin } from "@/lib/guards";
-import { ROLE_LABELS } from "@/lib/roles";
 import { UserPenaltyControls } from "./user-penalty-controls";
+import { UserRoleSelect } from "./user-role-select";
 
 export const metadata: Metadata = {
   title: "Panel de administración | Club Lúdico",
@@ -91,7 +91,9 @@ export default async function AdminPage() {
                   >
                     <td className="px-4 py-3">{user.name}</td>
                     <td className="px-4 py-3 opacity-80">{user.username}</td>
-                    <td className="px-4 py-3">{ROLE_LABELS[user.role]}</td>
+                    <td className="px-4 py-3">
+                      <UserRoleSelect userId={user.id} userName={user.name} role={user.role} />
+                    </td>
                     <td className="px-4 py-3 opacity-80">
                       {dateFormatter.format(new Date(user.createdAt))}
                     </td>
