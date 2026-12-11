@@ -1,5 +1,6 @@
 import { Router } from "express";
 
+import { activitiesRouter } from "./modules/activities/activities.routes.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { eventsRouter } from "./modules/events/events.routes.js";
@@ -13,3 +14,4 @@ apiRouter.use("/auth", authRouter);
 apiRouter.use("/profile", profileRouter);
 apiRouter.use("/admin", adminRouter);
 apiRouter.use("/events", eventsRouter);
+apiRouter.use("/activities", activitiesRouter);

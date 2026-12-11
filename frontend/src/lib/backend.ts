@@ -104,6 +104,38 @@ export async function updateProfileRequest(
   return response.data;
 }
 
+export interface Activity {
+  id: string;
+  title: string;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateActivityInput {
+  title: string;
+  description: string;
+}
+
+export async function createActivityRequest(
+  token: string,
+  input: CreateActivityInput,
+): Promise<Activity> {
+  const response = await api.post<Activity>("/activities", input, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data;
+}
+
+export async function getOwnActivitiesRequest(token: string): Promise<Activity[]> {
+  const response = await api.get<{ activities: Activity[] }>("/activities/mine", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data.activities;
+}
+
 interface ApiErrorBody {
   error?: { code?: string; message?: string; details?: unknown };
 }
