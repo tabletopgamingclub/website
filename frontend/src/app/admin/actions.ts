@@ -17,15 +17,20 @@ export interface PenaltyActionState {
   success?: boolean;
 }
 
+function getStringField(formData: FormData, key: string): string {
+  const value = formData.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}
+
 export async function applyPenaltyAction(
   _prevState: PenaltyActionState,
   formData: FormData,
 ): Promise<PenaltyActionState> {
   const { token } = await requireAdmin();
 
-  const userId = String(formData.get("userId") ?? "").trim();
-  const reason = String(formData.get("reason") ?? "").trim();
-  const durationDays = Number(formData.get("durationDays"));
+  const userId = getStringField(formData, "userId");
+  const reason = getStringField(formData, "reason");
+  const durationDays = Number(getStringField(formData, "durationDays"));
 
   if (!reason) {
     return { error: "El motivo de la sanción es obligatorio." };
@@ -61,8 +66,8 @@ export async function revokePenaltyAction(
 ): Promise<PenaltyActionState> {
   const { token } = await requireAdmin();
 
-  const userId = String(formData.get("userId") ?? "").trim();
-  const penaltyId = String(formData.get("penaltyId") ?? "").trim();
+  const userId = getStringField(formData, "userId");
+  const penaltyId = getStringField(formData, "penaltyId");
 
   try {
     await revokePenaltyRequest(token, userId, penaltyId);

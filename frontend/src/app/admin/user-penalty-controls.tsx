@@ -19,7 +19,7 @@ export function UserPenaltyControls({
   userName,
   isAdminUser,
   activePenalty,
-}: UserPenaltyControlsProps) {
+}: Readonly<UserPenaltyControlsProps>) {
   const [isOpen, setIsOpen] = useState(false);
   const [applyState, applyAction, applyPending] = useActionState(
     applyPenaltyAction,
@@ -69,10 +69,7 @@ export function UserPenaltyControls({
 
   return (
     <form
-      action={async (formData) => {
-        await applyAction(formData);
-        setIsOpen(false);
-      }}
+      action={applyAction}
       className="flex min-w-60 flex-col gap-2 rounded-lg border border-black/15 p-3 dark:border-white/20"
     >
       <p className="text-xs font-medium">Sancionar a {userName}</p>
