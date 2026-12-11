@@ -92,13 +92,15 @@ Al arrancar, si no existe ningún usuario con rol `ADMIN`, el backend crea uno c
 
 ## Endpoints
 
-| Método | Ruta                | Descripción                                |
-| ------ | ------------------- | ------------------------------------------ |
-| `GET`  | `/api/health`       | Estado del servicio                        |
-| `GET`  | `/api/health/ready` | Estado de la conexión con la base de datos |
-| `POST` | `/api/auth/login`   | Inicia sesión y devuelve un JWT            |
-| `GET`  | `/api/profile`      | Perfil del usuario autenticado             |
-| `GET`  | `/api/admin/users`  | Listado de usuarios (solo `ADMIN`)         |
+| Método | Ruta                   | Descripción                                |
+| ------ | ---------------------- | ------------------------------------------ |
+| `GET`  | `/api/health`          | Estado del servicio                        |
+| `GET`  | `/api/health/ready`    | Estado de la conexión con la base de datos |
+| `POST` | `/api/auth/login`      | Inicia sesión y devuelve un JWT            |
+| `GET`  | `/api/profile`         | Perfil del usuario autenticado             |
+| `GET`  | `/api/admin/users`     | Listado de usuarios (solo `ADMIN`)         |
+| `POST` | `/api/activities`      | Crea una actividad del usuario autenticado |
+| `GET`  | `/api/activities/mine` | Actividades del usuario autenticado        |
 
 ## Scripts
 

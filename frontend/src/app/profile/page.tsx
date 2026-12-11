@@ -35,6 +35,13 @@ export default async function ProfilePage() {
           </Link>
         )}
 
+        <Link
+          href="/profile/activities"
+          className="mt-6 block text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
+        >
+          Mis actividades
+        </Link>
+
         <div className="mt-6 border-t border-black/10 pt-6 dark:border-white/15">
           <EditProfileSection name={user.name} username={user.username} />
         </div>
