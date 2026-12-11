@@ -7,7 +7,5 @@ import { getEvents, postEvent } from "./events.controller.js";
 
 export const eventsRouter = Router();
 
-eventsRouter.use(requireAuth, requireRole(ROLES.admin));
-
 eventsRouter.get("/", getEvents);
-eventsRouter.post("/", postEvent);
+eventsRouter.post("/", requireAuth, requireRole(ROLES.admin), postEvent);
