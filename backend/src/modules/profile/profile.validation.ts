@@ -1,6 +1,6 @@
 import { AppError } from "../../errors/app-error.js";
 import { validateUsername } from "../auth/auth.validation.js";
-import type { UpdateProfileInput } from "./profile.service.js";
+import type { UpdateUserData } from "../users/user.js";
 
 const NAME_MAX_LENGTH = 80;
 
@@ -20,7 +20,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function parseUpdateProfileInput(body: unknown): UpdateProfileInput {
+export function parseUpdateProfileInput(body: unknown): UpdateUserData {
   if (!isRecord(body)) {
     throw new AppError(
       400,

@@ -18,6 +18,7 @@ src/
 ├── app.ts          Composición de Express (sin listen, exportable)
 ├── server.ts       Arranque HTTP y cierre ordenado
 ├── routes.ts       Router raíz montado en /api
+├── container.ts    Composition root: repositorios, servicios y middleware
 ├── config/         Lectura de variables de entorno
 ├── errors/         Errores de aplicación
 ├── lib/            Logger y cliente de Prisma
@@ -27,6 +28,19 @@ src/
 ```
 
 Los módulos exponen un router propio. Para agregar uno, crear `src/modules/<nombre>/` con controlador y rutas, y montarlo en `src/routes.ts`.
+
+## Repositorios y composition root
+
+Los módulos que acceden a datos separan la persistencia del dominio:
+
+- `<entidad>.ts` define la entidad y los tipos de dominio.
+- `<entidad>.repository.ts` declara la interfaz (puerto) que consumen los servicios.
+- `<entidad>.errors.ts` contiene los errores de dominio, sin código HTTP ni de Prisma.
+- `prisma-<entidad>.repository.ts` es el único adaptador que usa `prisma.<modelo>`: concentra los `select`, mapea los resultados a tipos de dominio y traduce errores de Prisma a errores de dominio.
+
+Los adaptadores reciben el cliente de Prisma por constructor, no importan el singleton. Los servicios, middlewares y bootstrap son factories que reciben la interfaz de repositorio; las instancias se arman en `src/container.ts` y controladores, rutas y arranque importan esas instancias desde ahí. Los errores de dominio se traducen a `AppError` en la capa de servicio.
+
+Quedan fuera de esta convención, a propósito, el chequeo de infraestructura de `health.controller.ts` (`$queryRaw`), el ciclo de vida de `server.ts` (`$disconnect`) y el script `prisma/seed.ts`.
 
 ## Esquema de Prisma
 
@@ -40,6 +54,7 @@ No editar `prisma/schema.prisma`: ya no existe. Todo modelo, enum o campo nuevo 
 ## Convenciones
 
 - Mantener la lógica de negocio fuera de los routers y controladores.
+- Depender de interfaces de repositorio en servicios, middlewares y bootstrap; el cableado vive en `src/container.ts`.
 - Lanzar `AppError` para errores esperados con su código HTTP y código de error.
 - No devolver detalles internos en producción; el manejador de errores ya lo resuelve.
 - Leer variables de entorno desde `src/config/env.ts`, no desde `process.env` disperso.
