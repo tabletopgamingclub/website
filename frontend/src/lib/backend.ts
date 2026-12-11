@@ -88,6 +88,22 @@ export async function createEventRequest(
   return response.data;
 }
 
+export interface UpdateProfileInput {
+  name: string;
+  username: string;
+}
+
+export async function updateProfileRequest(
+  token: string,
+  input: UpdateProfileInput,
+): Promise<AuthenticatedUser> {
+  const response = await api.patch<AuthenticatedUser>("/profile", input, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data;
+}
+
 interface ApiErrorBody {
   error?: { code?: string; message?: string; details?: unknown };
 }

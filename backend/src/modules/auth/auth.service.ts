@@ -1,8 +1,8 @@
 import { AppError } from "../../errors/app-error.js";
 import { verifyPassword } from "../../lib/password/index.js";
-import { prisma } from "../../lib/prisma.js";
-import type { UserRole } from "../../lib/roles.js";
-import { signAccessToken } from "../../lib/token/index.js";
+import type { AccessToken } from "../../lib/token/access-token-service.js";
+import type { User } from "../users/user.js";
+import type { UserRepository } from "../users/user.repository.js";
 
 const DUMMY_PASSWORD_HASH =
   "$argon2id$v=19$m=19456,t=2,p=1$jRKFl/spKpc1Lj41cPNt5Q$BNdLw1RHInVJ5rFg+yhFrindQjImrSYRJdylMg2wc0U";
@@ -12,38 +12,36 @@ export interface LoginInput {
   password: string;
 }
 
-export interface PublicUser {
-  id: string;
-  username: string;
-  name: string;
-  role: UserRole;
-}
-
 export interface LoginResult {
   token: string;
   expiresIn: number;
-  user: PublicUser;
+  user: User;
 }
 
-export async function login({ username, password }: LoginInput): Promise<LoginResult> {
-  const user = await prisma.user.findUnique({ where: { username } });
+export interface AuthServiceDependencies {
+  signAccessToken: (userId: string) => Promise<AccessToken>;
+}
 
-  const passwordMatches = await verifyPassword(user?.passwordHash ?? DUMMY_PASSWORD_HASH, password);
-
-  if (!user || !passwordMatches) {
-    throw new AppError(401, "INVALID_CREDENTIALS", "Usuario o contraseña incorrectos.");
-  }
-
-  const { token, expiresIn } = await signAccessToken(user.id);
-
+export function createAuthService(
+  users: UserRepository,
+  { signAccessToken }: AuthServiceDependencies,
+) {
   return {
-    token,
-    expiresIn,
-    user: {
-      id: user.id,
-      username: user.username,
-      name: user.name,
-      role: user.role,
+    async login({ username, password }: LoginInput): Promise<LoginResult> {
+      const credentials = await users.findCredentialsByUsername(username);
+
+      const passwordMatches = await verifyPassword(
+        credentials?.passwordHash ?? DUMMY_PASSWORD_HASH,
+        password,
+      );
+
+      if (!credentials || !passwordMatches) {
+        throw new AppError(401, "INVALID_CREDENTIALS", "Usuario o contraseña incorrectos.");
+      }
+
+      const { token, expiresIn } = await signAccessToken(credentials.user.id);
+
+      return { token, expiresIn, user: credentials.user };
     },
   };
 }

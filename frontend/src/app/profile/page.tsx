@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { isAdmin, ROLE_LABELS } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
 import { logoutAction } from "./actions";
+import { EditProfileSection } from "./edit-profile-form";
 
 export const metadata: Metadata = {
   title: "Mi perfil | Club Lúdico",
@@ -33,6 +34,10 @@ export default async function ProfilePage() {
             Panel de administración
           </Link>
         )}
+
+        <div className="mt-6 border-t border-black/10 pt-6 dark:border-white/15">
+          <EditProfileSection name={user.name} username={user.username} />
+        </div>
 
         <div className="mt-8 flex items-center gap-4">
           <form action={logoutAction}>

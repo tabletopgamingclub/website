@@ -1,8 +1,8 @@
 import { Router } from "express";
 
 import { ROLES } from "../../lib/roles.js";
+import { requireRole } from "../../container.js";
 import { requireAuth } from "../../middlewares/require-auth.js";
-import { requireRole } from "../../middlewares/require-role.js";
 import { getUsers } from "./admin.controller.js";
 
 export const adminRouter = Router();
