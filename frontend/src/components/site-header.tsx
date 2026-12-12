@@ -13,12 +13,20 @@ export function SiteHeader() {
         >
           Club Lúdico
         </Link>
-        <Link
-          href="/login"
-          className="inline-flex min-h-11 items-center rounded-md bg-foreground px-4 text-sm font-medium whitespace-nowrap text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-        >
-          Iniciar sesión
-        </Link>
+        <div className="flex items-center gap-2 sm:gap-4">
+          <Link
+            href="/glossary"
+            className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          >
+            Glosario
+          </Link>
+          <Link
+            href="/login"
+            className="inline-flex min-h-11 items-center rounded-md bg-foreground px-4 text-sm font-medium whitespace-nowrap text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          >
+            Iniciar sesión
+          </Link>
+        </div>
       </nav>
     </header>
   );
