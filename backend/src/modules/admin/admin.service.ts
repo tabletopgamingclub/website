@@ -1,17 +1,12 @@
+import type { ActivePenaltySummary, PenaltiesService } from "../penalties/penalties.service.js";
 import type { UserSummary } from "../users/user.js";
 import type { UserRepository } from "../users/user.repository.js";
-import {
-  createPenaltiesService,
-  type ActivePenaltySummary,
-} from "../penalties/penalties.service.js";
 
 export interface AdminUserWithPenalty extends UserSummary {
   activePenalty: ActivePenaltySummary | null;
 }
 
-const penaltiesService = createPenaltiesService();
-
-export function createAdminService(users: UserRepository) {
+export function createAdminService(users: UserRepository, penalties: PenaltiesService) {
   return {
     async listUsers(): Promise<AdminUserWithPenalty[]> {
       const userList = await users.list();
@@ -19,7 +14,7 @@ export function createAdminService(users: UserRepository) {
       return Promise.all(
         userList.map(async (user) => ({
           ...user,
-          activePenalty: await penaltiesService.getActivePenaltyForUser(user.id),
+          activePenalty: await penalties.getActivePenaltyForUser(user.id),
         })),
       );
     },

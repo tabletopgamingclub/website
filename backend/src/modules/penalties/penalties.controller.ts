@@ -1,10 +1,8 @@
 import type { RequestHandler } from "express";
 
+import { penaltiesService } from "../../container.js";
 import { AppError } from "../../errors/app-error.js";
-import { createPenaltiesService } from "./penalties.service.js";
 import { parseApplyPenaltyBody } from "./penalties.validation.js";
-
-const penaltiesService = createPenaltiesService();
 
 function requireStringParam(value: string | string[] | undefined, name: string): string {
   if (typeof value !== "string" || !value.trim()) {

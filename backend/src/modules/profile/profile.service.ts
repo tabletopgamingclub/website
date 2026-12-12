@@ -1,19 +1,14 @@
 import { AppError } from "../../errors/app-error.js";
+import type { ActivePenaltySummary, PenaltiesService } from "../penalties/penalties.service.js";
 import { DuplicateUsernameError } from "../users/user.errors.js";
 import type { UpdateUserData, User } from "../users/user.js";
 import type { UserRepository } from "../users/user.repository.js";
-import {
-  createPenaltiesService,
-  type ActivePenaltySummary,
-} from "../penalties/penalties.service.js";
 
 export interface UserProfileWithPenalty extends User {
   activePenalty: ActivePenaltySummary | null;
 }
 
-const penaltiesService = createPenaltiesService();
-
-export function createProfileService(users: UserRepository) {
+export function createProfileService(users: UserRepository, penalties: PenaltiesService) {
   return {
     async getProfile(userId: string): Promise<UserProfileWithPenalty> {
       const user = await users.findById(userId);
@@ -22,7 +17,7 @@ export function createProfileService(users: UserRepository) {
         throw new AppError(401, "UNAUTHORIZED", "La sesión ya no es válida.");
       }
 
-      const activePenalty = await penaltiesService.getActivePenaltyForUser(userId);
+      const activePenalty = await penalties.getActivePenaltyForUser(userId);
 
       return { ...user, activePenalty };
     },
@@ -30,7 +25,7 @@ export function createProfileService(users: UserRepository) {
     async updateProfile(userId: string, input: UpdateUserData): Promise<UserProfileWithPenalty> {
       try {
         const user = await users.update(userId, input);
-        const activePenalty = await penaltiesService.getActivePenaltyForUser(userId);
+        const activePenalty = await penalties.getActivePenaltyForUser(userId);
 
         return { ...user, activePenalty };
       } catch (error) {
