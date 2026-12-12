@@ -54,6 +54,40 @@ export function isForbiddenError(error: unknown): boolean {
   return axios.isAxiosError(error) && error.response?.status === 403;
 }
 
+export interface EventSummary {
+  id: string;
+  title: string;
+  description: string | null;
+  date: string;
+  createdAt: string;
+  author: { id: string; name: string };
+}
+
+export interface CreateEventInput {
+  title: string;
+  description: string;
+  date: string;
+}
+
+export async function getEventsRequest(token: string): Promise<EventSummary[]> {
+  const response = await api.get<{ events: EventSummary[] }>("/events", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data.events;
+}
+
+export async function createEventRequest(
+  token: string,
+  input: CreateEventInput,
+): Promise<EventSummary> {
+  const response = await api.post<EventSummary>("/events", input, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data;
+}
+
 export interface UpdateProfileInput {
   name: string;
   username: string;
