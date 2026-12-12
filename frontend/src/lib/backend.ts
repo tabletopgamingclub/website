@@ -3,11 +3,20 @@ import axios from "axios";
 import { api } from "./api";
 import type { UserRole } from "./roles";
 
+export interface ActivePenalty {
+  id: string;
+  reason: string;
+  startsAt: string;
+  endsAt: string;
+  appliedById: string;
+}
+
 export interface AuthenticatedUser {
   id: string;
   username: string;
   name: string;
   role: UserRole;
+  activePenalty?: ActivePenalty | null;
 }
 
 export interface LoginResponse {
@@ -22,6 +31,12 @@ export interface AdminUser {
   name: string;
   role: UserRole;
   createdAt: string;
+  activePenalty?: ActivePenalty | null;
+}
+
+export interface ApplyPenaltyInput {
+  reason: string;
+  durationDays: number;
 }
 
 export async function loginRequest(username: string, password: string): Promise<LoginResponse> {
@@ -44,6 +59,32 @@ export async function getAdminUsersRequest(token: string): Promise<AdminUser[]> 
   });
 
   return response.data.users;
+}
+
+export async function applyPenaltyRequest(
+  token: string,
+  userId: string,
+  input: ApplyPenaltyInput,
+): Promise<ActivePenalty> {
+  const response = await api.post<{ penalty: ActivePenalty }>(
+    `/admin/users/${userId}/penalties`,
+    input,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+
+  return response.data.penalty;
+}
+
+export async function revokePenaltyRequest(
+  token: string,
+  userId: string,
+  penaltyId: string,
+): Promise<void> {
+  await api.delete(`/admin/users/${userId}/penalties/${penaltyId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
 }
 
 export function isUnauthorizedError(error: unknown): boolean {

@@ -10,12 +10,17 @@ import {
 } from "@/lib/backend";
 import { requireAdmin } from "@/lib/guards";
 import { ROLE_LABELS } from "@/lib/roles";
+import { UserPenaltyControls } from "./user-penalty-controls";
 
 export const metadata: Metadata = {
   title: "Panel de administración | Club Lúdico",
 };
 
 const dateFormatter = new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" });
+const penaltyDateFormatter = new Intl.DateTimeFormat("es-AR", {
+  dateStyle: "short",
+  timeStyle: "short",
+});
 
 async function loadUsers(token: string): Promise<AdminUser[]> {
   try {
@@ -39,7 +44,7 @@ export default async function AdminPage() {
 
   return (
     <main className="flex flex-1 justify-center px-6 py-16">
-      <section className="w-full max-w-4xl">
+      <section className="w-full max-w-5xl">
         <p className="text-sm uppercase tracking-wide opacity-60">Panel de administración</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <h1 className="text-3xl font-semibold">Usuarios del club</h1>
@@ -70,19 +75,46 @@ export default async function AdminPage() {
                   <th scope="col" className="px-4 py-3 font-medium">
                     Alta
                   </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Estado de sanción
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Acciones
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {users.map((user) => (
                   <tr
                     key={user.id}
-                    className="border-b border-black/5 last:border-0 dark:border-white/10"
+                    className="border-b border-black/5 align-top last:border-0 dark:border-white/10"
                   >
                     <td className="px-4 py-3">{user.name}</td>
                     <td className="px-4 py-3 opacity-80">{user.username}</td>
                     <td className="px-4 py-3">{ROLE_LABELS[user.role]}</td>
                     <td className="px-4 py-3 opacity-80">
                       {dateFormatter.format(new Date(user.createdAt))}
+                    </td>
+                    <td className="px-4 py-3">
+                      {user.activePenalty ? (
+                        <div className="rounded-md border border-red-500/25 bg-red-500/10 p-2 text-xs text-red-900 dark:text-red-200">
+                          <p className="font-semibold">Sancionado</p>
+                          <p className="mt-0.5">Motivo: {user.activePenalty.reason}</p>
+                          <p className="mt-0.5 opacity-80">
+                            Hasta: {penaltyDateFormatter.format(new Date(user.activePenalty.endsAt))}
+                          </p>
+                        </div>
+                      ) : (
+                        <span className="text-xs opacity-60">Sin sanción activa</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <UserPenaltyControls
+                        userId={user.id}
+                        userName={user.name}
+                        isAdminUser={user.role === "ADMIN"}
+                        activePenalty={user.activePenalty}
+                      />
                     </td>
                   </tr>
                 ))}
