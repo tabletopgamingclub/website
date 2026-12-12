@@ -69,9 +69,9 @@ export interface CreateEventInput {
   date: string;
 }
 
-export async function getEventsRequest(token?: string): Promise<EventSummary[]> {
+export async function getEventsRequest(token: string): Promise<EventSummary[]> {
   const response = await api.get<{ events: EventSummary[] }>("/events", {
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    headers: { Authorization: `Bearer ${token}` },
   });
 
   return response.data.events;
@@ -136,4 +136,3 @@ export function getApiError(error: unknown): ApiError | null {
     fieldErrors: isStringRecord(details) ? details : undefined,
   };
 }
- 
