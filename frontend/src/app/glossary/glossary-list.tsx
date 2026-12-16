@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 import type { GlossaryTerm } from "@/lib/glossary";
 import { deleteGlossaryTermAction, type GlossaryDeleteState } from "./actions";
@@ -159,7 +159,7 @@ function GlossaryDeleteConfirm({
 
   return (
     <div
-      role="alertdialog"
+      role="alert"
       aria-labelledby={`delete-${term.id}-title`}
       className="mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-sm dark:border-red-400/40 dark:bg-red-400/10"
     >
@@ -188,6 +188,7 @@ function GlossaryDeleteConfirm({
         <button
           type="button"
           onClick={onCancel}
+          autoFocus
           className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
         >
           Cancelar
