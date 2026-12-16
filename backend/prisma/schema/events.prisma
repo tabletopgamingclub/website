@@ -7,6 +7,7 @@ model Event {
   author      User     @relation(fields: [authorId], references: [id])
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
+  activities  EventActivity[]
 
   @@map("events")
 }

@@ -63,3 +63,23 @@ export function parseCreateActivityInput(body: unknown): CreateActivityData {
 
   return { title, description };
 }
+
+export function parseLinkEventInput(body: unknown): string {
+  if (!isRecord(body)) {
+    throw new AppError(
+      400,
+      "VALIDATION_ERROR",
+      "El cuerpo de la solicitud debe ser un objeto JSON.",
+    );
+  }
+
+  const eventId = typeof body.eventId === "string" ? body.eventId.trim() : "";
+
+  if (eventId.length === 0) {
+    throw new AppError(400, "VALIDATION_ERROR", "Datos del vínculo inválidos.", {
+      eventId: "Elegí un evento.",
+    });
+  }
+
+  return eventId;
+}

@@ -22,3 +22,9 @@ export const getEvents: RequestHandler = async (_req, res) => {
 
   res.status(200).json({ events });
 };
+
+export const getEvent: RequestHandler<{ id: string }> = async (req, res) => {
+  const event = await eventsService.getEventDetail(req.params.id);
+
+  res.status(200).json(event);
+};

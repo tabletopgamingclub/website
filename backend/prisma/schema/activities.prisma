@@ -1,11 +1,25 @@
 model Activity {
-  id          String   @id @default(uuid())
+  id          String          @id @default(uuid())
   title       String
   description String
-  ownerId     String   @map("owner_id")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  ownerId     String          @map("owner_id")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+  events      EventActivity[]
 
   @@index([ownerId])
   @@map("activities")
+}
+
+model EventActivity {
+  eventId    String   @map("event_id")
+  activityId String   @map("activity_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  event    Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, activityId])
+  @@index([activityId])
+  @@map("event_activities")
 }

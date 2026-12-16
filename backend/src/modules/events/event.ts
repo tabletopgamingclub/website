@@ -11,3 +11,14 @@ export interface EventSummary extends Event {
   createdAt: Date;
   author: { id: string; name: string };
 }
+
+export interface LinkedActivity {
+  id: string;
+  title: string;
+  description: string;
+  owner: { name: string };
+}
+
+export interface EventDetail extends EventSummary {
+  activities: LinkedActivity[];
+}

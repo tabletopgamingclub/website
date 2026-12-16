@@ -1,8 +1,8 @@
 import type { PrismaClient } from "../../generated/prisma/client.js";
-import type { CreateEventInput, EventSummary } from "./event.js";
+import type { CreateEventInput, EventDetail, EventSummary, LinkedActivity } from "./event.js";
 import type { EventRepository } from "./event.repository.js";
 
-type EventClient = Pick<PrismaClient, "event">;
+type EventClient = Pick<PrismaClient, "event" | "user">;
 
 const EVENT_SELECT = {
   id: true,
@@ -33,5 +33,43 @@ export class PrismaEventRepository implements EventRepository {
       select: EVENT_SELECT,
       orderBy: { date: "asc" },
     });
+  }
+
+  async findDetail(id: string): Promise<EventDetail | null> {
+    const event = await this.prisma.event.findUnique({
+      where: { id },
+      select: {
+        ...EVENT_SELECT,
+        activities: {
+          select: {
+            activity: {
+              select: { id: true, title: true, description: true, ownerId: true },
+            },
+          },
+          orderBy: { createdAt: "asc" },
+        },
+      },
+    });
+
+    if (!event) {
+      return null;
+    }
+
+    const { activities: links, ...summary } = event;
+    const ownerIds = [...new Set(links.map(({ activity }) => activity.ownerId))];
+    const owners = await this.prisma.user.findMany({
+      where: { id: { in: ownerIds } },
+      select: { id: true, name: true },
+    });
+    const ownerNames = new Map(owners.map((owner) => [owner.id, owner.name]));
+
+    const activities: LinkedActivity[] = links.map(({ activity }) => ({
+      id: activity.id,
+      title: activity.title,
+      description: activity.description,
+      owner: { name: ownerNames.get(activity.ownerId) ?? "Miembro del club" },
+    }));
+
+    return { ...summary, activities };
   }
 }
