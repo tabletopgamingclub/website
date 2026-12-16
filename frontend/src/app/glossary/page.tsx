@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { PaginationNav } from "@/components/pagination-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { getGlossaryTermsRequest, type GlossaryTerm } from "@/lib/glossary";
+import { getGlossaryTermsRequest } from "@/lib/glossary";
 import {
   getOffset,
   getTotalPages,
@@ -11,6 +11,7 @@ import {
   parsePageNumber,
   type PaginatedResponse,
 } from "@/lib/pagination";
+import type { GlossaryTerm } from "@/lib/types";
 import { GlossaryList } from "./glossary-list";
 
 export const metadata: Metadata = {

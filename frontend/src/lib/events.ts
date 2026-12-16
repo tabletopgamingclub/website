@@ -1,3 +1,5 @@
+import "server-only";
+
 import { api } from "./api";
 import type { PaginatedResponse, PaginationMeta, PaginationParams } from "./pagination";
 

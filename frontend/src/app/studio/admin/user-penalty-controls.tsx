@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 
-import type { ActivePenalty } from "@/lib/profile";
+import type { ActivePenalty } from "@/lib/types";
 import { applyPenaltyAction, revokePenaltyAction, type PenaltyActionState } from "./actions";
 
 const initialState: PenaltyActionState = {};
