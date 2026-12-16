@@ -11,8 +11,6 @@ import {
   parsePageNumber,
   type PaginatedResponse,
 } from "@/lib/pagination";
-import { isAdmin } from "@/lib/roles";
-import { getCurrentUser } from "@/lib/session";
 import { GlossaryList } from "./glossary-list";
 
 export const metadata: Metadata = {
@@ -50,8 +48,7 @@ async function loadGlossary(page: number): Promise<GlossaryData> {
 export default async function GlossaryPage({ searchParams }: GlossaryPageProps) {
   const { page: rawPage } = await searchParams;
   const requestedPage = parsePageNumber(rawPage);
-  const [user, glossary] = await Promise.all([getCurrentUser(), loadGlossary(requestedPage)]);
-  const canManage = user !== null && isAdmin(user);
+  const glossary = await loadGlossary(requestedPage);
   const totalPages = getTotalPages(glossary.pagination);
   const page = Math.min(requestedPage, totalPages);
 
@@ -79,7 +76,7 @@ export default async function GlossaryPage({ searchParams }: GlossaryPageProps) 
               <p className="mt-4 text-sm opacity-70">Todavía no hay términos en el glosario.</p>
             ) : (
               <>
-                <GlossaryList terms={glossary.items} canManage={canManage} />
+                <GlossaryList terms={glossary.items} />
                 <PaginationNav pathname="/glossary" page={page} totalPages={totalPages} />
               </>
             )}

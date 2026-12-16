@@ -39,7 +39,7 @@ export async function applyPenaltyAction(
     await applyPenaltyRequest(token, userId, { reason, durationDays });
   } catch (error) {
     if (isUnauthorizedError(error)) redirect("/login");
-    if (isForbiddenError(error)) redirect("/u");
+    if (isForbiddenError(error)) redirect("/studio");
 
     const apiError = getApiError(error);
     return {
@@ -51,7 +51,7 @@ export async function applyPenaltyAction(
     };
   }
 
-  revalidatePath("/admin");
+  revalidatePath("/studio/admin");
   return { success: true };
 }
 
@@ -68,7 +68,7 @@ export async function revokePenaltyAction(
     await revokePenaltyRequest(token, userId, penaltyId);
   } catch (error) {
     if (isUnauthorizedError(error)) redirect("/login");
-    if (isForbiddenError(error)) redirect("/u");
+    if (isForbiddenError(error)) redirect("/studio");
 
     const apiError = getApiError(error);
     return {
@@ -76,6 +76,6 @@ export async function revokePenaltyAction(
     };
   }
 
-  revalidatePath("/admin");
+  revalidatePath("/studio/admin");
   return { success: true };
 }
