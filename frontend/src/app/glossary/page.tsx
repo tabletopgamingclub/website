@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getGlossaryTermsRequest, type GlossaryTerm } from "@/lib/glossary";
+import { isAdmin } from "@/lib/roles";
+import { getCurrentUser } from "@/lib/session";
 import { GlossaryList } from "./glossary-list";
 
 export const metadata: Metadata = {
@@ -24,7 +26,8 @@ async function loadGlossary(): Promise<GlossaryData> {
 }
 
 export default async function GlossaryPage() {
-  const glossary = await loadGlossary();
+  const [user, glossary] = await Promise.all([getCurrentUser(), loadGlossary()]);
+  const canManage = user !== null && isAdmin(user);
 
   return (
     <>
@@ -49,7 +52,7 @@ export default async function GlossaryPage() {
             ) : glossary.terms.length === 0 ? (
               <p className="mt-4 text-sm opacity-70">Todavía no hay términos en el glosario.</p>
             ) : (
-              <GlossaryList terms={glossary.terms} />
+              <GlossaryList terms={glossary.terms} canManage={canManage} />
             )}
           </section>
         </div>
