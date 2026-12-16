@@ -28,3 +28,25 @@ export async function createGlossaryTermRequest(
 
   return response.data.term;
 }
+
+export async function updateGlossaryTermRequest(
+  token: string,
+  id: string,
+  input: CreateGlossaryTermInput,
+): Promise<GlossaryTerm> {
+  const response = await api.patch<{ term: GlossaryTerm }>(
+    `/glossary/${encodeURIComponent(id)}`,
+    input,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+
+  return response.data.term;
+}
+
+export async function deleteGlossaryTermRequest(token: string, id: string): Promise<void> {
+  await api.delete(`/glossary/${encodeURIComponent(id)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}

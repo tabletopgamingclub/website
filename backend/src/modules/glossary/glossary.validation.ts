@@ -1,5 +1,5 @@
 import { AppError } from "../../errors/app-error.js";
-import type { CreateGlossaryTermInput } from "./glossary-term.js";
+import type { CreateGlossaryTermInput, UpdateGlossaryTermInput } from "./glossary-term.js";
 
 const TERM_MAX_LENGTH = 100;
 const DEFINITION_MAX_LENGTH = 2000;
@@ -38,4 +38,55 @@ export function parseCreateGlossaryTermInput(body: unknown): CreateGlossaryTermI
   }
 
   return { term, definition };
+}
+
+export function parseUpdateGlossaryTermInput(body: unknown): UpdateGlossaryTermInput {
+  if (!isRecord(body)) {
+    throw new AppError(
+      400,
+      "VALIDATION_ERROR",
+      "El cuerpo de la solicitud debe ser un objeto JSON.",
+    );
+  }
+
+  const fieldErrors: Record<string, string> = {};
+  const input: UpdateGlossaryTermInput = {};
+
+  if (body.term !== undefined) {
+    const term = typeof body.term === "string" ? body.term.trim() : "";
+
+    if (term.length === 0) {
+      fieldErrors.term = "El término es obligatorio.";
+    } else if (term.length > TERM_MAX_LENGTH) {
+      fieldErrors.term = `El término puede tener hasta ${TERM_MAX_LENGTH} caracteres.`;
+    } else {
+      input.term = term;
+    }
+  }
+
+  if (body.definition !== undefined) {
+    const definition = typeof body.definition === "string" ? body.definition.trim() : "";
+
+    if (definition.length === 0) {
+      fieldErrors.definition = "La definición es obligatoria.";
+    } else if (definition.length > DEFINITION_MAX_LENGTH) {
+      fieldErrors.definition = `La definición puede tener hasta ${DEFINITION_MAX_LENGTH} caracteres.`;
+    } else {
+      input.definition = definition;
+    }
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    throw new AppError(400, "VALIDATION_ERROR", "Datos del término inválidos.", fieldErrors);
+  }
+
+  if (input.term === undefined && input.definition === undefined) {
+    throw new AppError(
+      400,
+      "VALIDATION_ERROR",
+      "Debe indicar el término o la definición a actualizar.",
+    );
+  }
+
+  return input;
 }

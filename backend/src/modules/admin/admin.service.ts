@@ -1,7 +1,11 @@
 import { AppError } from "../../errors/app-error.js";
 import type { UserRole } from "../../lib/roles.js";
 import type { ActivePenaltySummary, PenaltiesService } from "../penalties/penalties.service.js";
-import { LastAdminError, RoleChangeConflictError, UserNotFoundError } from "../users/user.errors.js";
+import {
+  LastAdminError,
+  RoleChangeConflictError,
+  UserNotFoundError,
+} from "../users/user.errors.js";
 import type { User, UserSummary } from "../users/user.js";
 import type { UserRepository } from "../users/user.repository.js";
 

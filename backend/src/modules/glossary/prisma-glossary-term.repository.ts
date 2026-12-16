@@ -1,6 +1,14 @@
 import type { PrismaClient } from "../../generated/prisma/client.js";
-import { DuplicateGlossarySlugError, DuplicateGlossaryTermError } from "./glossary-term.errors.js";
-import type { CreateGlossaryTermData, GlossaryTerm } from "./glossary-term.js";
+import {
+  DuplicateGlossarySlugError,
+  DuplicateGlossaryTermError,
+  GlossaryTermNotFoundError,
+} from "./glossary-term.errors.js";
+import type {
+  CreateGlossaryTermData,
+  GlossaryTerm,
+  UpdateGlossaryTermData,
+} from "./glossary-term.js";
 import type { GlossaryTermRepository } from "./glossary-term.repository.js";
 
 type GlossaryTermClient = Pick<PrismaClient, "glossaryTerm">;
@@ -60,6 +68,10 @@ function getUniqueTarget(error: unknown): string[] {
   return typeof target === "string" ? [target] : [];
 }
 
+function isRecordNotFound(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "P2025";
+}
+
 export class PrismaGlossaryTermRepository implements GlossaryTermRepository {
   constructor(private readonly prisma: GlossaryTermClient) {}
 
@@ -75,6 +87,15 @@ export class PrismaGlossaryTermRepository implements GlossaryTermRepository {
   async findByNormalizedTerm(normalizedTerm: string): Promise<GlossaryTerm | null> {
     const term = await this.prisma.glossaryTerm.findUnique({
       where: { normalizedTerm },
+      select: GLOSSARY_TERM_SELECT,
+    });
+
+    return term ? toGlossaryTerm(term) : null;
+  }
+
+  async findById(id: string): Promise<GlossaryTerm | null> {
+    const term = await this.prisma.glossaryTerm.findUnique({
+      where: { id },
       select: GLOSSARY_TERM_SELECT,
     });
 
@@ -112,6 +133,42 @@ export class PrismaGlossaryTermRepository implements GlossaryTermRepository {
 
       if (target.some((field) => field.includes("term"))) {
         throw new DuplicateGlossaryTermError(data.term);
+      }
+
+      throw error;
+    }
+  }
+
+  async update(id: string, data: UpdateGlossaryTermData): Promise<GlossaryTerm> {
+    try {
+      const term = await this.prisma.glossaryTerm.update({
+        where: { id },
+        data,
+        select: GLOSSARY_TERM_SELECT,
+      });
+
+      return toGlossaryTerm(term);
+    } catch (error) {
+      if (isRecordNotFound(error)) {
+        throw new GlossaryTermNotFoundError(id);
+      }
+
+      const target = getUniqueTarget(error);
+
+      if (target.some((field) => field.includes("term"))) {
+        throw new DuplicateGlossaryTermError(data.term ?? "");
+      }
+
+      throw error;
+    }
+  }
+
+  async delete(id: string): Promise<void> {
+    try {
+      await this.prisma.glossaryTerm.delete({ where: { id } });
+    } catch (error) {
+      if (isRecordNotFound(error)) {
+        throw new GlossaryTermNotFoundError(id);
       }
 
       throw error;
