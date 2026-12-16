@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import { api } from "./api";
+import type { PaginatedResponse, PaginationMeta, PaginationParams } from "./pagination";
 import type { UserRole } from "./roles";
 
 export interface ActivePenalty {
@@ -53,12 +54,19 @@ export async function getProfileRequest(token: string): Promise<AuthenticatedUse
   return response.data;
 }
 
-export async function getAdminUsersRequest(token: string): Promise<AdminUser[]> {
-  const response = await api.get<{ users: AdminUser[] }>("/admin/users", {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+export async function getAdminUsersRequest(
+  token: string,
+  params: PaginationParams = {},
+): Promise<PaginatedResponse<AdminUser>> {
+  const response = await api.get<{ users: AdminUser[]; pagination: PaginationMeta }>(
+    "/admin/users",
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      params,
+    },
+  );
 
-  return response.data.users;
+  return { items: response.data.users, pagination: response.data.pagination };
 }
 
 export async function applyPenaltyRequest(
@@ -110,12 +118,19 @@ export interface CreateEventInput {
   date: string;
 }
 
-export async function getEventsRequest(token: string): Promise<EventSummary[]> {
-  const response = await api.get<{ events: EventSummary[] }>("/events", {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+export async function getEventsRequest(
+  token: string,
+  params: PaginationParams = {},
+): Promise<PaginatedResponse<EventSummary>> {
+  const response = await api.get<{ events: EventSummary[]; pagination: PaginationMeta }>(
+    "/events",
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      params: { ...params, scope: "all" },
+    },
+  );
 
-  return response.data.events;
+  return { items: response.data.events, pagination: response.data.pagination };
 }
 
 export async function createEventRequest(
@@ -145,6 +160,30 @@ export async function updateProfileRequest(
   return response.data;
 }
 
+export interface Activity {
+  id: string;
+  title: string;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateActivityInput {
+  title: string;
+  description: string;
+}
+
+export async function createActivityRequest(
+  token: string,
+  input: CreateActivityInput,
+): Promise<Activity> {
+  const response = await api.post<Activity>("/activities", input, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data;
+}
+
 export async function updateUserRoleRequest(
   token: string,
   userId: string,
@@ -157,6 +196,64 @@ export async function updateUserRoleRequest(
   );
 
   return response.data;
+}
+
+export async function getOwnActivitiesRequest(token: string): Promise<Activity[]> {
+  const response = await api.get<{ activities: Activity[] }>("/activities/mine", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data.activities;
+}
+
+export interface LinkedActivity {
+  id: string;
+  title: string;
+  description: string;
+  owner: { name: string };
+}
+
+export interface EventDetail extends EventSummary {
+  activities: LinkedActivity[];
+}
+
+export async function getUpcomingEventsRequest(
+  params: PaginationParams = {},
+): Promise<PaginatedResponse<EventDetail>> {
+  const response = await api.get<{ events: EventDetail[]; pagination: PaginationMeta }>("/events", {
+    params,
+  });
+
+  return { items: response.data.events, pagination: response.data.pagination };
+}
+
+export async function getEventRequest(eventId: string): Promise<EventDetail> {
+  const response = await api.get<EventDetail>(`/events/${encodeURIComponent(eventId)}`);
+
+  return response.data;
+}
+
+export async function linkActivityRequest(
+  token: string,
+  activityId: string,
+  eventId: string,
+): Promise<void> {
+  await api.post(
+    `/activities/${encodeURIComponent(activityId)}/events`,
+    { eventId },
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+}
+
+export async function unlinkActivityRequest(
+  token: string,
+  activityId: string,
+  eventId: string,
+): Promise<void> {
+  await api.delete(
+    `/activities/${encodeURIComponent(activityId)}/events/${encodeURIComponent(eventId)}`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
 }
 
 interface ApiErrorBody {

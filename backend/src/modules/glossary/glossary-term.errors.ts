@@ -13,3 +13,11 @@ export class DuplicateGlossarySlugError extends Error {
     this.name = "DuplicateGlossarySlugError";
   }
 }
+
+export class GlossaryTermNotFoundError extends Error {
+  constructor(readonly id: string) {
+    super(`No existe el término con identificador "${id}".`);
+
+    this.name = "GlossaryTermNotFoundError";
+  }
+}

@@ -2,7 +2,8 @@ import type { RequestHandler } from "express";
 
 import { eventsService } from "../../container.js";
 import { AppError } from "../../errors/app-error.js";
-import { parseCreateEventInput } from "./events.validation.js";
+import { parsePaginationQuery, toPaginationMeta } from "../../lib/pagination.js";
+import { parseCreateEventInput, parseEventListScope } from "./events.validation.js";
 
 export const postEvent: RequestHandler = async (req, res) => {
   const userId = req.user?.userId;
@@ -17,8 +18,19 @@ export const postEvent: RequestHandler = async (req, res) => {
   res.status(201).json(event);
 };
 
-export const getEvents: RequestHandler = async (_req, res) => {
-  const events = await eventsService.listEvents();
+export const getEvents: RequestHandler = async (req, res) => {
+  const scope = parseEventListScope(req.query.scope);
+  const pagination = parsePaginationQuery(req.query);
+  const result = await eventsService.listEvents(scope, pagination);
 
-  res.status(200).json({ events });
+  res.status(200).json({
+    events: result.items,
+    pagination: toPaginationMeta(pagination, result.total),
+  });
+};
+
+export const getEvent: RequestHandler<{ id: string }> = async (req, res) => {
+  const event = await eventsService.getEventDetail(req.params.id);
+
+  res.status(200).json(event);
 };

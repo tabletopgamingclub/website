@@ -1,7 +1,12 @@
 import { AppError } from "../../errors/app-error.js";
+import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
 import type { UserRole } from "../../lib/roles.js";
 import type { ActivePenaltySummary, PenaltiesService } from "../penalties/penalties.service.js";
-import { LastAdminError, RoleChangeConflictError, UserNotFoundError } from "../users/user.errors.js";
+import {
+  LastAdminError,
+  RoleChangeConflictError,
+  UserNotFoundError,
+} from "../users/user.errors.js";
 import type { User, UserSummary } from "../users/user.js";
 import type { UserRepository } from "../users/user.repository.js";
 
@@ -11,15 +16,17 @@ export interface AdminUserWithPenalty extends UserSummary {
 
 export function createAdminService(users: UserRepository, penalties: PenaltiesService) {
   return {
-    async listUsers(): Promise<AdminUserWithPenalty[]> {
-      const userList = await users.list();
+    async listUsers(pagination: PaginationParams): Promise<PaginatedResult<AdminUserWithPenalty>> {
+      const result = await users.list(pagination);
 
-      return Promise.all(
-        userList.map(async (user) => ({
+      const items = await Promise.all(
+        result.items.map(async (user) => ({
           ...user,
           activePenalty: await penalties.getActivePenaltyForUser(user.id),
         })),
       );
+
+      return { items, total: result.total };
     },
 
     async changeUserRole(userId: string, role: UserRole): Promise<User> {

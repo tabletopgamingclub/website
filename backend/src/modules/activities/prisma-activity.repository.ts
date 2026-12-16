@@ -1,0 +1,93 @@
+import type { PrismaClient } from "../../generated/prisma/client.js";
+import {
+  ActivityAlreadyLinkedError,
+  ActivityNotLinkedError,
+  LinkedEventNotFoundError,
+} from "./activity.errors.js";
+import type { Activity, CreateActivityData } from "./activity.js";
+import type { ActivityRepository } from "./activity.repository.js";
+
+type ActivityClient = Pick<PrismaClient, "activity" | "eventActivity">;
+
+const ACTIVITY_SELECT = {
+  id: true,
+  title: true,
+  description: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
+function hasPrismaCode(error: unknown, code: string): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === code;
+}
+
+function toActivity(row: Activity): Activity {
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+export class PrismaActivityRepository implements ActivityRepository {
+  constructor(private readonly prisma: ActivityClient) {}
+
+  async create(ownerId: string, data: CreateActivityData): Promise<Activity> {
+    const activity = await this.prisma.activity.create({
+      data: { ownerId, title: data.title, description: data.description },
+      select: ACTIVITY_SELECT,
+    });
+
+    return toActivity(activity);
+  }
+
+  async listByOwner(ownerId: string): Promise<Activity[]> {
+    const activities = await this.prisma.activity.findMany({
+      where: { ownerId },
+      select: ACTIVITY_SELECT,
+      orderBy: { createdAt: "desc" },
+    });
+
+    return activities.map(toActivity);
+  }
+
+  async findOwnerId(activityId: string): Promise<string | null> {
+    const activity = await this.prisma.activity.findUnique({
+      where: { id: activityId },
+      select: { ownerId: true },
+    });
+
+    return activity?.ownerId ?? null;
+  }
+
+  async linkToEvent(activityId: string, eventId: string): Promise<void> {
+    try {
+      await this.prisma.eventActivity.create({
+        data: { activityId, eventId },
+        select: { activityId: true },
+      });
+    } catch (error) {
+      if (hasPrismaCode(error, "P2002")) {
+        throw new ActivityAlreadyLinkedError();
+      }
+
+      if (hasPrismaCode(error, "P2003")) {
+        throw new LinkedEventNotFoundError();
+      }
+
+      throw error;
+    }
+  }
+
+  async unlinkFromEvent(activityId: string, eventId: string): Promise<void> {
+    const { count } = await this.prisma.eventActivity.deleteMany({
+      where: { activityId, eventId },
+    });
+
+    if (count === 0) {
+      throw new ActivityNotLinkedError();
+    }
+  }
+}
