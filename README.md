@@ -56,6 +56,8 @@ Cada carpeta es independiente: tiene sus propias dependencias, scripts y variabl
 
    La API queda disponible en `http://localhost:3000/api`. Para verificar el estado: `GET /api/health`. Para comprobar la conexión con la base de datos: `GET /api/health/ready`.
 
+   En desarrollo, la documentación interactiva (Swagger UI) está en `http://localhost:3000/api/docs` y el contrato OpenAPI en `http://localhost:3000/api/docs/openapi.json`. No se publica en producción.
+
 3. Iniciar el frontend, en otra terminal:
 
    ```bash

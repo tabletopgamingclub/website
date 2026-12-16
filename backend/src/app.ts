@@ -2,7 +2,8 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 
-import { env } from "./config/env.js";
+import { env, isDevelopment } from "./config/env.js";
+import { docsRouter } from "./docs/docs.routes.js";
 import { errorHandler } from "./middlewares/error-handler.js";
 import { notFound } from "./middlewares/not-found.js";
 import { requestLogger } from "./middlewares/request-logger.js";
@@ -25,6 +26,24 @@ app.use(
 );
 app.use(requestLogger);
 app.use(express.json({ limit: "1mb" }));
+
+if (isDevelopment) {
+  app.use(
+    "/api/docs",
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          "script-src": ["'self'", "'unsafe-inline'"],
+          "style-src": ["'self'", "'unsafe-inline'"],
+          "img-src": ["'self'", "data:"],
+          "upgrade-insecure-requests": null,
+        },
+      },
+    }),
+    docsRouter,
+  );
+}
+
 app.use("/api", apiRouter);
 app.use(notFound);
 app.use(errorHandler);

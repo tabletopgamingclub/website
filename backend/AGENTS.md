@@ -20,8 +20,9 @@ src/
 ├── routes.ts       Router raíz montado en /api
 ├── container.ts    Composition root: repositorios, servicios y middleware
 ├── config/         Lectura de variables de entorno
+├── docs/           Contrato OpenAPI y Swagger UI (solo desarrollo)
 ├── errors/         Errores de aplicación
-├── lib/            Logger y cliente de Prisma
+├── lib/            Logger, cliente de Prisma y helpers de validación
 ├── middlewares/    Logging, 404 y manejo centralizado de errores
 ├── modules/        Un directorio por módulo de dominio
 └── generated/      Cliente de Prisma generado (no editar ni versionar)
@@ -50,6 +51,16 @@ El esquema usa archivos múltiples dentro de `prisma/schema/`:
 - Cada dominio tiene su propio archivo (`users.prisma`, `events.prisma`, `activities.prisma`, `penalties.prisma`).
 
 No editar `prisma/schema.prisma`: ya no existe. Todo modelo, enum o campo nuevo va en el archivo `.prisma` del dominio correspondiente, y la migración se genera después de ese cambio.
+
+## Validación y documentación de la API
+
+Las validaciones usan zod 4 y son la fuente del contrato OpenAPI:
+
+- Cada módulo define sus schemas en `<modulo>.schemas.ts` y les agrega `.meta()` con descripción, ejemplo e `id` cuando se reutilizan como componentes.
+- `<modulo>.validation.ts` conserva las funciones `parseXInput()` de siempre: delegan en `parseOrThrow()` (`src/lib/validation/zod.ts`), que convierte cada `ZodError` en `AppError(400, "VALIDATION_ERROR", ...)` con `details` como `Record<string, string>`. No cambiar ese formato: el frontend lo consume.
+- Los mensajes de error siguen en español y se definen en el schema, no en el controlador.
+- `src/docs/openapi.ts` registra una operación por endpoint con seguridad, parámetros, cuerpo y respuestas de error. Al agregar o modificar un endpoint, actualizar ese archivo en el mismo cambio.
+- Swagger UI se monta solo en desarrollo en `/api/docs` (`src/app.ts`); el `helmet()` de esa ruta relaja la CSP porque la UI necesita scripts y estilos inline. En producción la ruta no existe.
 
 ## Convenciones
 
