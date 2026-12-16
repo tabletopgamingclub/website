@@ -3,11 +3,20 @@ import axios from "axios";
 import { api } from "./api";
 import type { UserRole } from "./roles";
 
+export interface ActivePenalty {
+  id: string;
+  reason: string;
+  startsAt: string;
+  endsAt: string;
+  appliedById: string;
+}
+
 export interface AuthenticatedUser {
   id: string;
   username: string;
   name: string;
   role: UserRole;
+  activePenalty?: ActivePenalty | null;
 }
 
 export interface LoginResponse {
@@ -22,6 +31,12 @@ export interface AdminUser {
   name: string;
   role: UserRole;
   createdAt: string;
+  activePenalty?: ActivePenalty | null;
+}
+
+export interface ApplyPenaltyInput {
+  reason: string;
+  durationDays: number;
 }
 
 export async function loginRequest(username: string, password: string): Promise<LoginResponse> {
@@ -46,12 +61,72 @@ export async function getAdminUsersRequest(token: string): Promise<AdminUser[]> 
   return response.data.users;
 }
 
+export async function applyPenaltyRequest(
+  token: string,
+  userId: string,
+  input: ApplyPenaltyInput,
+): Promise<ActivePenalty> {
+  const response = await api.post<{ penalty: ActivePenalty }>(
+    `/admin/users/${userId}/penalties`,
+    input,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+
+  return response.data.penalty;
+}
+
+export async function revokePenaltyRequest(
+  token: string,
+  userId: string,
+  penaltyId: string,
+): Promise<void> {
+  await api.delete(`/admin/users/${userId}/penalties/${penaltyId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
 export function isUnauthorizedError(error: unknown): boolean {
   return axios.isAxiosError(error) && error.response?.status === 401;
 }
 
 export function isForbiddenError(error: unknown): boolean {
   return axios.isAxiosError(error) && error.response?.status === 403;
+}
+
+export interface EventSummary {
+  id: string;
+  title: string;
+  description: string | null;
+  date: string;
+  createdAt: string;
+  author: { id: string; name: string };
+}
+
+export interface CreateEventInput {
+  title: string;
+  description: string;
+  date: string;
+}
+
+export async function getEventsRequest(token: string): Promise<EventSummary[]> {
+  const response = await api.get<{ events: EventSummary[] }>("/events", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data.events;
+}
+
+export async function createEventRequest(
+  token: string,
+  input: CreateEventInput,
+): Promise<EventSummary> {
+  const response = await api.post<EventSummary>("/events", input, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data;
 }
 
 export interface UpdateProfileInput {
@@ -66,6 +141,20 @@ export async function updateProfileRequest(
   const response = await api.patch<AuthenticatedUser>("/profile", input, {
     headers: { Authorization: `Bearer ${token}` },
   });
+
+  return response.data;
+}
+
+export async function updateUserRoleRequest(
+  token: string,
+  userId: string,
+  role: UserRole,
+): Promise<AuthenticatedUser> {
+  const response = await api.patch<AuthenticatedUser>(
+    `/admin/users/${encodeURIComponent(userId)}/role`,
+    { role },
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
 
   return response.data;
 }
