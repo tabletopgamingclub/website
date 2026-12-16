@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { requireOwnPanel } from "@/lib/guards";
+import { requireSession } from "@/lib/guards";
 import { isAdmin, ROLE_LABELS } from "@/lib/roles";
 import { getUserActivitiesPath } from "@/lib/user-paths";
 import { logoutAction } from "./actions";
@@ -22,9 +22,8 @@ const panelLinkClassName =
 const secondaryLinkClassName =
   "inline-block rounded-md border border-black/15 px-4 py-2 text-sm font-medium transition-colors hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10";
 
-export default async function UserPanelPage({ params }: PageProps<"/u/[username]">) {
-  const { username } = await params;
-  const { user } = await requireOwnPanel(username);
+export default async function UserPanelPage() {
+  const { user } = await requireSession();
 
   return (
     <main className="flex flex-1 items-center justify-center px-6 py-16">
@@ -54,14 +53,14 @@ export default async function UserPanelPage({ params }: PageProps<"/u/[username]
         ) : null}
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href={getUserActivitiesPath(user.username)} className={panelLinkClassName}>
+          <Link href={getUserActivitiesPath()} className={panelLinkClassName}>
             Mis actividades
           </Link>
           <Link href="/events" className={secondaryLinkClassName}>
             Próximos eventos
           </Link>
           {isAdmin(user) ? (
-            <Link href="/admin" className={secondaryLinkClassName}>
+            <Link href="/studio/admin" className={secondaryLinkClassName}>
               Panel de administración
             </Link>
           ) : null}

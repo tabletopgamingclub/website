@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PaginationNav } from "@/components/pagination-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { getUpcomingEventsRequest, type EventDetail } from "@/lib/backend";
+import { getUpcomingEventsRequest, type EventDetail } from "@/lib/events";
 import {
   getOffset,
   getTotalPages,

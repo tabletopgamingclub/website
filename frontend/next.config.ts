@@ -10,6 +10,35 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/u",
+        destination: "/studio",
+        permanent: false,
+      },
+      {
+        source: "/u/:username/activities",
+        destination: "/studio/activities",
+        permanent: false,
+      },
+      {
+        source: "/u/:username",
+        destination: "/studio",
+        permanent: false,
+      },
+      {
+        source: "/admin",
+        destination: "/studio/admin",
+        permanent: false,
+      },
+      {
+        source: "/admin/:path*",
+        destination: "/studio/admin/:path*",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
