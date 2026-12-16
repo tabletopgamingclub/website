@@ -42,30 +42,8 @@ function toGlossaryTerm(row: GlossaryTermRow): GlossaryTerm {
   };
 }
 
-function getUniqueTarget(error: unknown): string[] {
-  if (typeof error !== "object" || error === null) {
-    return [];
-  }
-
-  if (!("code" in error) || error.code !== "P2002") {
-    return [];
-  }
-
-  if (!("meta" in error) || typeof error.meta !== "object" || error.meta === null) {
-    return [];
-  }
-
-  if (!("target" in error.meta)) {
-    return [];
-  }
-
-  const target = error.meta.target;
-
-  if (Array.isArray(target)) {
-    return target.filter((field): field is string => typeof field === "string");
-  }
-
-  return typeof target === "string" ? [target] : [];
+function isUniqueConstraintError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
 }
 
 function isRecordNotFound(error: unknown): boolean {
@@ -125,14 +103,18 @@ export class PrismaGlossaryTermRepository implements GlossaryTermRepository {
 
       return toGlossaryTerm(term);
     } catch (error) {
-      const target = getUniqueTarget(error);
+      if (isUniqueConstraintError(error)) {
+        const duplicateTerm = await this.findByNormalizedTerm(data.normalizedTerm);
 
-      if (target.some((field) => field.includes("slug"))) {
-        throw new DuplicateGlossarySlugError(data.slug);
-      }
+        if (duplicateTerm) {
+          throw new DuplicateGlossaryTermError(data.term);
+        }
 
-      if (target.some((field) => field.includes("term"))) {
-        throw new DuplicateGlossaryTermError(data.term);
+        const duplicateSlug = await this.findBySlug(data.slug);
+
+        if (duplicateSlug) {
+          throw new DuplicateGlossarySlugError(data.slug);
+        }
       }
 
       throw error;
@@ -153,10 +135,22 @@ export class PrismaGlossaryTermRepository implements GlossaryTermRepository {
         throw new GlossaryTermNotFoundError(id);
       }
 
-      const target = getUniqueTarget(error);
+      if (isUniqueConstraintError(error)) {
+        if (data.normalizedTerm !== undefined) {
+          const duplicateTerm = await this.findByNormalizedTerm(data.normalizedTerm);
 
-      if (target.some((field) => field.includes("term"))) {
-        throw new DuplicateGlossaryTermError(data.term ?? "");
+          if (duplicateTerm && duplicateTerm.id !== id) {
+            throw new DuplicateGlossaryTermError(data.term ?? duplicateTerm.term);
+          }
+        }
+
+        if (data.slug !== undefined) {
+          const duplicateSlug = await this.findBySlug(data.slug);
+
+          if (duplicateSlug && duplicateSlug.id !== id) {
+            throw new DuplicateGlossarySlugError(data.slug);
+          }
+        }
       }
 
       throw error;

@@ -17,6 +17,19 @@ function termNotFoundError(): AppError {
   return new AppError(404, "TERM_NOT_FOUND", "El término no existe en el glosario.");
 }
 
+function slugConflictError(slug: string, owner: GlossaryTerm | null): AppError {
+  return new AppError(
+    409,
+    "SLUG_ALREADY_EXISTS",
+    "Ya existe un término con un identificador similar.",
+    {
+      term: owner
+        ? `El enlace #${slug} ya lo usa «${owner.term}». Probá con otro nombre.`
+        : "Ese término genera un enlace que ya está en uso. Probá con otra variante.",
+    },
+  );
+}
+
 export function createGlossaryService(terms: GlossaryTermRepository) {
   return {
     listTerms(): Promise<GlossaryTerm[]> {
@@ -43,15 +56,10 @@ export function createGlossaryService(terms: GlossaryTermRepository) {
         });
       }
 
-      if (await terms.findBySlug(slug)) {
-        throw new AppError(
-          409,
-          "SLUG_ALREADY_EXISTS",
-          "Ya existe un término con un identificador similar.",
-          {
-            term: "Ese término genera un enlace que ya está en uso. Probá con otra variante.",
-          },
-        );
+      const slugOwner = await terms.findBySlug(slug);
+
+      if (slugOwner) {
+        throw slugConflictError(slug, slugOwner);
       }
 
       try {
@@ -64,14 +72,7 @@ export function createGlossaryService(terms: GlossaryTermRepository) {
         }
 
         if (error instanceof DuplicateGlossarySlugError) {
-          throw new AppError(
-            409,
-            "SLUG_ALREADY_EXISTS",
-            "Ya existe un término con un identificador similar.",
-            {
-              term: "Ese término genera un enlace que ya está en uso. Probá con otra variante.",
-            },
-          );
+          throw slugConflictError(error.slug, await terms.findBySlug(error.slug));
         }
 
         throw error;
@@ -90,8 +91,9 @@ export function createGlossaryService(terms: GlossaryTermRepository) {
       if (input.term !== undefined) {
         const term = input.term.trim().replace(/\s+/g, " ");
         const normalizedTerm = normalizeGlossaryTerm(term);
+        const slug = slugifyGlossaryTerm(term);
 
-        if (normalizedTerm.length === 0 || slugifyGlossaryTerm(term).length === 0) {
+        if (normalizedTerm.length === 0 || slug.length === 0) {
           throw new AppError(
             400,
             "INVALID_TERM",
@@ -107,8 +109,17 @@ export function createGlossaryService(terms: GlossaryTermRepository) {
           });
         }
 
+        if (slug !== existing.slug) {
+          const slugOwner = await terms.findBySlug(slug);
+
+          if (slugOwner) {
+            throw slugConflictError(slug, slugOwner);
+          }
+        }
+
         data.term = term;
         data.normalizedTerm = normalizedTerm;
+        data.slug = slug;
       }
 
       if (input.definition !== undefined) {
@@ -116,7 +127,6 @@ export function createGlossaryService(terms: GlossaryTermRepository) {
       }
 
       try {
-        // El slug no se recalcula: los enlaces /glossary#<slug> existentes deben seguir funcionando.
         return await terms.update(id, data);
       } catch (error) {
         if (error instanceof GlossaryTermNotFoundError) {
@@ -130,14 +140,7 @@ export function createGlossaryService(terms: GlossaryTermRepository) {
         }
 
         if (error instanceof DuplicateGlossarySlugError) {
-          throw new AppError(
-            409,
-            "SLUG_ALREADY_EXISTS",
-            "Ya existe un término con un identificador similar.",
-            {
-              term: "Ese término genera un enlace que ya está en uso. Probá con otra variante.",
-            },
-          );
+          throw slugConflictError(error.slug, await terms.findBySlug(error.slug));
         }
 
         throw error;
