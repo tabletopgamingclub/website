@@ -49,6 +49,10 @@ export async function createActivityAction(
       redirect("/login");
     }
 
+    if (apiError?.status === 403 && apiError.message) {
+      return { values, message: apiError.message };
+    }
+
     if (apiError?.status === 400 && apiError.fieldErrors) {
       return {
         values,

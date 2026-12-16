@@ -1,4 +1,5 @@
 import { AppError } from "../../errors/app-error.js";
+import type { PenaltiesService } from "../penalties/penalties.service.js";
 import {
   ActivityAlreadyLinkedError,
   ActivityNotLinkedError,
@@ -7,7 +8,10 @@ import {
 import type { Activity, CreateActivityData } from "./activity.js";
 import type { ActivityRepository } from "./activity.repository.js";
 
-export function createActivitiesService(activities: ActivityRepository) {
+export function createActivitiesService(
+  activities: ActivityRepository,
+  penalties: Pick<PenaltiesService, "assertUserCanCreateActivity">,
+) {
   async function assertOwner(userId: string, activityId: string): Promise<void> {
     const ownerId = await activities.findOwnerId(activityId);
 
@@ -25,7 +29,9 @@ export function createActivitiesService(activities: ActivityRepository) {
   }
 
   return {
-    createActivity(ownerId: string, input: CreateActivityData): Promise<Activity> {
+    async createActivity(ownerId: string, input: CreateActivityData): Promise<Activity> {
+      await penalties.assertUserCanCreateActivity(ownerId);
+
       return activities.create(ownerId, input);
     },
 
