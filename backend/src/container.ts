@@ -13,16 +13,12 @@ import { PrismaUserRepository } from "./modules/users/prisma-user.repository.js"
 
 const users = new PrismaUserRepository(prisma);
 const penalties = new PrismaPenaltyRepository(prisma);
+const events = new PrismaEventRepository(prisma);
 
 export const authService = createAuthService(users, { signAccessToken });
 export const penaltiesService = createPenaltiesService(penalties, users);
 export const profileService = createProfileService(users, penaltiesService);
 export const adminService = createAdminService(users, penaltiesService);
-const events = new PrismaEventRepository(prisma);
-
-export const authService = createAuthService(users, { signAccessToken });
-export const profileService = createProfileService(users);
-export const adminService = createAdminService(users);
 export const eventsService = createEventsService(events);
 export const requireRole = createRequireRole(users);
 export const ensureDefaultAdmin = createEnsureDefaultAdmin(users);
