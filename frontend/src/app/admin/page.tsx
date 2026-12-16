@@ -51,6 +51,13 @@ export default async function AdminPage() {
           </Link>
         </div>
 
+        <Link
+          href="/admin/events"
+          className="mt-6 inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+        >
+          Eventos
+        </Link>
+
         {users.length === 0 ? (
           <p className="mt-8 text-sm opacity-70">Todavía no hay usuarios registrados.</p>
         ) : (
