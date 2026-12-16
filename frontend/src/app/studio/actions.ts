@@ -30,7 +30,7 @@ function readField(formData: FormData, name: string): string {
 
 export async function logoutAction(): Promise<void> {
   await clearSession();
-  redirect("/login");
+  redirect("/");
 }
 
 export async function updateProfileAction(

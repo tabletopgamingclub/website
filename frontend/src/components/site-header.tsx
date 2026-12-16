@@ -1,12 +1,12 @@
 import Link from "next/link";
 
+import { logoutAction } from "@/app/studio/actions";
 import { getCurrentUser } from "@/lib/session";
+import { getUserPanelPath } from "@/lib/user-paths";
+import { SessionNav } from "./session-nav";
 
 const navLinkClassName =
   "inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
-
-const ctaLinkClassName =
-  "inline-flex min-h-11 items-center rounded-md bg-foreground px-4 text-sm font-medium whitespace-nowrap text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
 
 export async function SiteHeader() {
   const user = await getCurrentUser();
@@ -30,15 +30,11 @@ export async function SiteHeader() {
           <Link href="/glossary" className={navLinkClassName}>
             Glosario
           </Link>
-          {user ? (
-            <Link href="/studio" className={ctaLinkClassName}>
-              Mi panel
-            </Link>
-          ) : (
-            <Link href="/login" className={ctaLinkClassName}>
-              Iniciar sesión
-            </Link>
-          )}
+          <SessionNav
+            user={user ? { name: user.name } : null}
+            panelHref={getUserPanelPath()}
+            logoutAction={logoutAction}
+          />
         </div>
       </nav>
     </header>

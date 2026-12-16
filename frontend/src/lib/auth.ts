@@ -12,3 +12,11 @@ export async function loginRequest(username: string, password: string): Promise<
 
   return response.data;
 }
+
+export interface LoginFormState {
+  errors?: {
+    username?: string;
+    password?: string;
+  };
+  message?: string;
+}
