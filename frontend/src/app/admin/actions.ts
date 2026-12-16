@@ -44,7 +44,7 @@ export async function applyPenaltyAction(
     await applyPenaltyRequest(token, userId, { reason, durationDays });
   } catch (error) {
     if (isUnauthorizedError(error)) redirect("/login");
-    if (isForbiddenError(error)) redirect("/profile");
+    if (isForbiddenError(error)) redirect("/u");
 
     const apiError = getApiError(error);
     return {
@@ -73,7 +73,7 @@ export async function revokePenaltyAction(
     await revokePenaltyRequest(token, userId, penaltyId);
   } catch (error) {
     if (isUnauthorizedError(error)) redirect("/login");
-    if (isForbiddenError(error)) redirect("/profile");
+    if (isForbiddenError(error)) redirect("/u");
 
     const apiError = getApiError(error);
     return {

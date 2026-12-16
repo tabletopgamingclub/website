@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { getApiError, updateProfileRequest } from "@/lib/backend";
-import { clearSession, getSessionToken } from "@/lib/session";
+import { getApiError, updateProfileRequest, type AuthenticatedUser } from "@/lib/backend";
+import { clearSession, getCurrentUser, getSessionToken } from "@/lib/session";
+import { getUserPanelPath } from "@/lib/user-paths";
 
 export interface ProfileFormState {
   errors?: {
@@ -35,8 +36,9 @@ export async function updateProfileAction(
   formData: FormData,
 ): Promise<ProfileFormState> {
   const token = await getSessionToken();
+  const currentUser = await getCurrentUser();
 
-  if (!token) {
+  if (!token || !currentUser) {
     redirect("/login");
   }
 
@@ -45,8 +47,10 @@ export async function updateProfileAction(
     username: readField(formData, "username").trim(),
   };
 
+  let updatedUser: AuthenticatedUser;
+
   try {
-    await updateProfileRequest(token, values);
+    updatedUser = await updateProfileRequest(token, values);
   } catch (error) {
     const apiError = getApiError(error);
 
@@ -77,7 +81,11 @@ export async function updateProfileAction(
     };
   }
 
-  revalidatePath("/profile");
+  if (updatedUser.username !== currentUser.username) {
+    redirect(getUserPanelPath(updatedUser.username));
+  }
+
+  revalidatePath(getUserPanelPath(updatedUser.username));
 
   return { values, success: true };
 }
