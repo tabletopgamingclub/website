@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 
+import { requireOwnPanel } from "@/lib/guards";
 import { isAdmin, ROLE_LABELS } from "@/lib/roles";
-import { getCurrentUser } from "@/lib/session";
+import { getUserActivitiesPath } from "@/lib/user-paths";
 import { logoutAction } from "./actions";
 import { EditProfileSection } from "./edit-profile-form";
 
 export const metadata: Metadata = {
-  title: "Mi perfil | Club Lúdico",
+  title: "Mi panel | Club Lúdico",
 };
 
 const penaltyDateFormatter = new Intl.DateTimeFormat("es-AR", {
@@ -16,17 +16,20 @@ const penaltyDateFormatter = new Intl.DateTimeFormat("es-AR", {
   timeStyle: "short",
 });
 
-export default async function ProfilePage() {
-  const user = await getCurrentUser();
+const panelLinkClassName =
+  "inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90";
 
-  if (!user) {
-    redirect("/login");
-  }
+const secondaryLinkClassName =
+  "inline-block rounded-md border border-black/15 px-4 py-2 text-sm font-medium transition-colors hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10";
+
+export default async function UserPanelPage({ params }: PageProps<"/u/[username]">) {
+  const { username } = await params;
+  const { user } = await requireOwnPanel(username);
 
   return (
     <main className="flex flex-1 items-center justify-center px-6 py-16">
       <section className="w-full max-w-md rounded-xl border border-black/10 p-6 shadow-sm dark:border-white/15">
-        <p className="text-sm uppercase tracking-wide opacity-60">Mi perfil</p>
+        <p className="text-sm uppercase tracking-wide opacity-60">Mi panel</p>
         <h1 className="mt-2 text-3xl font-semibold">Hola, {user.name}</h1>
         <p className="mt-2 text-sm opacity-70">Usuario: {user.username}</p>
         <p className="mt-1 text-sm opacity-70">Rol: {ROLE_LABELS[user.role]}</p>
@@ -51,17 +54,14 @@ export default async function ProfilePage() {
         ) : null}
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href="/member"
-            className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
-          >
-            Panel de miembro
+          <Link href={getUserActivitiesPath(user.username)} className={panelLinkClassName}>
+            Mis actividades
+          </Link>
+          <Link href="/events" className={secondaryLinkClassName}>
+            Próximos eventos
           </Link>
           {isAdmin(user) ? (
-            <Link
-              href="/admin"
-              className="inline-block rounded-md border border-black/15 px-4 py-2 text-sm font-medium transition-colors hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10"
-            >
+            <Link href="/admin" className={secondaryLinkClassName}>
               Panel de administración
             </Link>
           ) : null}

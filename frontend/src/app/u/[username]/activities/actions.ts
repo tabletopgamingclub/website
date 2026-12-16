@@ -65,7 +65,7 @@ export async function createActivityAction(
     };
   }
 
-  revalidatePath("/member/activities");
+  revalidatePath("/u/[username]/activities", "page");
 
   return { success: true };
 }

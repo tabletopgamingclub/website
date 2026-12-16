@@ -10,7 +10,8 @@ import {
   type Activity,
   type EventDetail,
 } from "@/lib/backend";
-import { getSessionToken } from "@/lib/session";
+import { getCurrentUser, getSessionToken } from "@/lib/session";
+import { getUserActivitiesPath } from "@/lib/user-paths";
 import { LinkActivityForm } from "./link-activity-form";
 import { UnlinkActivityButton } from "./unlink-activity-button";
 
@@ -54,7 +55,12 @@ async function loadOwnActivities(token: string | undefined): Promise<Activity[] 
 export default async function EventPage({ params }: PageProps<"/events/[id]">) {
   const { id } = await params;
   const token = await getSessionToken();
-  const [event, ownActivities] = await Promise.all([loadEvent(id), loadOwnActivities(token)]);
+  const [event, ownActivities, user] = await Promise.all([
+    loadEvent(id),
+    loadOwnActivities(token),
+    token ? getCurrentUser() : null,
+  ]);
+  const activitiesPath = user ? getUserActivitiesPath(user.username) : null;
 
   const ownActivityIds = new Set(ownActivities?.map((activity) => activity.id));
   const linkedActivityIds = new Set(event.activities.map((activity) => activity.id));
@@ -66,10 +72,10 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
       <div className="flex w-full max-w-2xl flex-col gap-10">
         <div>
           <Link
-            href={ownActivities ? "/member/activities" : "/events"}
+            href={activitiesPath ?? "/events"}
             className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
           >
-            {ownActivities ? "Volver a mis actividades" : "Ver todos los eventos"}
+            {activitiesPath ? "Volver a mis actividades" : "Ver todos los eventos"}
           </Link>
           <p className="mt-6 text-sm uppercase tracking-wide opacity-60">
             {eventDateFormatter.format(new Date(event.date))}
@@ -126,7 +132,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
           ) : ownActivities.length === 0 ? (
             <p className="text-sm opacity-70">
               Todavía no creaste actividades.{" "}
-              <Link href="/member/activities" className="underline underline-offset-4">
+              <Link href={activitiesPath ?? "/login"} className="underline underline-offset-4">
                 Crear una actividad
               </Link>
             </p>

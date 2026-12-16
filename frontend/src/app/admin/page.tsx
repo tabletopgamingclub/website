@@ -9,6 +9,7 @@ import {
   type AdminUser,
 } from "@/lib/backend";
 import { requireAdmin } from "@/lib/guards";
+import { getUserActivitiesPath, getUserPanelPath } from "@/lib/user-paths";
 import { UserPenaltyControls } from "./user-penalty-controls";
 import { UserRoleSelect } from "./user-role-select";
 
@@ -31,7 +32,7 @@ async function loadUsers(token: string): Promise<AdminUser[]> {
     }
 
     if (isForbiddenError(error)) {
-      redirect("/profile");
+      redirect("/u");
     }
 
     throw error;
@@ -39,7 +40,7 @@ async function loadUsers(token: string): Promise<AdminUser[]> {
 }
 
 export default async function AdminPage() {
-  const { token } = await requireAdmin();
+  const { token, user: currentUser } = await requireAdmin();
   const users = await loadUsers(token);
 
   return (
@@ -49,10 +50,10 @@ export default async function AdminPage() {
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <h1 className="text-3xl font-semibold">Usuarios del club</h1>
           <Link
-            href="/profile"
+            href={getUserPanelPath(currentUser.username)}
             className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
           >
-            Volver a mi perfil
+            Volver a mi panel
           </Link>
         </div>
 
@@ -70,7 +71,7 @@ export default async function AdminPage() {
             Nuevo término del glosario
           </Link>
           <Link
-            href="/member/activities"
+            href={getUserActivitiesPath(currentUser.username)}
             className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
           >
             Mis actividades

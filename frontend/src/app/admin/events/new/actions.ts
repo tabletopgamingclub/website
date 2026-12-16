@@ -51,7 +51,7 @@ export async function createEventAction(
     }
 
     if (apiError?.status === 403) {
-      redirect("/profile");
+      redirect("/u");
     }
 
     if (apiError?.status === 400 && apiError.fieldErrors) {

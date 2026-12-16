@@ -42,7 +42,7 @@ export async function changeUserRoleAction(
     }
 
     if (apiError?.status === 403) {
-      redirect("/profile");
+      redirect("/u");
     }
 
     if (apiError && EXPECTED_ERROR_STATUSES.has(apiError.status)) {
@@ -53,7 +53,7 @@ export async function changeUserRoleAction(
   }
 
   if (userId === user.id && role !== "ADMIN") {
-    redirect("/profile");
+    redirect("/u");
   }
 
   revalidatePath("/admin");

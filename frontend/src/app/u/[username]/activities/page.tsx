@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { getOwnActivitiesRequest, isUnauthorizedError, type Activity } from "@/lib/backend";
-import { getSessionToken } from "@/lib/session";
+import { requireOwnPanel } from "@/lib/guards";
+import { getUserPanelPath } from "@/lib/user-paths";
 import { CreateActivityForm } from "./create-activity-form";
 
 export const metadata: Metadata = {
@@ -24,13 +25,9 @@ async function loadActivities(token: string): Promise<Activity[]> {
   }
 }
 
-export default async function ActivitiesPage() {
-  const token = await getSessionToken();
-
-  if (!token) {
-    redirect("/login");
-  }
-
+export default async function ActivitiesPage({ params }: PageProps<"/u/[username]/activities">) {
+  const { username } = await params;
+  const { token, user } = await requireOwnPanel(username);
   const activities = await loadActivities(token);
 
   return (
@@ -38,11 +35,11 @@ export default async function ActivitiesPage() {
       <div className="flex w-full max-w-2xl flex-col gap-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm uppercase tracking-wide opacity-60">Panel de miembro</p>
+            <p className="text-sm uppercase tracking-wide opacity-60">Mi panel</p>
             <h1 className="mt-2 text-3xl font-semibold">Mis actividades</h1>
           </div>
           <Link
-            href="/member"
+            href={getUserPanelPath(user.username)}
             className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
           >
             Volver al panel

@@ -29,7 +29,7 @@ async function loadEvents(token: string): Promise<EventSummary[]> {
     }
 
     if (isForbiddenError(error)) {
-      redirect("/profile");
+      redirect("/u");
     }
 
     throw error;
