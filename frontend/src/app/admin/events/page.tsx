@@ -63,7 +63,7 @@ export default async function AdminEventsPage() {
         </div>
 
         {events.length === 0 ? (
-          <p className="mt-8 text-sm opacity-70">No hay eventos disponibles.</p>
+          <p className="mt-8 text-sm opacity-70">Todavía no hay eventos creados.</p>
         ) : (
           <div className="mt-8 overflow-x-auto rounded-xl border border-black/10 shadow-sm dark:border-white/15">
             <table className="w-full text-left text-sm">

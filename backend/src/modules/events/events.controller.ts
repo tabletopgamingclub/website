@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 
+import { eventsService } from "../../container.js";
 import { AppError } from "../../errors/app-error.js";
-import { createEvent, listEvents } from "./events.service.js";
 import { parseCreateEventInput } from "./events.validation.js";
 
 export const postEvent: RequestHandler = async (req, res) => {
@@ -12,13 +12,13 @@ export const postEvent: RequestHandler = async (req, res) => {
   }
 
   const input = parseCreateEventInput(req.body);
-  const event = await createEvent(userId, input);
+  const event = await eventsService.createEvent(userId, input);
 
   res.status(201).json(event);
 };
 
 export const getEvents: RequestHandler = async (_req, res) => {
-  const events = await listEvents();
+  const events = await eventsService.listEvents();
 
   res.status(200).json({ events });
 };

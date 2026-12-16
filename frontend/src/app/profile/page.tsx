@@ -11,6 +11,11 @@ export const metadata: Metadata = {
   title: "Mi perfil | Club Lúdico",
 };
 
+const penaltyDateFormatter = new Intl.DateTimeFormat("es-AR", {
+  dateStyle: "long",
+  timeStyle: "short",
+});
+
 export default async function ProfilePage() {
   const user = await getCurrentUser();
 
@@ -25,6 +30,25 @@ export default async function ProfilePage() {
         <h1 className="mt-2 text-3xl font-semibold">Hola, {user.name}</h1>
         <p className="mt-2 text-sm opacity-70">Usuario: {user.username}</p>
         <p className="mt-1 text-sm opacity-70">Rol: {ROLE_LABELS[user.role]}</p>
+
+        {user.activePenalty ? (
+          <div
+            role="alert"
+            className="mt-5 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-900 dark:border-red-400/30 dark:bg-red-950/40 dark:text-red-200"
+          >
+            <p className="font-semibold">Tenés una sanción activa</p>
+            <p className="mt-1">
+              <span className="font-medium">Motivo:</span> {user.activePenalty.reason}
+            </p>
+            <p className="mt-1">
+              <span className="font-medium">Vigente hasta:</span>{" "}
+              {penaltyDateFormatter.format(new Date(user.activePenalty.endsAt))}
+            </p>
+            <p className="mt-2 text-xs opacity-80">
+              Mientras dure la sanción no vas a poder crear actividades en el club.
+            </p>
+          </div>
+        ) : null}
 
         {isAdmin(user) && (
           <Link
