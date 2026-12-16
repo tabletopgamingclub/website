@@ -56,12 +56,20 @@ export default async function AdminPage() {
           </Link>
         </div>
 
-        <Link
-          href="/admin/events"
-          className="mt-6 inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
-        >
-          Eventos
-        </Link>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            href="/admin/events"
+            className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+          >
+            Eventos
+          </Link>
+          <Link
+            href="/admin/glossary-terms/new"
+            className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+          >
+            Nuevo término del glosario
+          </Link>
+        </div>
 
         {users.length === 0 ? (
           <p className="mt-8 text-sm opacity-70">Todavía no hay usuarios registrados.</p>
@@ -110,7 +118,8 @@ export default async function AdminPage() {
                           <p className="font-semibold">Sancionado</p>
                           <p className="mt-0.5">Motivo: {user.activePenalty.reason}</p>
                           <p className="mt-0.5 opacity-80">
-                            Hasta: {penaltyDateFormatter.format(new Date(user.activePenalty.endsAt))}
+                            Hasta:{" "}
+                            {penaltyDateFormatter.format(new Date(user.activePenalty.endsAt))}
                           </p>
                         </div>
                       ) : (
