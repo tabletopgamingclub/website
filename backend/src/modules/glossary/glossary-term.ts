@@ -25,6 +25,7 @@ export interface UpdateGlossaryTermInput {
 }
 
 export interface UpdateGlossaryTermData {
+  slug?: string;
   term?: string;
   normalizedTerm?: string;
   definition?: string;

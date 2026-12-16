@@ -13,6 +13,11 @@ export interface CreateGlossaryTermInput {
   definition: string;
 }
 
+export interface UpdateGlossaryTermInput {
+  term?: string;
+  definition?: string;
+}
+
 export async function getGlossaryTermsRequest(
   params: PaginationParams = {},
 ): Promise<PaginatedResponse<GlossaryTerm>> {
@@ -40,7 +45,7 @@ export async function createGlossaryTermRequest(
 export async function updateGlossaryTermRequest(
   token: string,
   id: string,
-  input: CreateGlossaryTermInput,
+  input: UpdateGlossaryTermInput,
 ): Promise<GlossaryTerm> {
   const response = await api.patch<{ term: GlossaryTerm }>(
     `/glossary/${encodeURIComponent(id)}`,
