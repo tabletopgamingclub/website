@@ -88,7 +88,7 @@ export function GlossaryForm() {
           {pending ? "Agregando..." : "Agregar término"}
         </button>
         <Link
-          href="/glossary"
+          href="/studio/admin"
           className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
         >
           Cancelar

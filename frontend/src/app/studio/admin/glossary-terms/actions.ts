@@ -30,6 +30,11 @@ function readField(formData: FormData, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
+function revalidateGlossaryViews(): void {
+  revalidatePath("/glossary");
+  revalidatePath("/studio/admin");
+}
+
 export async function updateGlossaryTermAction(
   _previousState: GlossaryEditState,
   formData: FormData,
@@ -106,7 +111,7 @@ export async function updateGlossaryTermAction(
     };
   }
 
-  revalidatePath("/glossary");
+  revalidateGlossaryViews();
 
   return { success: true };
 }
@@ -142,7 +147,7 @@ export async function deleteGlossaryTermAction(
     return { error: "No se pudo eliminar el término. Intentá de nuevo en unos minutos." };
   }
 
-  revalidatePath("/glossary");
+  revalidateGlossaryViews();
 
   return { success: true };
 }

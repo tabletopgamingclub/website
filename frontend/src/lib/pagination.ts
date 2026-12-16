@@ -35,6 +35,6 @@ export function getTotalPages(pagination: PaginationMeta): number {
   return Math.max(1, Math.ceil(pagination.total / pagination.limit));
 }
 
-export function getPageHref(pathname: string, page: number): string {
-  return page <= 1 ? pathname : `${pathname}?page=${page}`;
+export function getPageHref(pathname: string, page: number, param = "page"): string {
+  return page <= 1 ? pathname : `${pathname}?${param}=${page}`;
 }

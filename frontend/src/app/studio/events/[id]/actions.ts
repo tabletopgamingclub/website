@@ -34,6 +34,13 @@ function toErrorState(error: unknown, fallback: string): ActivityLinkState {
   return { error: `${fallback} Intentá de nuevo en unos minutos.` };
 }
 
+function revalidateEventPaths(eventId: string): void {
+  const encodedId = encodeURIComponent(eventId);
+
+  revalidatePath(`/studio/events/${encodedId}`);
+  revalidatePath(`/events/${encodedId}`);
+}
+
 export async function linkActivityAction(
   _previousState: ActivityLinkState,
   formData: FormData,
@@ -57,7 +64,7 @@ export async function linkActivityAction(
     return toErrorState(error, "No se pudo vincular la actividad.");
   }
 
-  revalidatePath(`/events/${encodeURIComponent(eventId)}`);
+  revalidateEventPaths(eventId);
 
   return { success: true };
 }
@@ -81,7 +88,7 @@ export async function unlinkActivityAction(
     return toErrorState(error, "No se pudo desvincular la actividad.");
   }
 
-  revalidatePath(`/events/${encodeURIComponent(eventId)}`);
+  revalidateEventPaths(eventId);
 
   return { success: true };
 }

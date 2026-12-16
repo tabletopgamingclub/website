@@ -47,7 +47,7 @@ async function loadEvents(token: string, page: number): Promise<PaginatedRespons
     }
 
     if (isForbiddenError(error)) {
-      redirect("/u");
+      redirect("/studio");
     }
 
     throw error;
@@ -70,13 +70,13 @@ export default async function AdminEventsPage({ searchParams }: AdminEventsPageP
           <h1 className="text-3xl font-semibold">Eventos</h1>
           <div className="flex items-center gap-4">
             <Link
-              href="/admin/events/new"
+              href="/studio/admin/events/new"
               className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
             >
               Crear evento
             </Link>
             <Link
-              href="/admin"
+              href="/studio/admin"
               className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
             >
               Volver al panel
@@ -136,7 +136,7 @@ export default async function AdminEventsPage({ searchParams }: AdminEventsPageP
                 </tbody>
               </table>
             </div>
-            <PaginationNav pathname="/admin/events" page={page} totalPages={totalPages} />
+            <PaginationNav pathname="/studio/admin/events" page={page} totalPages={totalPages} />
           </>
         )}
       </section>

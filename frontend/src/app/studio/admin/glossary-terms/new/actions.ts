@@ -90,6 +90,7 @@ export async function createGlossaryTermAction(
   }
 
   revalidatePath("/glossary");
+  revalidatePath("/studio/admin");
 
   return { success: true };
 }
