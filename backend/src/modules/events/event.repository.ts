@@ -1,7 +1,7 @@
-import type { CreateEventInput, EventDetail, EventSummary } from "./event.js";
+import type { CreateEventInput, EventDetail, EventListFilter, EventSummary } from "./event.js";
 
 export interface EventRepository {
   create(authorId: string, input: CreateEventInput): Promise<EventSummary>;
-  listAll(): Promise<EventSummary[]>;
+  list(filter: EventListFilter): Promise<EventDetail[]>;
   findDetail(id: string): Promise<EventDetail | null>;
 }

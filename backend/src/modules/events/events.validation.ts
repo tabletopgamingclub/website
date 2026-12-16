@@ -1,5 +1,5 @@
 import { AppError } from "../../errors/app-error.js";
-import type { CreateEventInput } from "./event.js";
+import type { CreateEventInput, EventListScope } from "./event.js";
 
 const TITLE_MAX_LENGTH = 120;
 const DESCRIPTION_MAX_LENGTH = 1000;
@@ -77,4 +77,20 @@ export function parseCreateEventInput(body: unknown): CreateEventInput {
   }
 
   return { title, description: description.length > 0 ? description : null, date };
+}
+
+const EVENT_LIST_SCOPES: readonly EventListScope[] = ["upcoming", "all"];
+
+export function parseEventListScope(value: unknown): EventListScope {
+  if (value === undefined) {
+    return "upcoming";
+  }
+
+  if (typeof value === "string" && EVENT_LIST_SCOPES.includes(value as EventListScope)) {
+    return value as EventListScope;
+  }
+
+  throw new AppError(400, "VALIDATION_ERROR", "Parámetro de búsqueda inválido.", {
+    scope: `El alcance debe ser uno de: ${EVENT_LIST_SCOPES.join(", ")}.`,
+  });
 }

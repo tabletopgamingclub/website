@@ -66,10 +66,10 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
       <div className="flex w-full max-w-2xl flex-col gap-10">
         <div>
           <Link
-            href={ownActivities ? "/profile/activities" : "/"}
+            href={ownActivities ? "/profile/activities" : "/events"}
             className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
           >
-            {ownActivities ? "Volver a mis actividades" : "Volver al inicio"}
+            {ownActivities ? "Volver a mis actividades" : "Ver todos los eventos"}
           </Link>
           <p className="mt-6 text-sm uppercase tracking-wide opacity-60">
             {eventDateFormatter.format(new Date(event.date))}

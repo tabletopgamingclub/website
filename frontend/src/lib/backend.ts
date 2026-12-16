@@ -113,6 +113,7 @@ export interface CreateEventInput {
 export async function getEventsRequest(token: string): Promise<EventSummary[]> {
   const response = await api.get<{ events: EventSummary[] }>("/events", {
     headers: { Authorization: `Bearer ${token}` },
+    params: { scope: "all" },
   });
 
   return response.data.events;
@@ -186,6 +187,12 @@ export interface LinkedActivity {
 
 export interface EventDetail extends EventSummary {
   activities: LinkedActivity[];
+}
+
+export async function getUpcomingEventsRequest(): Promise<EventDetail[]> {
+  const response = await api.get<{ events: EventDetail[] }>("/events");
+
+  return response.data.events;
 }
 
 export async function getEventRequest(eventId: string): Promise<EventDetail> {
