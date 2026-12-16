@@ -3,13 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  applyPenaltyRequest,
-  getApiError,
-  isForbiddenError,
-  isUnauthorizedError,
-  revokePenaltyRequest,
-} from "@/lib/backend";
+import { applyPenaltyRequest, revokePenaltyRequest } from "@/lib/admin";
+import { getApiError, isForbiddenError, isUnauthorizedError } from "@/lib/api-errors";
 import { requireAdmin } from "@/lib/guards";
 
 export interface PenaltyActionState {

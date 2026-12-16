@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 
-import { getProfileRequest, type AuthenticatedUser } from "./backend";
+import { getProfileRequest, type AuthenticatedUser } from "./profile";
 
 export const SESSION_COOKIE = "tgc_session";
 

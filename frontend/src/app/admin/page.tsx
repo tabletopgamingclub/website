@@ -3,12 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { PaginationNav } from "@/components/pagination-nav";
-import {
-  getAdminUsersRequest,
-  isForbiddenError,
-  isUnauthorizedError,
-  type AdminUser,
-} from "@/lib/backend";
+import { getAdminUsersRequest, type AdminUser } from "@/lib/admin";
+import { isForbiddenError, isUnauthorizedError } from "@/lib/api-errors";
 import { requireAdmin } from "@/lib/guards";
 import {
   getOffset,

@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { getApiError, linkActivityRequest, unlinkActivityRequest } from "@/lib/backend";
+import { linkActivityRequest, unlinkActivityRequest } from "@/lib/activities";
+import { getApiError } from "@/lib/api-errors";
 import { getSessionToken } from "@/lib/session";
 
 export interface ActivityLinkState {

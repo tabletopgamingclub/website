@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { getApiError, updateUserRoleRequest } from "@/lib/backend";
+import { updateUserRoleRequest } from "@/lib/admin";
+import { getApiError } from "@/lib/api-errors";
 import { requireAdmin } from "@/lib/guards";
 import { isUserRole } from "@/lib/roles";
 

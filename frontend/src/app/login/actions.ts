@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 
-import { isUnauthorizedError, loginRequest } from "@/lib/backend";
+import { isUnauthorizedError } from "@/lib/api-errors";
+import { loginRequest } from "@/lib/auth";
 import { getRoleHomePath } from "@/lib/role-redirect";
 import { setSession } from "@/lib/session";
 

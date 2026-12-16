@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 
-import { createEventRequest, getApiError } from "@/lib/backend";
+import { getApiError } from "@/lib/api-errors";
+import { createEventRequest } from "@/lib/events";
 import { getSessionToken } from "@/lib/session";
 
 export interface EventFormState {

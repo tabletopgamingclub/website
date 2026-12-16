@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { getApiError, updateProfileRequest, type AuthenticatedUser } from "@/lib/backend";
+import { getApiError } from "@/lib/api-errors";
+import { updateProfileRequest, type AuthenticatedUser } from "@/lib/profile";
 import { clearSession, getCurrentUser, getSessionToken } from "@/lib/session";
 import { getUserPanelPath } from "@/lib/user-paths";
 
