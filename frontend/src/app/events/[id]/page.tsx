@@ -66,7 +66,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
       <div className="flex w-full max-w-2xl flex-col gap-10">
         <div>
           <Link
-            href={ownActivities ? "/profile/activities" : "/events"}
+            href={ownActivities ? "/member/activities" : "/events"}
             className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
           >
             {ownActivities ? "Volver a mis actividades" : "Ver todos los eventos"}
@@ -126,7 +126,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
           ) : ownActivities.length === 0 ? (
             <p className="text-sm opacity-70">
               Todavía no creaste actividades.{" "}
-              <Link href="/profile/activities" className="underline underline-offset-4">
+              <Link href="/member/activities" className="underline underline-offset-4">
                 Crear una actividad
               </Link>
             </p>

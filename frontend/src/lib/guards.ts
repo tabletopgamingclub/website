@@ -9,6 +9,19 @@ export interface AdminSession {
   user: AuthenticatedUser;
 }
 
+export type UserSession = AdminSession;
+
+export async function requireSession(): Promise<UserSession> {
+  const token = await getSessionToken();
+  const user = await getCurrentUser();
+
+  if (!token || !user) {
+    redirect("/login");
+  }
+
+  return { token, user };
+}
+
 export async function requireAdmin(): Promise<AdminSession> {
   const token = await getSessionToken();
   const user = await getCurrentUser();

@@ -38,16 +38,24 @@ export default async function ActivitiesPage() {
       <div className="flex w-full max-w-2xl flex-col gap-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm uppercase tracking-wide opacity-60">Mi perfil</p>
+            <p className="text-sm uppercase tracking-wide opacity-60">Panel de miembro</p>
             <h1 className="mt-2 text-3xl font-semibold">Mis actividades</h1>
           </div>
           <Link
-            href="/profile"
+            href="/member"
             className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
           >
-            Volver a mi perfil
+            Volver al panel
           </Link>
         </div>
+
+        <p className="-mt-6 text-sm opacity-70">
+          Para sumar una actividad a una juntada, abrí el evento desde{" "}
+          <Link href="/events" className="underline underline-offset-4">
+            Próximos eventos
+          </Link>{" "}
+          y vinculala desde su detalle.
+        </p>
 
         <section className="rounded-xl border border-black/10 p-6 shadow-sm dark:border-white/15">
           <h2 className="mb-4 text-lg font-semibold">Crear una actividad</h2>

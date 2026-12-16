@@ -50,21 +50,22 @@ export default async function ProfilePage() {
           </div>
         ) : null}
 
-        {isAdmin(user) && (
+        <div className="mt-6 flex flex-wrap gap-3">
           <Link
-            href="/admin"
-            className="mt-6 inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+            href="/member"
+            className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
           >
-            Panel de administración
+            Panel de miembro
           </Link>
-        )}
-
-        <Link
-          href="/profile/activities"
-          className="mt-6 block text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
-        >
-          Mis actividades
-        </Link>
+          {isAdmin(user) ? (
+            <Link
+              href="/admin"
+              className="inline-block rounded-md border border-black/15 px-4 py-2 text-sm font-medium transition-colors hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10"
+            >
+              Panel de administración
+            </Link>
+          ) : null}
+        </div>
 
         <div className="mt-6 border-t border-black/10 pt-6 dark:border-white/15">
           <EditProfileSection name={user.name} username={user.username} />

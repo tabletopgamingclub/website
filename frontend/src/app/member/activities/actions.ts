@@ -65,7 +65,7 @@ export async function createActivityAction(
     };
   }
 
-  revalidatePath("/profile/activities");
+  revalidatePath("/member/activities");
 
   return { success: true };
 }

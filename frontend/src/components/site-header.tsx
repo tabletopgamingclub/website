@@ -15,6 +15,12 @@ export function SiteHeader() {
         </Link>
         <div className="flex items-center gap-2 sm:gap-4">
           <Link
+            href="/events"
+            className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          >
+            Eventos
+          </Link>
+          <Link
             href="/glossary"
             className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >

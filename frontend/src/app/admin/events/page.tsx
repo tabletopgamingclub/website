@@ -93,7 +93,14 @@ export default async function AdminEventsPage() {
                     className="border-b border-black/5 last:border-0 dark:border-white/10"
                   >
                     <td className="px-4 py-3">{eventDateFormatter.format(new Date(event.date))}</td>
-                    <td className="px-4 py-3 font-medium">{event.title}</td>
+                    <td className="px-4 py-3 font-medium">
+                      <Link
+                        href={`/events/${event.id}`}
+                        className="underline-offset-4 hover:underline"
+                      >
+                        {event.title}
+                      </Link>
+                    </td>
                     <td className="px-4 py-3 opacity-80">{event.description ?? "—"}</td>
                     <td className="px-4 py-3">{event.author.name}</td>
                     <td className="px-4 py-3 opacity-80">

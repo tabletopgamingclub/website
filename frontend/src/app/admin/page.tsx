@@ -69,6 +69,12 @@ export default async function AdminPage() {
           >
             Nuevo término del glosario
           </Link>
+          <Link
+            href="/member/activities"
+            className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+          >
+            Mis actividades
+          </Link>
         </div>
 
         {users.length === 0 ? (
