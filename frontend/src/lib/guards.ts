@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import type { AuthenticatedUser } from "./backend";
+import type { AuthenticatedUser } from "./profile";
 import { isAdmin } from "./roles";
 import { getCurrentUser, getSessionToken } from "./session";
 import { getUserPanelPath, USER_PANEL_ENTRY_PATH } from "./user-paths";

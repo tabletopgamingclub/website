@@ -2,14 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import {
-  getApiError,
-  getEventRequest,
-  getOwnActivitiesRequest,
-  isUnauthorizedError,
-  type Activity,
-  type EventDetail,
-} from "@/lib/backend";
+import { getOwnActivitiesRequest, type Activity } from "@/lib/activities";
+import { getApiError, isUnauthorizedError } from "@/lib/api-errors";
+import { getEventRequest, type EventDetail } from "@/lib/events";
 import { getCurrentUser, getSessionToken } from "@/lib/session";
 import { getUserActivitiesPath } from "@/lib/user-paths";
 import { LinkActivityForm } from "./link-activity-form";

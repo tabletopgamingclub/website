@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { getOwnActivitiesRequest, isUnauthorizedError, type Activity } from "@/lib/backend";
+import { getOwnActivitiesRequest, type Activity } from "@/lib/activities";
+import { isUnauthorizedError } from "@/lib/api-errors";
 import { requireOwnPanel } from "@/lib/guards";
 import { getUserPanelPath } from "@/lib/user-paths";
 import { CreateActivityForm } from "./create-activity-form";

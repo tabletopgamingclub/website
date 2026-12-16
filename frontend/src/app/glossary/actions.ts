@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { getApiError } from "@/lib/backend";
+import { getApiError } from "@/lib/api-errors";
 import { requireAdmin } from "@/lib/guards";
 import { deleteGlossaryTermRequest, updateGlossaryTermRequest } from "@/lib/glossary";
 

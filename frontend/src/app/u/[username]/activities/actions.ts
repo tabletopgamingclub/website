@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { createActivityRequest, getApiError } from "@/lib/backend";
+import { createActivityRequest } from "@/lib/activities";
+import { getApiError } from "@/lib/api-errors";
 import { getSessionToken } from "@/lib/session";
 
 export interface CreateActivityFormState {

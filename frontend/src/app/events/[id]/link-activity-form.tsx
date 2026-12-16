@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import type { Activity } from "@/lib/backend";
+import type { Activity } from "@/lib/activities";
 import { linkActivityAction, type ActivityLinkState } from "./actions";
 
 const initialState: ActivityLinkState = {};
