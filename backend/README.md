@@ -99,6 +99,7 @@ Al arrancar, si no existe ningún usuario con rol `ADMIN`, el backend crea uno c
 | `POST`   | `/api/auth/login`                             | Inicia sesión y devuelve un JWT                                         |
 | `GET`    | `/api/profile`                                | Perfil del usuario autenticado                                          |
 | `GET`    | `/api/admin/users`                            | Listado de usuarios (solo `ADMIN`)                                      |
+| `PATCH`  | `/api/admin/users/:id/role`                   | Cambia el rol de un usuario (solo `ADMIN`)                              |
 | `POST`   | `/api/activities`                             | Crea una actividad del usuario autenticado                              |
 | `GET`    | `/api/activities/mine`                        | Actividades del usuario autenticado                                     |
 | `POST`   | `/api/activities/:activityId/events`          | Vincula una actividad propia a un evento                                |

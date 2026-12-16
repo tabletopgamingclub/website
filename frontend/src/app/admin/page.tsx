@@ -9,8 +9,8 @@ import {
   type AdminUser,
 } from "@/lib/backend";
 import { requireAdmin } from "@/lib/guards";
-import { ROLE_LABELS } from "@/lib/roles";
 import { UserPenaltyControls } from "./user-penalty-controls";
+import { UserRoleSelect } from "./user-role-select";
 
 export const metadata: Metadata = {
   title: "Panel de administración | Club Lúdico",
@@ -56,12 +56,20 @@ export default async function AdminPage() {
           </Link>
         </div>
 
-        <Link
-          href="/admin/events"
-          className="mt-6 inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
-        >
-          Eventos
-        </Link>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            href="/admin/events"
+            className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+          >
+            Eventos
+          </Link>
+          <Link
+            href="/admin/glossary-terms/new"
+            className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+          >
+            Nuevo término del glosario
+          </Link>
+        </div>
 
         {users.length === 0 ? (
           <p className="mt-8 text-sm opacity-70">Todavía no hay usuarios registrados.</p>
@@ -98,7 +106,9 @@ export default async function AdminPage() {
                   >
                     <td className="px-4 py-3">{user.name}</td>
                     <td className="px-4 py-3 opacity-80">{user.username}</td>
-                    <td className="px-4 py-3">{ROLE_LABELS[user.role]}</td>
+                    <td className="px-4 py-3">
+                      <UserRoleSelect userId={user.id} userName={user.name} role={user.role} />
+                    </td>
                     <td className="px-4 py-3 opacity-80">
                       {dateFormatter.format(new Date(user.createdAt))}
                     </td>
@@ -108,7 +118,8 @@ export default async function AdminPage() {
                           <p className="font-semibold">Sancionado</p>
                           <p className="mt-0.5">Motivo: {user.activePenalty.reason}</p>
                           <p className="mt-0.5 opacity-80">
-                            Hasta: {penaltyDateFormatter.format(new Date(user.activePenalty.endsAt))}
+                            Hasta:{" "}
+                            {penaltyDateFormatter.format(new Date(user.activePenalty.endsAt))}
                           </p>
                         </div>
                       ) : (

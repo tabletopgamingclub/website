@@ -170,6 +170,20 @@ export async function createActivityRequest(
   return response.data;
 }
 
+export async function updateUserRoleRequest(
+  token: string,
+  userId: string,
+  role: UserRole,
+): Promise<AuthenticatedUser> {
+  const response = await api.patch<AuthenticatedUser>(
+    `/admin/users/${encodeURIComponent(userId)}/role`,
+    { role },
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+
+  return response.data;
+}
+
 export async function getOwnActivitiesRequest(token: string): Promise<Activity[]> {
   const response = await api.get<{ activities: Activity[] }>("/activities/mine", {
     headers: { Authorization: `Bearer ${token}` },
