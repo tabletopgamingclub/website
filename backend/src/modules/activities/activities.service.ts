@@ -10,7 +10,7 @@ import type { ActivityRepository } from "./activity.repository.js";
 
 export function createActivitiesService(
   activities: ActivityRepository,
-  penalties: Pick<PenaltiesService, "assertUserCanCreateActivity">,
+  penalties: Pick<PenaltiesService, "assertUserCanManageActivities">,
 ) {
   async function assertOwner(userId: string, activityId: string): Promise<void> {
     const ownerId = await activities.findOwnerId(activityId);
@@ -30,7 +30,7 @@ export function createActivitiesService(
 
   return {
     async createActivity(ownerId: string, input: CreateActivityData): Promise<Activity> {
-      await penalties.assertUserCanCreateActivity(ownerId);
+      await penalties.assertUserCanManageActivities(ownerId);
 
       return activities.create(ownerId, input);
     },
@@ -41,6 +41,7 @@ export function createActivitiesService(
 
     async linkToEvent(userId: string, activityId: string, eventId: string): Promise<void> {
       await assertOwner(userId, activityId);
+      await penalties.assertUserCanManageActivities(userId);
 
       try {
         await activities.linkToEvent(activityId, eventId);
