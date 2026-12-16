@@ -1,8 +1,13 @@
 import type { PrismaClient } from "../../generated/prisma/client.js";
+import {
+  ActivityAlreadyLinkedError,
+  ActivityNotLinkedError,
+  LinkedEventNotFoundError,
+} from "./activity.errors.js";
 import type { Activity, CreateActivityData } from "./activity.js";
 import type { ActivityRepository } from "./activity.repository.js";
 
-type ActivityClient = Pick<PrismaClient, "activity">;
+type ActivityClient = Pick<PrismaClient, "activity" | "eventActivity">;
 
 const ACTIVITY_SELECT = {
   id: true,
@@ -11,6 +16,10 @@ const ACTIVITY_SELECT = {
   createdAt: true,
   updatedAt: true,
 } as const;
+
+function hasPrismaCode(error: unknown, code: string): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === code;
+}
 
 function toActivity(row: Activity): Activity {
   return {
@@ -42,5 +51,43 @@ export class PrismaActivityRepository implements ActivityRepository {
     });
 
     return activities.map(toActivity);
+  }
+
+  async findOwnerId(activityId: string): Promise<string | null> {
+    const activity = await this.prisma.activity.findUnique({
+      where: { id: activityId },
+      select: { ownerId: true },
+    });
+
+    return activity?.ownerId ?? null;
+  }
+
+  async linkToEvent(activityId: string, eventId: string): Promise<void> {
+    try {
+      await this.prisma.eventActivity.create({
+        data: { activityId, eventId },
+        select: { activityId: true },
+      });
+    } catch (error) {
+      if (hasPrismaCode(error, "P2002")) {
+        throw new ActivityAlreadyLinkedError();
+      }
+
+      if (hasPrismaCode(error, "P2003")) {
+        throw new LinkedEventNotFoundError();
+      }
+
+      throw error;
+    }
+  }
+
+  async unlinkFromEvent(activityId: string, eventId: string): Promise<void> {
+    const { count } = await this.prisma.eventActivity.deleteMany({
+      where: { activityId, eventId },
+    });
+
+    if (count === 0) {
+      throw new ActivityNotLinkedError();
+    }
   }
 }

@@ -113,6 +113,7 @@ export interface CreateEventInput {
 export async function getEventsRequest(token: string): Promise<EventSummary[]> {
   const response = await api.get<{ events: EventSummary[] }>("/events", {
     headers: { Authorization: `Bearer ${token}` },
+    params: { scope: "all" },
   });
 
   return response.data.events;
@@ -175,6 +176,52 @@ export async function getOwnActivitiesRequest(token: string): Promise<Activity[]
   });
 
   return response.data.activities;
+}
+
+export interface LinkedActivity {
+  id: string;
+  title: string;
+  description: string;
+  owner: { name: string };
+}
+
+export interface EventDetail extends EventSummary {
+  activities: LinkedActivity[];
+}
+
+export async function getUpcomingEventsRequest(): Promise<EventDetail[]> {
+  const response = await api.get<{ events: EventDetail[] }>("/events");
+
+  return response.data.events;
+}
+
+export async function getEventRequest(eventId: string): Promise<EventDetail> {
+  const response = await api.get<EventDetail>(`/events/${encodeURIComponent(eventId)}`);
+
+  return response.data;
+}
+
+export async function linkActivityRequest(
+  token: string,
+  activityId: string,
+  eventId: string,
+): Promise<void> {
+  await api.post(
+    `/activities/${encodeURIComponent(activityId)}/events`,
+    { eventId },
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+}
+
+export async function unlinkActivityRequest(
+  token: string,
+  activityId: string,
+  eventId: string,
+): Promise<void> {
+  await api.delete(
+    `/activities/${encodeURIComponent(activityId)}/events/${encodeURIComponent(eventId)}`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
 }
 
 interface ApiErrorBody {
