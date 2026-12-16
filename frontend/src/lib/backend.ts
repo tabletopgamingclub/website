@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import { api } from "./api";
+import type { PaginatedResponse, PaginationMeta, PaginationParams } from "./pagination";
 import type { UserRole } from "./roles";
 
 export interface ActivePenalty {
@@ -53,12 +54,19 @@ export async function getProfileRequest(token: string): Promise<AuthenticatedUse
   return response.data;
 }
 
-export async function getAdminUsersRequest(token: string): Promise<AdminUser[]> {
-  const response = await api.get<{ users: AdminUser[] }>("/admin/users", {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+export async function getAdminUsersRequest(
+  token: string,
+  params: PaginationParams = {},
+): Promise<PaginatedResponse<AdminUser>> {
+  const response = await api.get<{ users: AdminUser[]; pagination: PaginationMeta }>(
+    "/admin/users",
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      params,
+    },
+  );
 
-  return response.data.users;
+  return { items: response.data.users, pagination: response.data.pagination };
 }
 
 export async function applyPenaltyRequest(
@@ -110,13 +118,19 @@ export interface CreateEventInput {
   date: string;
 }
 
-export async function getEventsRequest(token: string): Promise<EventSummary[]> {
-  const response = await api.get<{ events: EventSummary[] }>("/events", {
-    headers: { Authorization: `Bearer ${token}` },
-    params: { scope: "all" },
-  });
+export async function getEventsRequest(
+  token: string,
+  params: PaginationParams = {},
+): Promise<PaginatedResponse<EventSummary>> {
+  const response = await api.get<{ events: EventSummary[]; pagination: PaginationMeta }>(
+    "/events",
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      params: { ...params, scope: "all" },
+    },
+  );
 
-  return response.data.events;
+  return { items: response.data.events, pagination: response.data.pagination };
 }
 
 export async function createEventRequest(
@@ -203,10 +217,14 @@ export interface EventDetail extends EventSummary {
   activities: LinkedActivity[];
 }
 
-export async function getUpcomingEventsRequest(): Promise<EventDetail[]> {
-  const response = await api.get<{ events: EventDetail[] }>("/events");
+export async function getUpcomingEventsRequest(
+  params: PaginationParams = {},
+): Promise<PaginatedResponse<EventDetail>> {
+  const response = await api.get<{ events: EventDetail[]; pagination: PaginationMeta }>("/events", {
+    params,
+  });
 
-  return response.data.events;
+  return { items: response.data.events, pagination: response.data.pagination };
 }
 
 export async function getEventRequest(eventId: string): Promise<EventDetail> {

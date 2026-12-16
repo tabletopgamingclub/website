@@ -1,4 +1,5 @@
 import type { PrismaClient } from "../../generated/prisma/client.js";
+import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
 import type {
   CreateEventInput,
   EventDetail,
@@ -52,16 +53,29 @@ export class PrismaEventRepository implements EventRepository {
     });
   }
 
-  async list(filter: EventListFilter): Promise<EventDetail[]> {
-    const events = await this.prisma.event.findMany({
-      where: filter.from ? { date: { gte: filter.from } } : undefined,
-      select: EVENT_DETAIL_SELECT,
-      orderBy: { date: "asc" },
-    });
+  async list(
+    filter: EventListFilter,
+    pagination: PaginationParams,
+  ): Promise<PaginatedResult<EventDetail>> {
+    const where = filter.from ? { date: { gte: filter.from } } : undefined;
+
+    const [events, total] = await Promise.all([
+      this.prisma.event.findMany({
+        where,
+        select: EVENT_DETAIL_SELECT,
+        orderBy: [{ date: "asc" }, { id: "asc" }],
+        take: pagination.limit,
+        skip: pagination.offset,
+      }),
+      this.prisma.event.count({ where }),
+    ]);
 
     const ownerNames = await this.findOwnerNames(events.flatMap((event) => event.activities));
 
-    return events.map((event) => toEventDetail(event, ownerNames));
+    return {
+      items: events.map((event) => toEventDetail(event, ownerNames)),
+      total,
+    };
   }
 
   async findDetail(id: string): Promise<EventDetail | null> {

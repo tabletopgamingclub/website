@@ -1,3 +1,4 @@
+import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
 import type {
   CreateGlossaryTermData,
   GlossaryTerm,
@@ -5,7 +6,7 @@ import type {
 } from "./glossary-term.js";
 
 export interface GlossaryTermRepository {
-  list(): Promise<GlossaryTerm[]>;
+  list(pagination: PaginationParams): Promise<PaginatedResult<GlossaryTerm>>;
   findById(id: string): Promise<GlossaryTerm | null>;
   findByNormalizedTerm(normalizedTerm: string): Promise<GlossaryTerm | null>;
   findBySlug(slug: string): Promise<GlossaryTerm | null>;

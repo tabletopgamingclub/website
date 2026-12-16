@@ -1,0 +1,40 @@
+export const PAGE_SIZE = 20;
+
+export interface PaginationParams {
+  limit?: number;
+  offset?: number;
+}
+
+export interface PaginationMeta {
+  limit: number;
+  offset: number;
+  total: number;
+  hasMore: boolean;
+}
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  pagination: PaginationMeta;
+}
+
+export function parsePageNumber(value: string | string[] | undefined): number {
+  if (typeof value !== "string" || !/^\d+$/.test(value)) {
+    return 1;
+  }
+
+  const page = Number(value);
+
+  return Number.isSafeInteger(page) && page >= 1 ? page : 1;
+}
+
+export function getOffset(page: number, limit = PAGE_SIZE): number {
+  return (page - 1) * limit;
+}
+
+export function getTotalPages(pagination: PaginationMeta): number {
+  return Math.max(1, Math.ceil(pagination.total / pagination.limit));
+}
+
+export function getPageHref(pathname: string, page: number): string {
+  return page <= 1 ? pathname : `${pathname}?page=${page}`;
+}

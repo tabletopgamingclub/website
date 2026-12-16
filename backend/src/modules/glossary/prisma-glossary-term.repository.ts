@@ -1,4 +1,5 @@
 import type { PrismaClient } from "../../generated/prisma/client.js";
+import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
 import {
   DuplicateGlossarySlugError,
   DuplicateGlossaryTermError,
@@ -53,13 +54,18 @@ function isRecordNotFound(error: unknown): boolean {
 export class PrismaGlossaryTermRepository implements GlossaryTermRepository {
   constructor(private readonly prisma: GlossaryTermClient) {}
 
-  async list(): Promise<GlossaryTerm[]> {
-    const terms = await this.prisma.glossaryTerm.findMany({
-      select: GLOSSARY_TERM_SELECT,
-      orderBy: { slug: "asc" },
-    });
+  async list(pagination: PaginationParams): Promise<PaginatedResult<GlossaryTerm>> {
+    const [rows, total] = await Promise.all([
+      this.prisma.glossaryTerm.findMany({
+        select: GLOSSARY_TERM_SELECT,
+        orderBy: [{ slug: "asc" }, { id: "asc" }],
+        take: pagination.limit,
+        skip: pagination.offset,
+      }),
+      this.prisma.glossaryTerm.count(),
+    ]);
 
-    return terms.map(toGlossaryTerm);
+    return { items: rows.map(toGlossaryTerm), total };
   }
 
   async findByNormalizedTerm(normalizedTerm: string): Promise<GlossaryTerm | null> {

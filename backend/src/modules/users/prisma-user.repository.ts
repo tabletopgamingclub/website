@@ -1,4 +1,5 @@
 import type { PrismaClient } from "../../generated/prisma/client.js";
+import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
 import { ROLES } from "../../lib/roles.js";
 import {
   DuplicateUsernameError,
@@ -74,13 +75,18 @@ export class PrismaUserRepository implements UserRepository {
     return user?.role ?? null;
   }
 
-  async list(): Promise<UserSummary[]> {
-    const users = await this.prisma.user.findMany({
-      select: SUMMARY_SELECT,
-      orderBy: { name: "asc" },
-    });
+  async list(pagination: PaginationParams): Promise<PaginatedResult<UserSummary>> {
+    const [rows, total] = await Promise.all([
+      this.prisma.user.findMany({
+        select: SUMMARY_SELECT,
+        orderBy: [{ name: "asc" }, { id: "asc" }],
+        take: pagination.limit,
+        skip: pagination.offset,
+      }),
+      this.prisma.user.count(),
+    ]);
 
-    return users.map(toSummary);
+    return { items: rows.map(toSummary), total };
   }
 
   async create(data: CreateUserData): Promise<User> {

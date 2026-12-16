@@ -1,4 +1,5 @@
 import { api } from "./api";
+import type { PaginatedResponse, PaginationMeta, PaginationParams } from "./pagination";
 
 export interface GlossaryTerm {
   id: string;
@@ -17,10 +18,17 @@ export interface UpdateGlossaryTermInput {
   definition?: string;
 }
 
-export async function getGlossaryTermsRequest(): Promise<GlossaryTerm[]> {
-  const response = await api.get<{ terms: GlossaryTerm[] }>("/glossary");
+export async function getGlossaryTermsRequest(
+  params: PaginationParams = {},
+): Promise<PaginatedResponse<GlossaryTerm>> {
+  const response = await api.get<{ terms: GlossaryTerm[]; pagination: PaginationMeta }>(
+    "/glossary",
+    {
+      params,
+    },
+  );
 
-  return response.data.terms;
+  return { items: response.data.terms, pagination: response.data.pagination };
 }
 
 export async function createGlossaryTermRequest(

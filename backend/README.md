@@ -107,6 +107,8 @@ Al arrancar, si no existe ningún usuario con rol `ADMIN`, el backend crea uno c
 | `GET`    | `/api/events`                                 | Próximos eventos con sus actividades (`?scope=all` incluye los pasados) |
 | `GET`    | `/api/events/:id`                             | Detalle de un evento con sus actividades vinculadas                     |
 
+Los listados (`/api/admin/users`, `/api/events` y `/api/glossary`) aceptan `limit` (entero entre 1 y 100, por defecto 20) y `offset` (entero mayor o igual a 0, por defecto 0). La respuesta incluye `pagination` con `limit`, `offset`, `total` y `hasMore`.
+
 ## Scripts
 
 | Comando                | Acción                                     |

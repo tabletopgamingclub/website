@@ -1,12 +1,17 @@
 import type { RequestHandler } from "express";
 
 import { adminService } from "../../container.js";
+import { parsePaginationQuery, toPaginationMeta } from "../../lib/pagination.js";
 import { parseChangeRoleInput } from "./admin.validation.js";
 
-export const getUsers: RequestHandler = async (_req, res) => {
-  const users = await adminService.listUsers();
+export const getUsers: RequestHandler = async (req, res) => {
+  const pagination = parsePaginationQuery(req.query);
+  const result = await adminService.listUsers(pagination);
 
-  res.status(200).json({ users });
+  res.status(200).json({
+    users: result.items,
+    pagination: toPaginationMeta(pagination, result.total),
+  });
 };
 
 export const changeUserRole: RequestHandler<{ id: string }> = async (req, res) => {

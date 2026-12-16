@@ -1,4 +1,5 @@
 import { AppError } from "../../errors/app-error.js";
+import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
 import type { CreateEventInput, EventDetail, EventListScope, EventSummary } from "./event.js";
 import type { EventRepository } from "./event.repository.js";
 
@@ -21,8 +22,12 @@ export function createEventsService(events: EventRepository) {
       return events.create(authorId, input);
     },
 
-    listEvents(scope: EventListScope, now = new Date()): Promise<EventDetail[]> {
-      return events.list(scope === "upcoming" ? { from: startOfClubDay(now) } : {});
+    listEvents(
+      scope: EventListScope,
+      pagination: PaginationParams,
+      now = new Date(),
+    ): Promise<PaginatedResult<EventDetail>> {
+      return events.list(scope === "upcoming" ? { from: startOfClubDay(now) } : {}, pagination);
     },
 
     async getEventDetail(id: string): Promise<EventDetail> {
