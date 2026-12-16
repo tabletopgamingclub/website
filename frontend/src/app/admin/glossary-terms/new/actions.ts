@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import { getApiError } from "@/lib/backend";
+import { requireAdmin } from "@/lib/guards";
 import { createGlossaryTermRequest } from "@/lib/glossary";
-import { getSessionToken } from "@/lib/session";
 
 export interface GlossaryFormState {
   errors?: {
@@ -29,18 +29,11 @@ export async function createGlossaryTermAction(
   _previousState: GlossaryFormState,
   formData: FormData,
 ): Promise<GlossaryFormState> {
+  const { token } = await requireAdmin();
   const values = {
     term: readField(formData, "term").trim(),
     definition: readField(formData, "definition").trim(),
   };
-  const token = await getSessionToken();
-
-  if (!token) {
-    return {
-      values,
-      message: "Tu sesión venció. Volvé a iniciar sesión para agregar términos.",
-    };
-  }
 
   try {
     await createGlossaryTermRequest(token, values);

@@ -3,9 +3,6 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getGlossaryTermsRequest, type GlossaryTerm } from "@/lib/glossary";
-import { isAdmin } from "@/lib/roles";
-import { getCurrentUser } from "@/lib/session";
-import { GlossaryForm } from "./glossary-form";
 import { GlossaryList } from "./glossary-list";
 
 export const metadata: Metadata = {
@@ -27,8 +24,7 @@ async function loadGlossary(): Promise<GlossaryData> {
 }
 
 export default async function GlossaryPage() {
-  const [user, glossary] = await Promise.all([getCurrentUser(), loadGlossary()]);
-  const canCreate = user !== null && isAdmin(user);
+  const glossary = await loadGlossary();
 
   return (
     <>
@@ -40,21 +36,6 @@ export default async function GlossaryPage() {
           <p className="mt-3 max-w-2xl text-base leading-relaxed opacity-70">
             Términos que usamos en el club, con su definición y un enlace directo a cada uno.
           </p>
-
-          {canCreate ? (
-            <section
-              aria-labelledby="agregar-termino"
-              className="mt-8 rounded-xl border border-black/10 p-4 shadow-sm dark:border-white/15 sm:p-6"
-            >
-              <h2 id="agregar-termino" className="text-lg font-semibold">
-                Agregar un término
-              </h2>
-              <p className="mt-1 text-sm opacity-70">
-                El enlace del término se genera automáticamente a partir del nombre.
-              </p>
-              <GlossaryForm />
-            </section>
-          ) : null}
 
           <section aria-labelledby="terminos" className="mt-10">
             <h2 id="terminos" className="text-lg font-semibold">

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 
 import { createGlossaryTermAction, type GlossaryFormState } from "./actions";
@@ -20,7 +21,7 @@ export function GlossaryForm() {
   }, [state.success]);
 
   return (
-    <form ref={formRef} action={formAction} className="mt-4 flex flex-col gap-4" noValidate>
+    <form ref={formRef} action={formAction} className="flex flex-col gap-4" noValidate>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="term" className="text-sm font-medium">
           Término
@@ -78,7 +79,7 @@ export function GlossaryForm() {
         </p>
       ) : null}
 
-      <div>
+      <div className="flex items-center gap-4">
         <button
           type="submit"
           disabled={pending}
@@ -86,6 +87,12 @@ export function GlossaryForm() {
         >
           {pending ? "Agregando..." : "Agregar término"}
         </button>
+        <Link
+          href="/glossary"
+          className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
+        >
+          Cancelar
+        </Link>
       </div>
     </form>
   );

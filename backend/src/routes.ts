@@ -13,5 +13,5 @@ apiRouter.use("/health", healthRouter);
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/profile", profileRouter);
 apiRouter.use("/admin", adminRouter);
-apiRouter.use("/events", eventsRouter);
 apiRouter.use("/glossary", glossaryRouter);
+apiRouter.use("/events", eventsRouter);

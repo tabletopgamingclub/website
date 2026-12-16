@@ -21,10 +21,7 @@ export function UserPenaltyControls({
   activePenalty,
 }: Readonly<UserPenaltyControlsProps>) {
   const [isOpen, setIsOpen] = useState(false);
-  const [applyState, applyAction, applyPending] = useActionState(
-    applyPenaltyAction,
-    initialState,
-  );
+  const [applyState, applyAction, applyPending] = useActionState(applyPenaltyAction, initialState);
   const [revokeState, revokeAction, revokePending] = useActionState(
     revokePenaltyAction,
     initialState,
