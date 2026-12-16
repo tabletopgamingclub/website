@@ -4,7 +4,7 @@ import {
   ActivityNotLinkedError,
   LinkedEventNotFoundError,
 } from "./activity.errors.js";
-import type { Activity, CreateActivityData } from "./activity.js";
+import type { Activity, CreateActivityData, UpdateActivityData } from "./activity.js";
 import type { ActivityRepository } from "./activity.repository.js";
 
 type ActivityClient = Pick<PrismaClient, "activity" | "eventActivity">;
@@ -60,6 +60,23 @@ export class PrismaActivityRepository implements ActivityRepository {
     });
 
     return activity?.ownerId ?? null;
+  }
+
+  async update(activityId: string, data: UpdateActivityData): Promise<Activity> {
+    const activity = await this.prisma.activity.update({
+      where: { id: activityId },
+      data: { title: data.title, description: data.description },
+      select: ACTIVITY_SELECT,
+    });
+
+    return toActivity(activity);
+  }
+
+  async delete(activityId: string): Promise<void> {
+    await this.prisma.activity.delete({
+      where: { id: activityId },
+      select: { id: true },
+    });
   }
 
   async linkToEvent(activityId: string, eventId: string): Promise<void> {

@@ -5,7 +5,7 @@ import {
   ActivityNotLinkedError,
   LinkedEventNotFoundError,
 } from "./activity.errors.js";
-import type { Activity, CreateActivityData } from "./activity.js";
+import type { Activity, CreateActivityData, UpdateActivityData } from "./activity.js";
 import type { ActivityRepository } from "./activity.repository.js";
 
 export function createActivitiesService(
@@ -20,11 +20,7 @@ export function createActivitiesService(
     }
 
     if (ownerId !== userId) {
-      throw new AppError(
-        403,
-        "FORBIDDEN",
-        "Solo el dueño de la actividad puede vincularla o desvincularla.",
-      );
+      throw new AppError(403, "FORBIDDEN", "Solo el dueño de la actividad puede modificarla.");
     }
   }
 
@@ -37,6 +33,22 @@ export function createActivitiesService(
 
     listOwnActivities(ownerId: string): Promise<Activity[]> {
       return activities.listByOwner(ownerId);
+    },
+
+    async updateActivity(
+      userId: string,
+      activityId: string,
+      input: UpdateActivityData,
+    ): Promise<Activity> {
+      await assertOwner(userId, activityId);
+
+      return activities.update(activityId, input);
+    },
+
+    async deleteActivity(userId: string, activityId: string): Promise<void> {
+      await assertOwner(userId, activityId);
+
+      await activities.delete(activityId);
     },
 
     async linkToEvent(userId: string, activityId: string, eventId: string): Promise<void> {
