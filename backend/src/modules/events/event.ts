@@ -22,3 +22,9 @@ export interface LinkedActivity {
 export interface EventDetail extends EventSummary {
   activities: LinkedActivity[];
 }
+
+export type EventListScope = "upcoming" | "all";
+
+export interface EventListFilter {
+  from?: Date;
+}
