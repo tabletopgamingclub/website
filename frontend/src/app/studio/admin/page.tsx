@@ -3,12 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { PaginationNav } from "@/components/pagination-nav";
-import {
-  getAdminUsersRequest,
-  isForbiddenError,
-  isUnauthorizedError,
-  type AdminUser,
-} from "@/lib/backend";
+import { getAdminUsersRequest, type AdminUser } from "@/lib/admin";
+import { isForbiddenError, isUnauthorizedError } from "@/lib/api-errors";
+import { getGlossaryTermsRequest, type GlossaryTerm } from "@/lib/glossary";
 import { requireAdmin } from "@/lib/guards";
 import {
   getOffset,
@@ -18,6 +15,7 @@ import {
   type PaginatedResponse,
 } from "@/lib/pagination";
 import { getUserActivitiesPath, getUserPanelPath } from "@/lib/user-paths";
+import { GlossaryList } from "./glossary-terms/glossary-list";
 import { UserPenaltyControls } from "./user-penalty-controls";
 import { UserRoleSelect } from "./user-role-select";
 
@@ -33,6 +31,10 @@ const penaltyDateFormatter = new Intl.DateTimeFormat("es-AR", {
 
 interface AdminPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+interface GlossaryData extends PaginatedResponse<GlossaryTerm> {
+  failed: boolean;
 }
 
 async function loadUsers(token: string, page: number): Promise<PaginatedResponse<AdminUser>> {
@@ -54,21 +56,46 @@ async function loadUsers(token: string, page: number): Promise<PaginatedResponse
     }
 
     if (isForbiddenError(error)) {
-      redirect("/u");
+      redirect("/studio");
     }
 
     throw error;
   }
 }
 
+async function loadGlossary(page: number): Promise<GlossaryData> {
+  try {
+    const result = await getGlossaryTermsRequest({ limit: PAGE_SIZE, offset: getOffset(page) });
+    const totalPages = getTotalPages(result.pagination);
+
+    if (page > totalPages) {
+      return loadGlossary(totalPages);
+    }
+
+    return { ...result, failed: false };
+  } catch {
+    return {
+      items: [],
+      pagination: { limit: PAGE_SIZE, offset: 0, total: 0, hasMore: false },
+      failed: true,
+    };
+  }
+}
+
 export default async function AdminPage({ searchParams }: AdminPageProps) {
-  const { page: rawPage } = await searchParams;
+  const { page: rawPage, termsPage: rawTermsPage } = await searchParams;
   const requestedPage = parsePageNumber(rawPage);
-  const { token, user: currentUser } = await requireAdmin();
-  const result = await loadUsers(token, requestedPage);
+  const requestedTermsPage = parsePageNumber(rawTermsPage);
+  const { token } = await requireAdmin();
+  const [result, glossary] = await Promise.all([
+    loadUsers(token, requestedPage),
+    loadGlossary(requestedTermsPage),
+  ]);
   const totalPages = getTotalPages(result.pagination);
   const page = Math.min(requestedPage, totalPages);
   const users = result.items;
+  const glossaryTotalPages = getTotalPages(glossary.pagination);
+  const termsPage = Math.min(requestedTermsPage, glossaryTotalPages);
 
   return (
     <main className="flex flex-1 justify-center px-6 py-16">
@@ -77,7 +104,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <h1 className="text-3xl font-semibold">Usuarios del club</h1>
           <Link
-            href={getUserPanelPath(currentUser.username)}
+            href={getUserPanelPath()}
             className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
           >
             Volver a mi panel
@@ -86,19 +113,19 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
 
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
-            href="/admin/events"
+            href="/studio/admin/events"
             className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
           >
             Eventos
           </Link>
           <Link
-            href="/admin/glossary-terms/new"
+            href="/studio/admin/glossary-terms/new"
             className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
           >
             Nuevo término del glosario
           </Link>
           <Link
-            href={getUserActivitiesPath(currentUser.username)}
+            href={getUserActivitiesPath()}
             className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
           >
             Mis actividades
@@ -174,9 +201,39 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                 </tbody>
               </table>
             </div>
-            <PaginationNav pathname="/admin" page={page} totalPages={totalPages} />
+            <PaginationNav pathname="/studio/admin" page={page} totalPages={totalPages} />
           </>
         )}
+
+        <section className="mt-16">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-2xl font-semibold">Términos del glosario</h2>
+            <Link
+              href="/studio/admin/glossary-terms/new"
+              className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
+            >
+              Nuevo término
+            </Link>
+          </div>
+
+          {glossary.failed ? (
+            <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">
+              No se pudieron cargar los términos. Intentá de nuevo en unos minutos.
+            </p>
+          ) : glossary.items.length === 0 ? (
+            <p className="mt-4 text-sm opacity-70">Todavía no hay términos en el glosario.</p>
+          ) : (
+            <>
+              <GlossaryList terms={glossary.items} />
+              <PaginationNav
+                pathname="/studio/admin"
+                param="termsPage"
+                page={termsPage}
+                totalPages={glossaryTotalPages}
+              />
+            </>
+          )}
+        </section>
       </section>
     </main>
   );

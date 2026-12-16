@@ -1,9 +1,13 @@
-export const USER_PANEL_ENTRY_PATH = "/u";
+export const USER_PANEL_ENTRY_PATH = "/studio";
 
-export function getUserPanelPath(username: string): string {
-  return `${USER_PANEL_ENTRY_PATH}/${encodeURIComponent(username)}`;
+export function getUserPanelPath(): string {
+  return USER_PANEL_ENTRY_PATH;
 }
 
-export function getUserActivitiesPath(username: string): string {
-  return `${getUserPanelPath(username)}/activities`;
+export function getUserActivitiesPath(): string {
+  return `${USER_PANEL_ENTRY_PATH}/activities`;
+}
+
+export function getStudioEventPath(eventId: string): string {
+  return `${USER_PANEL_ENTRY_PATH}/events/${encodeURIComponent(eventId)}`;
 }

@@ -1,21 +1,22 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { createActivityRequest, getApiError } from "@/lib/backend";
-import { getSessionToken } from "@/lib/session";
+import { getApiError } from "@/lib/api-errors";
+import { requireAdmin } from "@/lib/guards";
+import { createEventRequest } from "@/lib/events";
 
-export interface CreateActivityFormState {
+export interface EventFormState {
   errors?: {
     title?: string;
     description?: string;
+    date?: string;
   };
   message?: string;
-  success?: boolean;
   values?: {
     title: string;
     description: string;
+    date: string;
   };
 }
 
@@ -25,28 +26,29 @@ function readField(formData: FormData, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
-export async function createActivityAction(
-  _previousState: CreateActivityFormState,
+export async function createEventAction(
+  _previousState: EventFormState,
   formData: FormData,
-): Promise<CreateActivityFormState> {
-  const token = await getSessionToken();
-
-  if (!token) {
-    redirect("/login");
-  }
+): Promise<EventFormState> {
+  const { token } = await requireAdmin();
 
   const values = {
     title: readField(formData, "title").trim(),
     description: readField(formData, "description").trim(),
+    date: readField(formData, "date"),
   };
 
   try {
-    await createActivityRequest(token, values);
+    await createEventRequest(token, values);
   } catch (error) {
     const apiError = getApiError(error);
 
     if (apiError?.status === 401) {
       redirect("/login");
+    }
+
+    if (apiError?.status === 403) {
+      redirect("/studio");
     }
 
     if (apiError?.status === 400 && apiError.fieldErrors) {
@@ -55,17 +57,16 @@ export async function createActivityAction(
         errors: {
           title: apiError.fieldErrors.title,
           description: apiError.fieldErrors.description,
+          date: apiError.fieldErrors.date,
         },
       };
     }
 
     return {
       values,
-      message: "No se pudo crear la actividad. Intentá de nuevo en unos minutos.",
+      message: "No se pudo crear el evento. Intentá de nuevo en unos minutos.",
     };
   }
 
-  revalidatePath("/u/[username]/activities", "page");
-
-  return { success: true };
+  redirect("/studio/admin/events");
 }

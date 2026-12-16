@@ -92,7 +92,7 @@ export function EventForm() {
           {pending ? "Creando..." : "Crear evento"}
         </button>
         <Link
-          href="/admin/events"
+          href="/studio/admin/events"
           className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
         >
           Cancelar
