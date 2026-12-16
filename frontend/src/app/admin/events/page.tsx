@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { PaginationNav } from "@/components/pagination-nav";
 import {
   getEventsRequest,
   isForbiddenError,
@@ -9,10 +10,21 @@ import {
   type EventSummary,
 } from "@/lib/backend";
 import { requireAdmin } from "@/lib/guards";
+import {
+  getOffset,
+  getTotalPages,
+  PAGE_SIZE,
+  parsePageNumber,
+  type PaginatedResponse,
+} from "@/lib/pagination";
 
 export const metadata: Metadata = {
   title: "Eventos | Club Lúdico",
 };
+
+interface AdminEventsPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
 
 const eventDateFormatter = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "long",
@@ -20,9 +32,19 @@ const eventDateFormatter = new Intl.DateTimeFormat("es-AR", {
 });
 const createdAtFormatter = new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" });
 
-async function loadEvents(token: string): Promise<EventSummary[]> {
+async function loadEvents(token: string, page: number): Promise<PaginatedResponse<EventSummary>> {
   try {
-    return await getEventsRequest(token);
+    const result = await getEventsRequest(token, {
+      limit: PAGE_SIZE,
+      offset: getOffset(page),
+    });
+    const totalPages = getTotalPages(result.pagination);
+
+    if (page > totalPages) {
+      return loadEvents(token, totalPages);
+    }
+
+    return result;
   } catch (error) {
     if (isUnauthorizedError(error)) {
       redirect("/login");
@@ -36,9 +58,13 @@ async function loadEvents(token: string): Promise<EventSummary[]> {
   }
 }
 
-export default async function AdminEventsPage() {
+export default async function AdminEventsPage({ searchParams }: AdminEventsPageProps) {
+  const { page: rawPage } = await searchParams;
+  const requestedPage = parsePageNumber(rawPage);
   const { token } = await requireAdmin();
-  const events = await loadEvents(token);
+  const result = await loadEvents(token, requestedPage);
+  const totalPages = getTotalPages(result.pagination);
+  const page = Math.min(requestedPage, totalPages);
 
   return (
     <main className="flex flex-1 justify-center px-6 py-16">
@@ -49,7 +75,7 @@ export default async function AdminEventsPage() {
           <div className="flex items-center gap-4">
             <Link
               href="/admin/events/new"
-              className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+              className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
             >
               Crear evento
             </Link>
@@ -62,55 +88,60 @@ export default async function AdminEventsPage() {
           </div>
         </div>
 
-        {events.length === 0 ? (
+        {result.items.length === 0 ? (
           <p className="mt-8 text-sm opacity-70">Todavía no hay eventos creados.</p>
         ) : (
-          <div className="mt-8 overflow-x-auto rounded-xl border border-black/10 shadow-sm dark:border-white/15">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-black/10 bg-black/[0.03] dark:border-white/15 dark:bg-white/5">
-                <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    Fecha
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    Título
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    Descripción
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    Creado por
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    Creado el
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {events.map((event) => (
-                  <tr
-                    key={event.id}
-                    className="border-b border-black/5 last:border-0 dark:border-white/10"
-                  >
-                    <td className="px-4 py-3">{eventDateFormatter.format(new Date(event.date))}</td>
-                    <td className="px-4 py-3 font-medium">
-                      <Link
-                        href={`/events/${event.id}`}
-                        className="underline-offset-4 hover:underline"
-                      >
-                        {event.title}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3 opacity-80">{event.description ?? "—"}</td>
-                    <td className="px-4 py-3">{event.author.name}</td>
-                    <td className="px-4 py-3 opacity-80">
-                      {createdAtFormatter.format(new Date(event.createdAt))}
-                    </td>
+          <>
+            <div className="mt-8 overflow-x-auto rounded-xl border border-black/10 shadow-sm dark:border-white/15">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-black/10 bg-black/[0.03] dark:border-white/15 dark:bg-white/5">
+                  <tr>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Fecha
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Título
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Descripción
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Creado por
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Creado el
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {result.items.map((event) => (
+                    <tr
+                      key={event.id}
+                      className="border-b border-black/5 last:border-0 dark:border-white/10"
+                    >
+                      <td className="px-4 py-3">
+                        {eventDateFormatter.format(new Date(event.date))}
+                      </td>
+                      <td className="px-4 py-3 font-medium">
+                        <Link
+                          href={`/events/${event.id}`}
+                          className="underline-offset-4 hover:underline"
+                        >
+                          {event.title}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3 opacity-80">{event.description ?? "—"}</td>
+                      <td className="px-4 py-3">{event.author.name}</td>
+                      <td className="px-4 py-3">
+                        {createdAtFormatter.format(new Date(event.createdAt))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <PaginationNav pathname="/admin/events" page={page} totalPages={totalPages} />
+          </>
         )}
       </section>
     </main>

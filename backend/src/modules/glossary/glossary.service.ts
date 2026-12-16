@@ -1,4 +1,5 @@
 import { AppError } from "../../errors/app-error.js";
+import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
 import {
   DuplicateGlossarySlugError,
   DuplicateGlossaryTermError,
@@ -19,8 +20,8 @@ function termNotFoundError(): AppError {
 
 export function createGlossaryService(terms: GlossaryTermRepository) {
   return {
-    listTerms(): Promise<GlossaryTerm[]> {
-      return terms.list();
+    listTerms(pagination: PaginationParams): Promise<PaginatedResult<GlossaryTerm>> {
+      return terms.list(pagination);
     },
 
     async createTerm(input: CreateGlossaryTermInput): Promise<GlossaryTerm> {

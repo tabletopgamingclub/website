@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 
 import { glossaryService } from "../../container.js";
 import { AppError } from "../../errors/app-error.js";
+import { parsePaginationQuery, toPaginationMeta } from "../../lib/pagination.js";
 import {
   parseCreateGlossaryTermInput,
   parseUpdateGlossaryTermInput,
@@ -15,10 +16,14 @@ function requireStringParam(value: string | string[] | undefined, name: string):
   return value;
 }
 
-export const listGlossaryTerms: RequestHandler = async (_req, res) => {
-  const terms = await glossaryService.listTerms();
+export const listGlossaryTerms: RequestHandler = async (req, res) => {
+  const pagination = parsePaginationQuery(req.query);
+  const result = await glossaryService.listTerms(pagination);
 
-  res.status(200).json({ terms });
+  res.status(200).json({
+    terms: result.items,
+    pagination: toPaginationMeta(pagination, result.total),
+  });
 };
 
 export const createGlossaryTerm: RequestHandler = async (req, res) => {
