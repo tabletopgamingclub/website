@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
 import { getOwnActivitiesRequest } from "@/lib/activities";
 import { isUnauthorizedError } from "@/lib/api-errors";
 import { getUpcomingEventsRequest, type EventDetail } from "@/lib/events";
+import { getGlossaryTermOptions } from "@/lib/glossary";
 import { requireSession } from "@/lib/guards";
 import type { Activity } from "@/lib/types";
 import { getStudioEventPath, getUserPanelPath } from "@/lib/user-paths";
@@ -45,25 +47,19 @@ async function loadUpcomingEvents(): Promise<EventDetail[]> {
 
 export default async function ActivitiesPage() {
   const { token } = await requireSession();
-  const [activities, upcomingEvents] = await Promise.all([
+  const [activities, upcomingEvents, glossaryTerms] = await Promise.all([
     loadActivities(token),
     loadUpcomingEvents(),
+    getGlossaryTermOptions(),
   ]);
 
   return (
-    <main className="flex flex-1 justify-center px-6 py-16">
+    <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
       <div className="flex w-full max-w-2xl flex-col gap-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-sm uppercase tracking-wide opacity-70">Mi panel</p>
-            <h1 className="mt-2 text-3xl font-semibold">Mis actividades</h1>
-          </div>
-          <Link
-            href={getUserPanelPath()}
-            className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
-          >
-            Volver al panel
-          </Link>
+        <div>
+          <BackLink href={getUserPanelPath()} label="Volver al panel" />
+          <p className="mt-4 text-sm uppercase tracking-wide opacity-70">Mi panel</p>
+          <h1 className="mt-2 text-3xl font-semibold">Mis actividades</h1>
         </div>
 
         <p className="-mt-6 text-sm opacity-70">
@@ -76,7 +72,7 @@ export default async function ActivitiesPage() {
 
         <section className="rounded-xl border border-border p-6 shadow-sm">
           <h2 className="mb-4 text-lg font-semibold">Crear una actividad</h2>
-          <CreateActivityForm />
+          <CreateActivityForm glossaryTerms={glossaryTerms} />
         </section>
 
         <section>
@@ -89,6 +85,7 @@ export default async function ActivitiesPage() {
                 <ActivityItem
                   key={activity.id}
                   activity={activity}
+                  glossaryTerms={glossaryTerms}
                   formattedDate={dateFormatter.format(new Date(activity.createdAt))}
                 />
               ))}
@@ -96,7 +93,7 @@ export default async function ActivitiesPage() {
           )}
         </section>
 
-        <section id="eventos">
+        <section id="eventos" className="scroll-mt-24">
           <h2 className="text-lg font-semibold">Próximos eventos</h2>
           {upcomingEvents.length === 0 ? (
             <p className="mt-4 text-sm opacity-70">

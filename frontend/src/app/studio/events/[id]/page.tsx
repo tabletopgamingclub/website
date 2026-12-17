@@ -2,9 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
+import { GlossaryTermChips } from "@/components/glossary-term-chips";
 import { getOwnActivitiesRequest } from "@/lib/activities";
 import { getApiError, isUnauthorizedError } from "@/lib/api-errors";
-import { getEventRequest, type EventDetail } from "@/lib/events";
+import {
+  getEventAttendeesRequest,
+  getEventRequest,
+  type EventAttendee,
+  type EventDetail,
+} from "@/lib/events";
 import { requireSession } from "@/lib/guards";
 import type { Activity } from "@/lib/types";
 import { getUserActivitiesPath } from "@/lib/user-paths";
@@ -32,6 +39,18 @@ async function loadEvent(eventId: string): Promise<EventDetail> {
   }
 }
 
+async function loadAttendees(token: string, eventId: string): Promise<EventAttendee[]> {
+  try {
+    return await getEventAttendeesRequest(token, eventId);
+  } catch (error) {
+    if (isUnauthorizedError(error)) {
+      redirect("/login");
+    }
+
+    throw error;
+  }
+}
+
 async function loadOwnActivities(token: string): Promise<Activity[]> {
   try {
     return await getOwnActivitiesRequest(token);
@@ -46,26 +65,23 @@ async function loadOwnActivities(token: string): Promise<Activity[]> {
 
 export default async function StudioEventPage({ params }: PageProps<"/studio/events/[id]">) {
   const { id } = await params;
-  const { token } = await requireSession();
+  const { token, user } = await requireSession();
   const [event, ownActivities] = await Promise.all([loadEvent(id), loadOwnActivities(token)]);
 
   const ownActivityIds = new Set(ownActivities.map((activity) => activity.id));
+  const isAdmin = user.role === "ADMIN";
+  const attendees = isAdmin ? await loadAttendees(token, event.id) : [];
   const linkedActivityIds = new Set(event.activities.map((activity) => activity.id));
   const linkableActivities = ownActivities.filter(
     (activity) => !linkedActivityIds.has(activity.id),
   );
 
   return (
-    <main className="flex flex-1 justify-center px-6 py-16">
+    <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
       <div className="flex w-full max-w-2xl flex-col gap-10">
         <div>
           <div className="flex flex-wrap items-center gap-4">
-            <Link
-              href={getUserActivitiesPath()}
-              className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
-            >
-              Volver a mis actividades
-            </Link>
+            <BackLink href={getUserActivitiesPath()} label="Volver a mis actividades" />
             <Link
               href={`/events/${encodeURIComponent(event.id)}`}
               className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
@@ -73,7 +89,7 @@ export default async function StudioEventPage({ params }: PageProps<"/studio/eve
               Ver página pública
             </Link>
           </div>
-          <p className="mt-6 text-sm uppercase tracking-wide opacity-70">
+          <p className="mt-4 text-sm uppercase tracking-wide opacity-70">
             {eventDateFormatter.format(new Date(event.date))}
           </p>
           <h1 className="mt-2 text-3xl font-semibold">{event.title}</h1>
@@ -101,9 +117,10 @@ export default async function StudioEventPage({ params }: PageProps<"/studio/eve
                     <p className="mt-1 text-sm whitespace-pre-line opacity-80">
                       {activity.description}
                     </p>
+                    <GlossaryTermChips terms={activity.glossaryTerms} className="mt-2" />
                     <p className="mt-2 text-xs opacity-70">Propuesta por {activity.owner.name}</p>
                   </div>
-                  {ownActivityIds.has(activity.id) ? (
+                  {isAdmin || ownActivityIds.has(activity.id) ? (
                     <UnlinkActivityButton
                       eventId={event.id}
                       activityId={activity.id}
@@ -133,6 +150,27 @@ export default async function StudioEventPage({ params }: PageProps<"/studio/eve
             <LinkActivityForm eventId={event.id} activities={linkableActivities} />
           )}
         </section>
+
+        {isAdmin ? (
+          <section>
+            <h2 className="text-lg font-semibold">Anotados ({attendees.length})</h2>
+            {attendees.length === 0 ? (
+              <p className="mt-4 text-sm opacity-70">Todavía no hay personas anotadas.</p>
+            ) : (
+              <ul className="mt-4 divide-y divide-border rounded-xl border border-border">
+                {attendees.map((attendee) => (
+                  <li
+                    key={attendee.id}
+                    className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3"
+                  >
+                    <span className="font-medium">{attendee.name}</span>
+                    <span className="text-sm opacity-70">@{attendee.username}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : null}
       </div>
     </main>
   );

@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 
+import { GlossaryCategorySelect } from "@/components/glossary-category-select";
+import type { GlossaryCategoryRef } from "@/lib/types";
+
 import { createGlossaryTermAction, type GlossaryFormState } from "./actions";
 
 const initialState: GlossaryFormState = {};
@@ -10,7 +13,11 @@ const initialState: GlossaryFormState = {};
 const inputClassName =
   "rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary";
 
-export function GlossaryForm() {
+interface GlossaryFormProps {
+  categories: GlossaryCategoryRef[];
+}
+
+export function GlossaryForm({ categories }: GlossaryFormProps) {
   const [state, formAction, pending] = useActionState(createGlossaryTermAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -63,6 +70,38 @@ export function GlossaryForm() {
         {state.errors?.definition ? (
           <p id="definition-error" className="text-sm text-danger">
             {state.errors.definition}
+          </p>
+        ) : null}
+      </div>
+
+      <GlossaryCategorySelect
+        id="categoryId"
+        categories={categories}
+        defaultValue={state.values?.categoryId ?? ""}
+        error={state.errors?.categoryId}
+        className={`${inputClassName} bg-background`}
+      />
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="externalUrl" className="text-sm font-medium">
+          Enlace externo <span className="font-normal opacity-70">(opcional)</span>
+        </label>
+        <input
+          id="externalUrl"
+          name="externalUrl"
+          type="url"
+          inputMode="url"
+          autoComplete="off"
+          maxLength={500}
+          placeholder="https://"
+          defaultValue={state.values?.externalUrl ?? ""}
+          aria-invalid={state.errors?.externalUrl ? true : undefined}
+          aria-describedby={state.errors?.externalUrl ? "externalUrl-error" : undefined}
+          className={inputClassName}
+        />
+        {state.errors?.externalUrl ? (
+          <p id="externalUrl-error" className="text-sm text-danger">
+            {state.errors.externalUrl}
           </p>
         ) : null}
       </div>

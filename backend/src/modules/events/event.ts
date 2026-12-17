@@ -18,15 +18,23 @@ export interface LinkedActivity {
   id: string;
   title: string;
   description: string;
+  glossaryTerms: { id: string; slug: string; term: string }[];
   owner: { name: string };
 }
 
 export interface EventDetail extends EventSummary {
   activities: LinkedActivity[];
+  attendeesCount: number;
 }
 
 export type EventListScope = "upcoming" | "all";
 
 export interface EventListFilter {
   from?: Date;
+  to?: Date;
+}
+
+export interface EventDateRange {
+  from: Date;
+  to: Date;
 }

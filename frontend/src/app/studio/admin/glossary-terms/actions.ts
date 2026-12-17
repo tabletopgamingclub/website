@@ -3,24 +3,34 @@
 import { revalidatePath } from "next/cache";
 
 import {
+  ADMIN_REDIRECTS,
   getApiMessage,
   getStatusMessage,
   handleActionError,
   pickFieldErrors,
 } from "@/lib/action-errors";
 import { requireAdmin } from "@/lib/guards";
-import { deleteGlossaryTermRequest, updateGlossaryTermRequest } from "@/lib/glossary";
+import {
+  deleteGlossaryTermRequest,
+  reviewGlossaryProposalRequest,
+  updateGlossaryTermRequest,
+  type GlossaryProposalDecision,
+} from "@/lib/glossary";
 
 export interface GlossaryEditState {
   errors?: {
     term?: string;
     definition?: string;
+    externalUrl?: string;
+    categoryId?: string;
   };
   message?: string;
   success?: boolean;
   values?: {
     term: string;
     definition: string;
+    externalUrl: string;
+    categoryId: string;
   };
 }
 
@@ -29,7 +39,12 @@ export interface GlossaryDeleteState {
   success?: boolean;
 }
 
-const GLOSSARY_FIELDS = ["term", "definition"] as const;
+export interface ProposalReviewState {
+  error?: string;
+}
+
+const PROPOSAL_DECISIONS: readonly GlossaryProposalDecision[] = ["APPROVED", "REJECTED"];
+const GLOSSARY_FIELDS = ["term", "definition", "externalUrl", "categoryId"] as const;
 const INVALID_TERM_MESSAGE = "El término no es válido.";
 const TERM_NOT_FOUND_MESSAGE = "El término ya no existe en el glosario.";
 
@@ -42,6 +57,7 @@ function readField(formData: FormData, name: string): string {
 function revalidateGlossaryViews(): void {
   revalidatePath("/glossary");
   revalidatePath("/studio/admin");
+  revalidatePath("/studio/glossary/proposals");
 }
 
 export async function updateGlossaryTermAction(
@@ -53,6 +69,8 @@ export async function updateGlossaryTermAction(
   const values = {
     term: readField(formData, "term").trim(),
     definition: readField(formData, "definition").trim(),
+    externalUrl: readField(formData, "externalUrl").trim(),
+    categoryId: readField(formData, "categoryId"),
   };
 
   if (!id) {
@@ -129,4 +147,33 @@ export async function deleteGlossaryTermAction(
   revalidateGlossaryViews();
 
   return { success: true };
+}
+
+export async function reviewGlossaryProposalAction(
+  _previousState: ProposalReviewState,
+  formData: FormData,
+): Promise<ProposalReviewState> {
+  const { token } = await requireAdmin();
+  const id = readField(formData, "id");
+  const status = readField(formData, "status");
+
+  if (!id || !PROPOSAL_DECISIONS.includes(status as GlossaryProposalDecision)) {
+    return { error: "Elegí si querés aprobar o rechazar la propuesta." };
+  }
+
+  try {
+    await reviewGlossaryProposalRequest(token, id, status as GlossaryProposalDecision);
+  } catch (error) {
+    const apiError = handleActionError(error, ADMIN_REDIRECTS);
+
+    return {
+      error:
+        getApiMessage(apiError, [400, 404, 409], "No se pudo revisar la propuesta.") ??
+        "No se pudo revisar la propuesta. Intentá de nuevo en unos minutos.",
+    };
+  }
+
+  revalidateGlossaryViews();
+
+  return {};
 }

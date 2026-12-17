@@ -14,6 +14,7 @@ export interface EventRepository {
     pagination: PaginationParams,
   ): Promise<PaginatedResult<EventDetail>>;
   findDetail(id: string): Promise<EventDetail | null>;
+  findDate(id: string): Promise<Date | null>;
   update(id: string, input: UpdateEventInput): Promise<EventDetail | null>;
   delete(id: string): Promise<boolean>;
 }

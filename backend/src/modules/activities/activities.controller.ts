@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 
 import { activitiesService } from "../../container.js";
 import { AppError } from "../../errors/app-error.js";
+import { parsePaginationQuery, toPaginationMeta } from "../../lib/pagination.js";
 import {
   parseCreateActivityInput,
   parseLinkEventInput,
@@ -31,6 +32,16 @@ export const getOwnActivities: RequestHandler = async (req, res) => {
   const activities = await activitiesService.listOwnActivities(userId);
 
   res.status(200).json({ activities });
+};
+
+export const getAllActivities: RequestHandler = async (req, res) => {
+  const pagination = parsePaginationQuery(req.query);
+  const result = await activitiesService.listAllActivities(pagination);
+
+  res.status(200).json({
+    activities: result.items,
+    pagination: toPaginationMeta(pagination, result.total),
+  });
 };
 
 export const linkActivityToEvent: RequestHandler<{ activityId: string }> = async (req, res) => {

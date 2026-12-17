@@ -2,25 +2,14 @@ import { AppError } from "../../errors/app-error.js";
 import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
 import type {
   CreateEventInput,
+  EventDateRange,
   EventDetail,
   EventListScope,
   EventSummary,
   UpdateEventInput,
 } from "./event.js";
+import { startOfClubDay } from "./club-time.js";
 import type { EventRepository } from "./event.repository.js";
-
-const CLUB_TIME_ZONE = "America/Argentina/San_Luis";
-
-const clubDateFormatter = new Intl.DateTimeFormat("en-CA", {
-  timeZone: CLUB_TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-function startOfClubDay(now: Date): Date {
-  return new Date(`${clubDateFormatter.format(now)}T00:00:00.000Z`);
-}
 
 export function createEventsService(events: EventRepository) {
   return {
@@ -34,6 +23,13 @@ export function createEventsService(events: EventRepository) {
       now = new Date(),
     ): Promise<PaginatedResult<EventDetail>> {
       return events.list(scope === "upcoming" ? { from: startOfClubDay(now) } : {}, pagination);
+    },
+
+    listEventsInRange(
+      range: EventDateRange,
+      pagination: PaginationParams,
+    ): Promise<PaginatedResult<EventDetail>> {
+      return events.list(range, pagination);
     },
 
     async getEventDetail(id: string): Promise<EventDetail> {

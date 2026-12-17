@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
+import { ExternalLink } from "@/components/external-link";
 import { PaginationNav } from "@/components/pagination-nav";
 import { getAdminUsersRequest, type AdminUser } from "@/lib/admin";
 import { isForbiddenError, isUnauthorizedError } from "@/lib/api-errors";
-import { getGlossaryTermsRequest } from "@/lib/glossary";
+import { getGlossaryProposalsRequest, getGlossaryTermsRequest } from "@/lib/glossary";
+import { getGlossaryCategoriesOrEmpty } from "@/lib/glossary-categories";
 import { requireAdmin } from "@/lib/guards";
 import {
   getOffset,
@@ -18,6 +21,7 @@ import type { GlossaryTerm } from "@/lib/types";
 import { getUserActivitiesPath, getUserPanelPath } from "@/lib/user-paths";
 import type { UserStatus } from "@/lib/user-status";
 import { GlossaryList } from "./glossary-terms/glossary-list";
+import { ProposalReviewActions } from "./glossary-terms/proposal-review-actions";
 import { RegistrationRequestActions } from "./registration-request-actions";
 import { UserPenaltyControls } from "./user-penalty-controls";
 import { UserRoleSelect } from "./user-role-select";
@@ -90,20 +94,46 @@ async function loadGlossary(page: number): Promise<GlossaryData> {
   }
 }
 
+async function loadProposals(token: string, page: number): Promise<GlossaryData> {
+  try {
+    const result = await getGlossaryProposalsRequest(token, {
+      limit: PAGE_SIZE,
+      offset: getOffset(page),
+    });
+    const totalPages = getTotalPages(result.pagination);
+
+    if (page > totalPages) {
+      return loadProposals(token, totalPages);
+    }
+
+    return { ...result, failed: false };
+  } catch {
+    return {
+      items: [],
+      pagination: { limit: PAGE_SIZE, offset: 0, total: 0, hasMore: false },
+      failed: true,
+    };
+  }
+}
+
 export default async function AdminPage({ searchParams }: AdminPageProps) {
   const {
     page: rawPage,
     termsPage: rawTermsPage,
     requestsPage: rawRequestsPage,
+    proposalsPage: rawProposalsPage,
   } = await searchParams;
   const requestedPage = parsePageNumber(rawPage);
   const requestedTermsPage = parsePageNumber(rawTermsPage);
   const requestedRequestsPage = parsePageNumber(rawRequestsPage);
+  const requestedProposalsPage = parsePageNumber(rawProposalsPage);
   const { token } = await requireAdmin();
-  const [result, requests, glossary] = await Promise.all([
+  const [result, requests, glossary, proposals, categories] = await Promise.all([
     loadUsers(token, "APPROVED", requestedPage),
     loadUsers(token, "PENDING", requestedRequestsPage),
     loadGlossary(requestedTermsPage),
+    loadProposals(token, requestedProposalsPage),
+    getGlossaryCategoriesOrEmpty(),
   ]);
   const totalPages = getTotalPages(result.pagination);
   const page = Math.min(requestedPage, totalPages);
@@ -113,20 +143,16 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   const requestsPage = Math.min(requestedRequestsPage, requestsTotalPages);
   const glossaryTotalPages = getTotalPages(glossary.pagination);
   const termsPage = Math.min(requestedTermsPage, glossaryTotalPages);
+  const proposalsTotal = proposals.pagination.total;
+  const proposalsTotalPages = getTotalPages(proposals.pagination);
+  const proposalsPage = Math.min(requestedProposalsPage, proposalsTotalPages);
 
   return (
-    <main className="flex flex-1 justify-center px-6 py-16">
+    <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
       <section className="w-full max-w-5xl">
+        <BackLink href={getUserPanelPath()} label="Volver a mi panel" className="mb-4" />
         <p className="text-sm uppercase tracking-wide opacity-70">Panel de administración</p>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-          <h1 className="text-3xl font-semibold">Usuarios del club</h1>
-          <Link
-            href={getUserPanelPath()}
-            className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
-          >
-            Volver a mi panel
-          </Link>
-        </div>
+        <h1 className="mt-2 text-3xl font-semibold">Usuarios del club</h1>
 
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
@@ -134,6 +160,12 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
           >
             Eventos
+          </Link>
+          <Link
+            href="/studio/admin/activities"
+            className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            Actividades
           </Link>
           <Link
             href="/studio/admin/glossary-terms/new"
@@ -156,6 +188,17 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               : `Hay ${pendingTotal} solicitudes de alta pendientes.`}{" "}
             <a href="#solicitudes" className="font-medium underline underline-offset-4">
               Revisarlas
+            </a>
+          </p>
+        ) : null}
+
+        {proposalsTotal > 0 ? (
+          <p className="mt-3 rounded-md border border-warning bg-warning/25 p-3 text-sm">
+            {proposalsTotal === 1
+              ? "Hay 1 término propuesto para el glosario."
+              : `Hay ${proposalsTotal} términos propuestos para el glosario.`}{" "}
+            <a href="#propuestas" className="font-medium underline underline-offset-4">
+              Revisarlos
             </a>
           </p>
         ) : null}
@@ -230,7 +273,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           </>
         )}
 
-        <section id="solicitudes" className="mt-16 scroll-mt-6">
+        <section id="solicitudes" className="mt-16 scroll-mt-24">
           <h2 className="text-2xl font-semibold">Solicitudes de alta</h2>
           <p className="mt-1 text-sm opacity-70">
             Las personas que se registraron desde la web no pueden ingresar hasta que las apruebes.
@@ -287,15 +330,71 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           )}
         </section>
 
+        <section id="propuestas" className="mt-16 scroll-mt-24">
+          <h2 className="text-2xl font-semibold">Términos propuestos</h2>
+          <p className="mt-1 text-sm opacity-70">
+            Los miembros pueden proponer términos. No se publican en el glosario hasta que los
+            apruebes; rechazar una propuesta la elimina.
+          </p>
+
+          {proposals.failed ? (
+            <p role="alert" className="mt-4 text-sm text-danger">
+              No se pudieron cargar las propuestas. Intentá de nuevo en unos minutos.
+            </p>
+          ) : proposals.items.length === 0 ? (
+            <p className="mt-4 text-sm opacity-70">No hay términos propuestos.</p>
+          ) : (
+            <>
+              <ul className="mt-4 flex flex-col gap-4">
+                {proposals.items.map((proposal) => (
+                  <li key={proposal.id} className="rounded-xl border border-border p-4 sm:p-5">
+                    <h3 className="text-lg font-semibold">{proposal.term}</h3>
+                    <p className="mt-2 text-sm leading-relaxed whitespace-pre-line opacity-80">
+                      {proposal.definition}
+                    </p>
+                    {proposal.externalUrl ? (
+                      <ExternalLink href={proposal.externalUrl} className="mt-2" />
+                    ) : null}
+                    <p className="mt-3 text-xs opacity-60">
+                      Propuesto
+                      {proposal.proposedBy
+                        ? ` por ${proposal.proposedBy.name} (@${proposal.proposedBy.username})`
+                        : ""}{" "}
+                      el {dateFormatter.format(new Date(proposal.createdAt))}
+                    </p>
+                    <div className="mt-3">
+                      <ProposalReviewActions termId={proposal.id} term={proposal.term} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <PaginationNav
+                pathname="/studio/admin"
+                param="proposalsPage"
+                page={proposalsPage}
+                totalPages={proposalsTotalPages}
+              />
+            </>
+          )}
+        </section>
+
         <section className="mt-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="text-2xl font-semibold">Términos del glosario</h2>
-            <Link
-              href="/studio/admin/glossary-terms/new"
-              className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
-            >
-              Nuevo término
-            </Link>
+            <div className="flex flex-wrap gap-4">
+              <Link
+                href="/studio/admin/glossary-categories"
+                className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
+              >
+                Categorías
+              </Link>
+              <Link
+                href="/studio/admin/glossary-terms/new"
+                className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
+              >
+                Nuevo término
+              </Link>
+            </div>
           </div>
 
           {glossary.failed ? (
@@ -306,7 +405,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             <p className="mt-4 text-sm opacity-70">Todavía no hay términos en el glosario.</p>
           ) : (
             <>
-              <GlossaryList terms={glossary.items} />
+              <GlossaryList terms={glossary.items} categories={categories} />
               <PaginationNav
                 pathname="/studio/admin"
                 param="termsPage"

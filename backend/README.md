@@ -104,19 +104,40 @@ Al arrancar, si no existe ningún usuario con rol `ADMIN`, el backend crea uno c
 | `PATCH`  | `/api/admin/users/:id/role`                   | Cambia el rol de un usuario (solo `ADMIN`)                                                  |
 | `POST`   | `/api/activities`                             | Crea una actividad del usuario autenticado (`403` si tiene sanción)                         |
 | `GET`    | `/api/activities/mine`                        | Actividades del usuario autenticado                                                         |
+| `GET`    | `/api/activities`                             | Todas las actividades con su dueño, paginadas (solo `ADMIN`)                                |
+| `PATCH`  | `/api/activities/:id`                         | Edita una actividad (su dueño o un `ADMIN`)                                                 |
+| `DELETE` | `/api/activities/:id`                         | Elimina una actividad y sus vínculos (su dueño o un `ADMIN`)                                |
 | `POST`   | `/api/activities/:activityId/events`          | Vincula una actividad propia a un evento (`403` si tiene sanción)                           |
-| `DELETE` | `/api/activities/:activityId/events/:eventId` | Desvincula una actividad propia de un evento                                                |
+| `DELETE` | `/api/activities/:activityId/events/:eventId` | Desvincula una actividad de un evento (su dueño o un `ADMIN`)                               |
 | `GET`    | `/api/events`                                 | Próximos eventos con sus actividades (`?scope=all` incluye los pasados)                     |
 | `POST`   | `/api/events`                                 | Crea un evento (solo `ADMIN`)                                                               |
 | `GET`    | `/api/events/:id`                             | Detalle de un evento con sus actividades vinculadas                                         |
 | `PATCH`  | `/api/events/:id`                             | Actualiza parcialmente título, descripción o fecha de un evento (solo `ADMIN`)              |
 | `DELETE` | `/api/events/:id`                             | Elimina un evento y sus vínculos con actividades, sin borrar las actividades (solo `ADMIN`) |
+| `GET`    | `/api/events/:id/attendance`                  | Indica si el usuario autenticado está anotado al evento                                     |
+| `POST`   | `/api/events/:id/attendance`                  | Anota al usuario autenticado (`409` si ya está anotado o el evento pasó)                    |
+| `DELETE` | `/api/events/:id/attendance`                  | Desanota al usuario autenticado (`409` si el evento pasó)                                   |
+| `GET`    | `/api/events/:id/attendees`                   | Lista de anotados a un evento (solo `ADMIN`)                                                |
 
-Los listados (`/api/admin/users`, `/api/events` y `/api/glossary`) aceptan `limit` (entero entre 1 y 100, por defecto 20) y `offset` (entero mayor o igual a 0, por defecto 0). La respuesta incluye `pagination` con `limit`, `offset`, `total` y `hasMore`.
+Los listados (`/api/admin/users`, `/api/activities`, `/api/events` y `/api/glossary`) aceptan `limit` (entero entre 1 y 100, por defecto 20) y `offset` (entero mayor o igual a 0, por defecto 0). La respuesta incluye `pagination` con `limit`, `offset`, `total` y `hasMore`.
+
+`GET /api/events` también acepta `month` con formato `AAAA-MM` (por ejemplo `2026-12`): devuelve los eventos de ese mes, pasados o futuros, e ignora `scope`. Lo usa el calendario de eventos.
 
 ### Registro y aprobación
 
 Una cuenta creada con `POST /api/auth/register` queda en estado `PENDING` con rol `MEMBER` y no puede iniciar sesión hasta que un `ADMIN` la apruebe con `PATCH /api/admin/users/:id/approval` (`{ "status": "APPROVED" | "REJECTED" }`). El login responde `403 ACCOUNT_PENDING` o `403 ACCOUNT_REJECTED` según el estado, y las rutas protegidas responden `401 ACCOUNT_NOT_APPROVED` si una cuenta deja de estar aprobada aunque tenga un token vigente. Un administrador no puede cambiar el estado de su propia cuenta.
+
+### Propuestas de términos del glosario
+
+Cualquier miembro con sesión puede proponer un término con `POST /api/glossary/proposals` (`{ "term", "definition" }`). La propuesta queda en estado `PENDING` y no aparece en `GET /api/glossary` hasta que un `ADMIN` la revise con `PATCH /api/glossary/:id/approval` (`{ "status": "APPROVED" | "REJECTED" }`): aprobarla la publica y rechazarla la elimina. `GET /api/glossary/proposals` lista las propuestas pendientes: un `ADMIN` ve todas y un miembro solo las suyas. Un término propuesto ocupa su nombre, así que proponerlo otra vez responde `409 TERM_ALREADY_PROPOSED`. Los términos que crea un `ADMIN` con `POST /api/glossary` se publican directamente.
+
+Los términos aceptan `externalUrl` opcional (un enlace `http` o `https` de hasta 500 caracteres; vacío o `null` lo quita). `GET /api/glossary/:slug` devuelve un término publicado por su identificador (`404 TERM_NOT_FOUND` si no existe o está en revisión).
+
+`GET /api/glossary` acepta `q` (busca en el nombre, sin distinguir mayúsculas ni tildes, y en la definición) y `category` (el `slug` de una categoría). Cada término incluye `category` (`null` si no tiene) y acepta `categoryId` al crearlo, editarlo o proponerlo (vacío o `null` lo deja sin categoría).
+
+Las categorías se administran en `/api/glossary-categories`: `GET` es público y devuelve todas con `termsCount` (términos publicados), y `POST`, `PATCH /:id` (`{ "name" }`) y `DELETE /:id` son solo para `ADMIN`. Borrar una categoría no borra sus términos: quedan sin categoría.
+
+Una actividad puede vincular hasta 10 términos publicados del glosario con `glossaryTermIds` (lista de `id`); `GET /api/glossary/options` devuelve todos los términos publicados, sin paginar y solo con `id`, `slug` y `term`, para elegirlos al crearla con `POST /api/activities` o editarla con `PATCH /api/activities/:id`; al editar, la lista reemplaza a la anterior y, si se omite, no cambia. Las actividades (`/api/activities/mine`, `/api/activities` y las de cada evento en `/api/events`) incluyen `glossaryTerms` con `id`, `slug` y `term`. Al borrar un término, desaparece de las actividades que lo usaban.
 
 ## Scripts
 
