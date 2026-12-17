@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useId, useRef, useState } from "react";
 
 import { deleteEventAction, type DeleteEventState } from "./actions";
 
@@ -15,6 +15,7 @@ export function DeleteEventButton({ eventId, eventTitle }: DeleteEventButtonProp
   const [state, formAction, pending] = useActionState(deleteEventAction, initialState);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [confirming, setConfirming] = useState(false);
+  const titleId = useId();
 
   function openConfirmation() {
     setConfirming(true);
@@ -42,10 +43,10 @@ export function DeleteEventButton({ eventId, eventTitle }: DeleteEventButtonProp
       <dialog
         ref={dialogRef}
         onClose={() => setConfirming(false)}
-        aria-labelledby="delete-event-title"
+        aria-labelledby={titleId}
         className="m-auto w-full max-w-md rounded-xl border border-border-strong bg-background p-6 shadow-lg"
       >
-        <h2 id="delete-event-title" className="text-lg font-semibold">
+        <h2 id={titleId} className="text-lg font-semibold">
           ¿Eliminar el evento?
         </h2>
         <p className="mt-2 text-sm leading-relaxed opacity-80">
