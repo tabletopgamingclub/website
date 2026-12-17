@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { getApiError } from "@/lib/api-errors";
+import { handleActionError, pickFieldErrors, SESSION_REDIRECTS } from "@/lib/action-errors";
 import { requireSession } from "@/lib/guards";
 import { updateProfileRequest } from "@/lib/profile";
 import { clearSession } from "@/lib/session";
@@ -47,20 +47,11 @@ export async function updateProfileAction(
   try {
     await updateProfileRequest(token, values);
   } catch (error) {
-    const apiError = getApiError(error);
+    const apiError = handleActionError(error, SESSION_REDIRECTS);
+    const errors = pickFieldErrors(apiError, ["name", "username"]);
 
-    if (apiError?.status === 401) {
-      redirect("/login");
-    }
-
-    if (apiError?.status === 400 && apiError.fieldErrors) {
-      return {
-        values,
-        errors: {
-          name: apiError.fieldErrors.name,
-          username: apiError.fieldErrors.username,
-        },
-      };
+    if (errors) {
+      return { values, errors };
     }
 
     if (apiError?.status === 409) {
