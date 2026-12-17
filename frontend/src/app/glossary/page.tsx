@@ -3,7 +3,8 @@ import Link from "next/link";
 
 import { BackLink } from "@/components/back-link";
 import { PaginationNav } from "@/components/pagination-nav";
-import { getGlossaryTermsRequest } from "@/lib/glossary";
+import { getGlossaryTermsRequest, type GlossarySearchParams } from "@/lib/glossary";
+import { getGlossaryCategoriesOrEmpty } from "@/lib/glossary-categories";
 import {
   getOffset,
   getTotalPages,
@@ -15,6 +16,7 @@ import { isAdmin } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
 import type { GlossaryTerm } from "@/lib/types";
 import { GlossaryList } from "./glossary-list";
+import { GlossarySearch } from "./glossary-search";
 
 export const metadata: Metadata = {
   title: "Glosario | Club Lúdico",
@@ -29,13 +31,26 @@ interface GlossaryData extends PaginatedResponse<GlossaryTerm> {
   failed: boolean;
 }
 
-async function loadGlossary(page: number): Promise<GlossaryData> {
+function readSearchParam(value: string | string[] | undefined): string | undefined {
+  const trimmed = typeof value === "string" ? value.trim().slice(0, 100) : "";
+
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+async function loadGlossary(
+  page: number,
+  filters: Pick<GlossarySearchParams, "q" | "category">,
+): Promise<GlossaryData> {
   try {
-    const result = await getGlossaryTermsRequest({ limit: PAGE_SIZE, offset: getOffset(page) });
+    const result = await getGlossaryTermsRequest({
+      ...filters,
+      limit: PAGE_SIZE,
+      offset: getOffset(page),
+    });
     const totalPages = getTotalPages(result.pagination);
 
     if (page > totalPages) {
-      return loadGlossary(totalPages);
+      return loadGlossary(totalPages, filters);
     }
 
     return { ...result, failed: false };
@@ -49,9 +64,15 @@ async function loadGlossary(page: number): Promise<GlossaryData> {
 }
 
 export default async function GlossaryPage({ searchParams }: GlossaryPageProps) {
-  const { page: rawPage } = await searchParams;
+  const { page: rawPage, q: rawQuery, category: rawCategory } = await searchParams;
   const requestedPage = parsePageNumber(rawPage);
-  const [glossary, user] = await Promise.all([loadGlossary(requestedPage), getCurrentUser()]);
+  const filters = { q: readSearchParam(rawQuery), category: readSearchParam(rawCategory) };
+  const isFiltering = Boolean(filters.q || filters.category);
+  const [glossary, user, categories] = await Promise.all([
+    loadGlossary(requestedPage, filters),
+    getCurrentUser(),
+    getGlossaryCategoriesOrEmpty(),
+  ]);
   const totalPages = getTotalPages(glossary.pagination);
   const page = Math.min(requestedPage, totalPages);
 
@@ -78,16 +99,37 @@ export default async function GlossaryPage({ searchParams }: GlossaryPageProps) 
             Términos
           </h2>
 
+          <div className="mt-4">
+            <GlossarySearch categories={categories} query={filters.q} category={filters.category} />
+          </div>
+
+          {isFiltering && !glossary.failed ? (
+            <p aria-live="polite" className="mt-4 text-sm opacity-70">
+              {glossary.pagination.total === 1
+                ? "1 término encontrado."
+                : `${glossary.pagination.total} términos encontrados.`}
+            </p>
+          ) : null}
+
           {glossary.failed ? (
             <p role="alert" className="mt-4 text-sm text-danger">
               No se pudieron cargar los términos. Intentá de nuevo en unos minutos.
             </p>
           ) : glossary.items.length === 0 ? (
-            <p className="mt-4 text-sm opacity-70">Todavía no hay términos en el glosario.</p>
+            <p className="mt-4 text-sm opacity-70">
+              {isFiltering
+                ? "No encontramos términos con esa búsqueda. Probá con otra palabra o categoría."
+                : "Todavía no hay términos en el glosario."}
+            </p>
           ) : (
             <>
               <GlossaryList terms={glossary.items} />
-              <PaginationNav pathname="/glossary" page={page} totalPages={totalPages} />
+              <PaginationNav
+                pathname="/glossary"
+                page={page}
+                totalPages={totalPages}
+                query={filters}
+              />
             </>
           )}
         </section>

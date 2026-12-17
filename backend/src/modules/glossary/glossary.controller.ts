@@ -5,6 +5,7 @@ import { AppError } from "../../errors/app-error.js";
 import { parsePaginationQuery, toPaginationMeta } from "../../lib/pagination.js";
 import {
   parseCreateGlossaryTermInput,
+  parseGlossaryTermSearch,
   parseProposalDecision,
   parseUpdateGlossaryTermInput,
 } from "./glossary.validation.js";
@@ -19,7 +20,8 @@ function requireStringParam(value: string | string[] | undefined, name: string):
 
 export const listGlossaryTerms: RequestHandler = async (req, res) => {
   const pagination = parsePaginationQuery(req.query);
-  const result = await glossaryService.listTerms(pagination);
+  const search = parseGlossaryTermSearch(req.query);
+  const result = await glossaryService.listTerms(pagination, search);
 
   res.status(200).json({
     terms: result.items,

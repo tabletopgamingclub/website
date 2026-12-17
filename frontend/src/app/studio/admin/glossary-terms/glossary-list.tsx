@@ -2,18 +2,19 @@
 
 import { useActionState, useEffect, useState } from "react";
 
-import type { GlossaryTerm } from "@/lib/types";
+import type { GlossaryCategoryRef, GlossaryTerm } from "@/lib/types";
 import { deleteGlossaryTermAction, type GlossaryDeleteState } from "./actions";
 import { GlossaryEditForm } from "./glossary-edit-form";
 
 interface GlossaryListProps {
   terms: GlossaryTerm[];
+  categories: GlossaryCategoryRef[];
 }
 
 const controlClassName =
   "rounded-md px-1 text-sm opacity-70 underline-offset-4 transition-opacity hover:underline hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-export function GlossaryList({ terms }: GlossaryListProps) {
+export function GlossaryList({ terms, categories }: GlossaryListProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -72,6 +73,7 @@ export function GlossaryList({ terms }: GlossaryListProps) {
                 <GlossaryEditForm
                   key={term.id}
                   term={term}
+                  categories={categories}
                   onCancel={() => setEditingId(null)}
                   onSaved={() => setEditingId(null)}
                 />

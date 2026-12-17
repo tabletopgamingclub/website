@@ -22,6 +22,7 @@ export interface GlossaryEditState {
     term?: string;
     definition?: string;
     externalUrl?: string;
+    categoryId?: string;
   };
   message?: string;
   success?: boolean;
@@ -29,6 +30,7 @@ export interface GlossaryEditState {
     term: string;
     definition: string;
     externalUrl: string;
+    categoryId: string;
   };
 }
 
@@ -42,7 +44,7 @@ export interface ProposalReviewState {
 }
 
 const PROPOSAL_DECISIONS: readonly GlossaryProposalDecision[] = ["APPROVED", "REJECTED"];
-const GLOSSARY_FIELDS = ["term", "definition", "externalUrl"] as const;
+const GLOSSARY_FIELDS = ["term", "definition", "externalUrl", "categoryId"] as const;
 const INVALID_TERM_MESSAGE = "El término no es válido.";
 const TERM_NOT_FOUND_MESSAGE = "El término ya no existe en el glosario.";
 
@@ -68,6 +70,7 @@ export async function updateGlossaryTermAction(
     term: readField(formData, "term").trim(),
     definition: readField(formData, "definition").trim(),
     externalUrl: readField(formData, "externalUrl").trim(),
+    categoryId: readField(formData, "categoryId"),
   };
 
   if (!id) {

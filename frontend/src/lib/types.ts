@@ -24,6 +24,16 @@ export interface ActivityWithOwner extends Activity {
   owner: ActivityOwner;
 }
 
+export interface GlossaryCategoryRef {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export interface GlossaryCategory extends GlossaryCategoryRef {
+  termsCount: number;
+}
+
 export type GlossaryTermStatus = "PENDING" | "APPROVED";
 
 export interface GlossaryTerm {
@@ -33,6 +43,7 @@ export interface GlossaryTerm {
   definition: string;
   externalUrl: string | null;
   status: GlossaryTermStatus;
+  category: GlossaryCategoryRef | null;
   proposedBy: { id: string; name: string; username: string } | null;
   createdAt: string;
 }

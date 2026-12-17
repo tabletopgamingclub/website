@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import { BackLink } from "@/components/back-link";
 import { ExternalLink } from "@/components/external-link";
+import { GlossaryCategoryBadge } from "@/components/glossary-category-badge";
 import { getApiError } from "@/lib/api-errors";
 import { getGlossaryTermRequest } from "@/lib/glossary";
 import type { GlossaryTerm } from "@/lib/types";
@@ -42,6 +43,11 @@ export default async function GlossaryTermPage({ params }: PageProps<"/glossary/
         <BackLink href={`/glossary#${term.slug}`} label="Volver al glosario" className="mb-4" />
         <p className="text-sm uppercase tracking-wide opacity-70">Glosario</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{term.term}</h1>
+        {term.category ? (
+          <div className="mt-3">
+            <GlossaryCategoryBadge category={term.category} />
+          </div>
+        ) : null}
         <p className="mt-6 text-base leading-relaxed whitespace-pre-line opacity-90">
           {term.definition}
         </p>

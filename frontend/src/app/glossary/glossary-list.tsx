@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ExternalLink } from "@/components/external-link";
+import { GlossaryCategoryBadge } from "@/components/glossary-category-badge";
 import { getGlossaryTermPath, isLongDefinition } from "@/lib/glossary-display";
 import type { GlossaryTerm } from "@/lib/types";
 
@@ -69,14 +70,17 @@ export function GlossaryList({ terms }: GlossaryListProps) {
               }`}
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="text-lg font-semibold">
-                  <Link
-                    href={getGlossaryTermPath(term.slug)}
-                    className="rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    {term.term}
-                  </Link>
-                </h3>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <h3 className="text-lg font-semibold">
+                    <Link
+                      href={getGlossaryTermPath(term.slug)}
+                      className="rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      {term.term}
+                    </Link>
+                  </h3>
+                  {term.category ? <GlossaryCategoryBadge category={term.category} /> : null}
+                </div>
                 <a
                   href={`/glossary#${term.slug}`}
                   aria-label={`Enlace directo a ${term.term}`}

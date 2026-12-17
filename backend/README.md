@@ -133,6 +133,10 @@ Cualquier miembro con sesión puede proponer un término con `POST /api/glossary
 
 Los términos aceptan `externalUrl` opcional (un enlace `http` o `https` de hasta 500 caracteres; vacío o `null` lo quita). `GET /api/glossary/:slug` devuelve un término publicado por su identificador (`404 TERM_NOT_FOUND` si no existe o está en revisión).
 
+`GET /api/glossary` acepta `q` (busca en el nombre, sin distinguir mayúsculas ni tildes, y en la definición) y `category` (el `slug` de una categoría). Cada término incluye `category` (`null` si no tiene) y acepta `categoryId` al crearlo, editarlo o proponerlo (vacío o `null` lo deja sin categoría).
+
+Las categorías se administran en `/api/glossary-categories`: `GET` es público y devuelve todas con `termsCount` (términos publicados), y `POST`, `PATCH /:id` (`{ "name" }`) y `DELETE /:id` son solo para `ADMIN`. Borrar una categoría no borra sus términos: quedan sin categoría.
+
 ## Scripts
 
 | Comando                | Acción                                     |

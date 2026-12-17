@@ -2,6 +2,9 @@
 
 import { useActionState, useEffect, useRef } from "react";
 
+import { GlossaryCategorySelect } from "@/components/glossary-category-select";
+import type { GlossaryCategoryRef } from "@/lib/types";
+
 import { proposeGlossaryTermAction, type ProposalFormState } from "./actions";
 
 const initialState: ProposalFormState = {};
@@ -9,7 +12,11 @@ const initialState: ProposalFormState = {};
 const inputClassName =
   "rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary";
 
-export function ProposalForm() {
+interface ProposalFormProps {
+  categories: GlossaryCategoryRef[];
+}
+
+export function ProposalForm({ categories }: ProposalFormProps) {
   const [state, formAction, pending] = useActionState(proposeGlossaryTermAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -65,6 +72,14 @@ export function ProposalForm() {
           </p>
         ) : null}
       </div>
+
+      <GlossaryCategorySelect
+        id="categoryId"
+        categories={categories}
+        defaultValue={state.values?.categoryId ?? ""}
+        error={state.errors?.categoryId}
+        className={`${inputClassName} bg-background`}
+      />
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="externalUrl" className="text-sm font-medium">

@@ -16,6 +16,7 @@ export interface GlossaryFormState {
     term?: string;
     definition?: string;
     externalUrl?: string;
+    categoryId?: string;
   };
   message?: string;
   success?: boolean;
@@ -23,6 +24,7 @@ export interface GlossaryFormState {
     term: string;
     definition: string;
     externalUrl: string;
+    categoryId: string;
   };
 }
 
@@ -41,13 +43,14 @@ export async function createGlossaryTermAction(
     term: readField(formData, "term").trim(),
     definition: readField(formData, "definition").trim(),
     externalUrl: readField(formData, "externalUrl").trim(),
+    categoryId: readField(formData, "categoryId"),
   };
 
   try {
     await createGlossaryTermRequest(token, values);
   } catch (error) {
     const apiError = handleActionError(error);
-    const errors = pickFieldErrors(apiError, ["term", "definition", "externalUrl"]);
+    const errors = pickFieldErrors(apiError, ["term", "definition", "externalUrl", "categoryId"]);
 
     if (errors) {
       return { values, errors };

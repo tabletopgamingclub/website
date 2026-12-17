@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect } from "react";
 
-import type { GlossaryTerm } from "@/lib/types";
+import { GlossaryCategorySelect } from "@/components/glossary-category-select";
+import type { GlossaryCategoryRef, GlossaryTerm } from "@/lib/types";
 import { updateGlossaryTermAction, type GlossaryEditState } from "./actions";
 
 const initialState: GlossaryEditState = {};
@@ -12,11 +13,17 @@ const inputClassName =
 
 interface GlossaryEditFormProps {
   term: GlossaryTerm;
+  categories: GlossaryCategoryRef[];
   onCancel: () => void;
   onSaved: () => void;
 }
 
-export function GlossaryEditForm({ term, onCancel, onSaved }: Readonly<GlossaryEditFormProps>) {
+export function GlossaryEditForm({
+  term,
+  categories,
+  onCancel,
+  onSaved,
+}: Readonly<GlossaryEditFormProps>) {
   const [state, formAction, pending] = useActionState(updateGlossaryTermAction, initialState);
 
   useEffect(() => {
@@ -73,6 +80,14 @@ export function GlossaryEditForm({ term, onCancel, onSaved }: Readonly<GlossaryE
           </p>
         ) : null}
       </div>
+
+      <GlossaryCategorySelect
+        id={`categoryId-${term.id}`}
+        categories={categories}
+        defaultValue={state.values?.categoryId ?? term.category?.id ?? ""}
+        error={state.errors?.categoryId}
+        className={`${inputClassName} bg-background`}
+      />
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`externalUrl-${term.id}`} className="text-sm font-medium">

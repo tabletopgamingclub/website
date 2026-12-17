@@ -35,6 +35,25 @@ export function getTotalPages(pagination: PaginationMeta): number {
   return Math.max(1, Math.ceil(pagination.total / pagination.limit));
 }
 
-export function getPageHref(pathname: string, page: number, param = "page"): string {
-  return page <= 1 ? pathname : `${pathname}?${param}=${page}`;
+export function getPageHref(
+  pathname: string,
+  page: number,
+  param = "page",
+  query: Record<string, string | undefined> = {},
+): string {
+  const search = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(query)) {
+    if (value) {
+      search.set(key, value);
+    }
+  }
+
+  if (page > 1) {
+    search.set(param, String(page));
+  }
+
+  const queryString = search.toString();
+
+  return queryString ? `${pathname}?${queryString}` : pathname;
 }
