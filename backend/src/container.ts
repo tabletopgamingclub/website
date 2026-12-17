@@ -30,5 +30,5 @@ export const penaltiesService = createPenaltiesService(penalties, users);
 export const profileService = createProfileService(users, penaltiesService);
 export const adminService = createAdminService(users, penaltiesService);
 export const eventsService = createEventsService(events);
-export const activitiesService = createActivitiesService(activities, penaltiesService);
+export const activitiesService = createActivitiesService(activities, penaltiesService, users);
 export const glossaryService = createGlossaryService(glossaryTerms);

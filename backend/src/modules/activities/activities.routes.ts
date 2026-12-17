@@ -1,9 +1,11 @@
 import { Router } from "express";
 
-import { requireAuth } from "../../container.js";
+import { ROLES } from "../../lib/roles.js";
+import { requireAuth, requireRole } from "../../container.js";
 import {
   createActivity,
   deleteActivity,
+  getAllActivities,
   getOwnActivities,
   linkActivityToEvent,
   unlinkActivityFromEvent,
@@ -14,6 +16,7 @@ export const activitiesRouter = Router();
 
 activitiesRouter.use(requireAuth);
 
+activitiesRouter.get("/", requireRole(ROLES.admin), getAllActivities);
 activitiesRouter.post("/", createActivity);
 activitiesRouter.get("/mine", getOwnActivities);
 activitiesRouter.patch("/:id", updateActivity);

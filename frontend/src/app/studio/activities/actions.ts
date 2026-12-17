@@ -130,6 +130,7 @@ export async function updateActivityAction(
   }
 
   revalidatePath("/studio/activities");
+  revalidatePath("/studio/admin/activities");
   revalidatePath("/events");
 
   return { success: true };
@@ -164,6 +165,7 @@ export async function deleteActivityAction(
   }
 
   revalidatePath("/studio/activities");
+  revalidatePath("/studio/admin/activities");
   revalidatePath("/events");
 
   return { success: true };

@@ -14,6 +14,7 @@ import {
   parsePageNumber,
   type PaginatedResponse,
 } from "@/lib/pagination";
+import { getStudioEventPath } from "@/lib/user-paths";
 import { DeleteEventButton } from "./delete-event-button";
 
 export const metadata: Metadata = {
@@ -133,6 +134,12 @@ export default async function AdminEventsPage({ searchParams }: AdminEventsPageP
                             className="text-sm underline underline-offset-4 opacity-80 hover:opacity-100"
                           >
                             Editar
+                          </Link>
+                          <Link
+                            href={getStudioEventPath(event.id)}
+                            className="text-sm underline underline-offset-4 opacity-80 hover:opacity-100"
+                          >
+                            Actividades
                           </Link>
                           <DeleteEventButton eventId={event.id} eventTitle={event.title} />
                         </div>

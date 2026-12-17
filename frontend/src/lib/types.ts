@@ -14,6 +14,16 @@ export interface Activity {
   updatedAt: string;
 }
 
+export interface ActivityOwner {
+  id: string;
+  name: string;
+  username: string;
+}
+
+export interface ActivityWithOwner extends Activity {
+  owner: ActivityOwner;
+}
+
 export interface GlossaryTerm {
   id: string;
   slug: string;
