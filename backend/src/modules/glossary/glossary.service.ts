@@ -1,7 +1,7 @@
 import { AppError } from "../../errors/app-error.js";
+import type { AuthUser } from "../../lib/auth-user.js";
 import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
 import { ROLES } from "../../lib/roles.js";
-import type { UserRepository } from "../users/user.repository.js";
 import {
   DuplicateGlossarySlugError,
   DuplicateGlossaryTermError,
@@ -59,10 +59,7 @@ function duplicateTermError(existing: GlossaryTerm): AppError {
   });
 }
 
-export function createGlossaryService(
-  terms: GlossaryTermRepository,
-  users: Pick<UserRepository, "findRoleById">,
-) {
+export function createGlossaryService(terms: GlossaryTermRepository) {
   async function insertTerm(
     input: CreateGlossaryTermInput,
     status: GlossaryTermStatus,
@@ -158,13 +155,14 @@ export function createGlossaryService(
     },
 
     async listProposals(
-      userId: string,
+      actor: AuthUser,
       pagination: PaginationParams,
     ): Promise<PaginatedResult<GlossaryTerm>> {
-      const role = await users.findRoleById(userId);
-
       return terms.list(
-        { status: "PENDING", proposedById: role === ROLES.admin ? undefined : userId },
+        {
+          status: "PENDING",
+          proposedById: actor.role === ROLES.admin ? undefined : actor.userId,
+        },
         pagination,
       );
     },

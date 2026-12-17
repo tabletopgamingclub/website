@@ -1,7 +1,5 @@
-import type { RequestHandler } from "express";
-
+import type { AuthedHandler } from "../../lib/auth-route.js";
 import { activitiesService } from "../../container.js";
-import { AppError } from "../../errors/app-error.js";
 import { parsePaginationQuery, toPaginationMeta } from "../../lib/pagination.js";
 import {
   parseCreateActivityInput,
@@ -9,32 +7,20 @@ import {
   parseUpdateActivityInput,
 } from "./activities.validation.js";
 
-export const createActivity: RequestHandler = async (req, res) => {
-  const userId = req.user?.userId;
-
-  if (!userId) {
-    throw new AppError(401, "UNAUTHORIZED", "Se requiere autenticación.");
-  }
-
+export const createActivity: AuthedHandler = async (req, res) => {
   const input = parseCreateActivityInput(req.body);
-  const activity = await activitiesService.createActivity(userId, input);
+  const activity = await activitiesService.createActivity(req.user, input);
 
   res.status(201).json(activity);
 };
 
-export const getOwnActivities: RequestHandler = async (req, res) => {
-  const userId = req.user?.userId;
-
-  if (!userId) {
-    throw new AppError(401, "UNAUTHORIZED", "Se requiere autenticación.");
-  }
-
-  const activities = await activitiesService.listOwnActivities(userId);
+export const getOwnActivities: AuthedHandler = async (req, res) => {
+  const activities = await activitiesService.listOwnActivities(req.user.userId);
 
   res.status(200).json({ activities });
 };
 
-export const getAllActivities: RequestHandler = async (req, res) => {
+export const getAllActivities: AuthedHandler = async (req, res) => {
   const pagination = parsePaginationQuery(req.query);
   const result = await activitiesService.listAllActivities(pagination);
 
@@ -44,56 +30,32 @@ export const getAllActivities: RequestHandler = async (req, res) => {
   });
 };
 
-export const linkActivityToEvent: RequestHandler<{ activityId: string }> = async (req, res) => {
-  const userId = req.user?.userId;
-
-  if (!userId) {
-    throw new AppError(401, "UNAUTHORIZED", "Se requiere autenticación.");
-  }
-
+export const linkActivityToEvent: AuthedHandler<{ activityId: string }> = async (req, res) => {
   const eventId = parseLinkEventInput(req.body);
 
-  await activitiesService.linkToEvent(userId, req.params.activityId, eventId);
+  await activitiesService.linkToEvent(req.user, req.params.activityId, eventId);
 
   res.status(201).json({ activityId: req.params.activityId, eventId });
 };
 
-export const unlinkActivityFromEvent: RequestHandler<{
+export const unlinkActivityFromEvent: AuthedHandler<{
   activityId: string;
   eventId: string;
 }> = async (req, res) => {
-  const userId = req.user?.userId;
-
-  if (!userId) {
-    throw new AppError(401, "UNAUTHORIZED", "Se requiere autenticación.");
-  }
-
-  await activitiesService.unlinkFromEvent(userId, req.params.activityId, req.params.eventId);
+  await activitiesService.unlinkFromEvent(req.user, req.params.activityId, req.params.eventId);
 
   res.status(204).end();
 };
 
-export const updateActivity: RequestHandler<{ id: string }> = async (req, res) => {
-  const userId = req.user?.userId;
-
-  if (!userId) {
-    throw new AppError(401, "UNAUTHORIZED", "Se requiere autenticación.");
-  }
-
+export const updateActivity: AuthedHandler<{ id: string }> = async (req, res) => {
   const input = parseUpdateActivityInput(req.body);
-  const activity = await activitiesService.updateActivity(userId, req.params.id, input);
+  const activity = await activitiesService.updateActivity(req.user, req.params.id, input);
 
   res.status(200).json(activity);
 };
 
-export const deleteActivity: RequestHandler<{ id: string }> = async (req, res) => {
-  const userId = req.user?.userId;
-
-  if (!userId) {
-    throw new AppError(401, "UNAUTHORIZED", "Se requiere autenticación.");
-  }
-
-  await activitiesService.deleteActivity(userId, req.params.id);
+export const deleteActivity: AuthedHandler<{ id: string }> = async (req, res) => {
+  await activitiesService.deleteActivity(req.user, req.params.id);
 
   res.status(204).end();
 };

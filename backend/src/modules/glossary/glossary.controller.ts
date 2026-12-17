@@ -1,5 +1,6 @@
 import type { RequestHandler } from "express";
 
+import type { AuthedHandler } from "../../lib/auth-route.js";
 import { glossaryService } from "../../container.js";
 import { AppError } from "../../errors/app-error.js";
 import { parsePaginationQuery, toPaginationMeta } from "../../lib/pagination.js";
@@ -42,33 +43,23 @@ export const getGlossaryTerm: RequestHandler = async (req, res) => {
   res.status(200).json({ term });
 };
 
-export const createGlossaryTerm: RequestHandler = async (req, res) => {
+export const createGlossaryTerm: AuthedHandler = async (req, res) => {
   const input = parseCreateGlossaryTermInput(req.body);
   const term = await glossaryService.createTerm(input);
 
   res.status(201).json({ term });
 };
 
-function requireUserId(userId: string | undefined): string {
-  if (!userId) {
-    throw new AppError(401, "UNAUTHORIZED", "Se requiere autenticación.");
-  }
-
-  return userId;
-}
-
-export const proposeGlossaryTerm: RequestHandler = async (req, res) => {
-  const userId = requireUserId(req.user?.userId);
+export const proposeGlossaryTerm: AuthedHandler = async (req, res) => {
   const input = parseCreateGlossaryTermInput(req.body);
-  const term = await glossaryService.proposeTerm(userId, input);
+  const term = await glossaryService.proposeTerm(req.user.userId, input);
 
   res.status(201).json({ term });
 };
 
-export const listGlossaryProposals: RequestHandler = async (req, res) => {
-  const userId = requireUserId(req.user?.userId);
+export const listGlossaryProposals: AuthedHandler = async (req, res) => {
   const pagination = parsePaginationQuery(req.query);
-  const result = await glossaryService.listProposals(userId, pagination);
+  const result = await glossaryService.listProposals(req.user, pagination);
 
   res.status(200).json({
     terms: result.items,
@@ -76,7 +67,7 @@ export const listGlossaryProposals: RequestHandler = async (req, res) => {
   });
 };
 
-export const reviewGlossaryProposal: RequestHandler = async (req, res) => {
+export const reviewGlossaryProposal: AuthedHandler<{ id: string }> = async (req, res) => {
   const id = requireStringParam(req.params.id, "id");
   const decision = parseProposalDecision(req.body);
   const term = await glossaryService.reviewProposal(id, decision);
@@ -89,7 +80,7 @@ export const reviewGlossaryProposal: RequestHandler = async (req, res) => {
   res.status(200).json({ term });
 };
 
-export const updateGlossaryTerm: RequestHandler = async (req, res) => {
+export const updateGlossaryTerm: AuthedHandler<{ id: string }> = async (req, res) => {
   const id = requireStringParam(req.params.id, "id");
   const input = parseUpdateGlossaryTermInput(req.body);
   const term = await glossaryService.updateTerm(id, input);
@@ -97,7 +88,7 @@ export const updateGlossaryTerm: RequestHandler = async (req, res) => {
   res.status(200).json({ term });
 };
 
-export const deleteGlossaryTerm: RequestHandler = async (req, res) => {
+export const deleteGlossaryTerm: AuthedHandler<{ id: string }> = async (req, res) => {
   const id = requireStringParam(req.params.id, "id");
 
   await glossaryService.deleteTerm(id);

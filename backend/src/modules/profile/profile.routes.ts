@@ -1,9 +1,9 @@
 import { Router } from "express";
 
-import { requireAuth } from "../../container.js";
+import { memberRoute } from "../../lib/auth-route.js";
 import { getProfile, updateProfile } from "./profile.controller.js";
 
 export const profileRouter = Router();
 
-profileRouter.get("/", requireAuth, getProfile);
-profileRouter.patch("/", requireAuth, updateProfile);
+profileRouter.get("/", ...memberRoute(getProfile));
+profileRouter.patch("/", ...memberRoute(updateProfile));

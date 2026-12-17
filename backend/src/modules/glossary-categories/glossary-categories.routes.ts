@@ -1,7 +1,6 @@
 import { Router } from "express";
 
-import { ROLES } from "../../lib/roles.js";
-import { requireAuth, requireRole } from "../../container.js";
+import { adminRoute } from "../../lib/auth-route.js";
 import {
   createGlossaryCategory,
   deleteGlossaryCategory,
@@ -12,7 +11,6 @@ import {
 export const glossaryCategoriesRouter = Router();
 
 glossaryCategoriesRouter.get("/", listGlossaryCategories);
-glossaryCategoriesRouter.use(requireAuth, requireRole(ROLES.admin));
-glossaryCategoriesRouter.post("/", createGlossaryCategory);
-glossaryCategoriesRouter.patch("/:id", renameGlossaryCategory);
-glossaryCategoriesRouter.delete("/:id", deleteGlossaryCategory);
+glossaryCategoriesRouter.post("/", ...adminRoute(createGlossaryCategory));
+glossaryCategoriesRouter.patch("/:id", ...adminRoute(renameGlossaryCategory));
+glossaryCategoriesRouter.delete("/:id", ...adminRoute(deleteGlossaryCategory));

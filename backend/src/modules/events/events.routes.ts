@@ -1,7 +1,6 @@
 import { Router } from "express";
 
-import { ROLES } from "../../lib/roles.js";
-import { requireAuth, requireRole } from "../../container.js";
+import { adminRoute, memberRoute } from "../../lib/auth-route.js";
 import {
   attendEvent,
   deleteEvent,
@@ -18,12 +17,10 @@ export const eventsRouter = Router();
 
 eventsRouter.get("/", getEvents);
 eventsRouter.get("/:id", getEvent);
-eventsRouter.get("/:id/attendance", requireAuth, getEventAttendance);
-eventsRouter.post("/:id/attendance", requireAuth, attendEvent);
-eventsRouter.delete("/:id/attendance", requireAuth, leaveEvent);
-
-eventsRouter.use(requireAuth, requireRole(ROLES.admin));
-eventsRouter.get("/:id/attendees", getEventAttendees);
-eventsRouter.post("/", postEvent);
-eventsRouter.patch("/:id", updateEvent);
-eventsRouter.delete("/:id", deleteEvent);
+eventsRouter.get("/:id/attendance", ...memberRoute(getEventAttendance));
+eventsRouter.post("/:id/attendance", ...memberRoute(attendEvent));
+eventsRouter.delete("/:id/attendance", ...memberRoute(leaveEvent));
+eventsRouter.get("/:id/attendees", ...adminRoute(getEventAttendees));
+eventsRouter.post("/", ...adminRoute(postEvent));
+eventsRouter.patch("/:id", ...adminRoute(updateEvent));
+eventsRouter.delete("/:id", ...adminRoute(deleteEvent));

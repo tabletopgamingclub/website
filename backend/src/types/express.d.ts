@@ -1,9 +1,9 @@
-import type { AccessTokenPayload } from "../lib/token/index.js";
+import type { AuthUser } from "../lib/auth-user.js";
 
 declare global {
   namespace Express {
     interface Request {
-      user?: AccessTokenPayload;
+      user?: AuthUser;
     }
   }
 }
