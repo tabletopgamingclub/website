@@ -58,7 +58,7 @@ export default async function GlossaryPage({ searchParams }: GlossaryPageProps) 
       <SiteHeader />
       <main id="contenido" className="flex flex-1 justify-center px-4 py-12 sm:px-6 sm:py-16">
         <div className="w-full max-w-3xl">
-          <p className="text-sm uppercase tracking-wide opacity-60">Comunidad</p>
+          <p className="text-sm uppercase tracking-wide opacity-70">Comunidad</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Glosario</h1>
           <p className="mt-3 max-w-2xl text-base leading-relaxed opacity-70">
             Términos que usamos en el club, con su definición y un enlace directo a cada uno.
@@ -70,7 +70,7 @@ export default async function GlossaryPage({ searchParams }: GlossaryPageProps) 
             </h2>
 
             {glossary.failed ? (
-              <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">
+              <p role="alert" className="mt-4 text-sm text-danger">
                 No se pudieron cargar los términos. Intentá de nuevo en unos minutos.
               </p>
             ) : glossary.items.length === 0 ? (

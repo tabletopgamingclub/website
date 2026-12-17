@@ -20,7 +20,7 @@ export default async function LoginPage() {
 
   return (
     <main className="flex flex-1 items-center justify-center px-6 py-16">
-      <section className="w-full max-w-sm rounded-xl border border-black/10 p-6 shadow-sm dark:border-white/15">
+      <section className="w-full max-w-sm rounded-xl border border-border p-6 shadow-sm">
         <h1 className="text-2xl font-semibold">Iniciar sesión</h1>
         <p className="mt-1 mb-6 text-sm opacity-70">
           Ingresá con tu usuario y contraseña del club.

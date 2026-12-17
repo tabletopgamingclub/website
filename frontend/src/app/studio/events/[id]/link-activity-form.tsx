@@ -28,7 +28,7 @@ export function LinkActivityForm({ eventId, activities }: LinkActivityFormProps)
           required
           disabled={pending}
           defaultValue={activities[0]?.id}
-          className="min-w-0 flex-1 rounded-md border border-black/15 bg-transparent px-3 py-2 text-sm dark:border-white/20"
+          className="min-w-0 flex-1 rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm"
         >
           {activities.map((activity) => (
             <option key={activity.id} value={activity.id}>
@@ -39,18 +39,18 @@ export function LinkActivityForm({ eventId, activities }: LinkActivityFormProps)
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "Vinculando..." : "Vincular"}
         </button>
       </div>
       {state.error ? (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       ) : null}
       {state.success ? (
-        <p role="status" className="text-sm text-green-700 dark:text-green-400">
+        <p role="status" className="text-sm text-success">
           Actividad vinculada.
         </p>
       ) : null}

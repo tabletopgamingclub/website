@@ -8,7 +8,7 @@ import { updateGlossaryTermAction, type GlossaryEditState } from "./actions";
 const initialState: GlossaryEditState = {};
 
 const inputClassName =
-  "rounded-md border border-black/15 bg-transparent px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/20 dark:focus:border-white/50";
+  "rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary";
 
 interface GlossaryEditFormProps {
   term: GlossaryTerm;
@@ -46,7 +46,7 @@ export function GlossaryEditForm({ term, onCancel, onSaved }: Readonly<GlossaryE
           className={inputClassName}
         />
         {state.errors?.term ? (
-          <p id={`term-${term.id}-error`} className="text-sm text-red-600 dark:text-red-400">
+          <p id={`term-${term.id}-error`} className="text-sm text-danger">
             {state.errors.term}
           </p>
         ) : null}
@@ -68,14 +68,14 @@ export function GlossaryEditForm({ term, onCancel, onSaved }: Readonly<GlossaryE
           className={`${inputClassName} resize-y`}
         />
         {state.errors?.definition ? (
-          <p id={`definition-${term.id}-error`} className="text-sm text-red-600 dark:text-red-400">
+          <p id={`definition-${term.id}-error`} className="text-sm text-danger">
             {state.errors.definition}
           </p>
         ) : null}
       </div>
 
       {state.message ? (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-danger">
           {state.message}
         </p>
       ) : null}
@@ -84,7 +84,7 @@ export function GlossaryEditForm({ term, onCancel, onSaved }: Readonly<GlossaryE
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "Guardando..." : "Guardar"}
         </button>

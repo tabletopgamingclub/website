@@ -65,13 +65,13 @@ export default async function AdminEventsPage({ searchParams }: AdminEventsPageP
   return (
     <main className="flex flex-1 justify-center px-6 py-16">
       <section className="w-full max-w-4xl">
-        <p className="text-sm uppercase tracking-wide opacity-60">Panel de administración</p>
+        <p className="text-sm uppercase tracking-wide opacity-70">Panel de administración</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <h1 className="text-3xl font-semibold">Eventos</h1>
           <div className="flex items-center gap-4">
             <Link
               href="/studio/admin/events/new"
-              className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
               Crear evento
             </Link>
@@ -88,9 +88,9 @@ export default async function AdminEventsPage({ searchParams }: AdminEventsPageP
           <p className="mt-8 text-sm opacity-70">Todavía no hay eventos creados.</p>
         ) : (
           <>
-            <div className="mt-8 overflow-x-auto rounded-xl border border-black/10 shadow-sm dark:border-white/15">
+            <div className="mt-8 overflow-x-auto rounded-xl border border-border shadow-sm">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-black/10 bg-black/[0.03] dark:border-white/15 dark:bg-white/5">
+                <thead className="border-b border-border bg-surface">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">
                       Fecha
@@ -111,10 +111,7 @@ export default async function AdminEventsPage({ searchParams }: AdminEventsPageP
                 </thead>
                 <tbody>
                   {result.items.map((event) => (
-                    <tr
-                      key={event.id}
-                      className="border-b border-black/5 last:border-0 dark:border-white/10"
-                    >
+                    <tr key={event.id} className="border-b border-border last:border-0">
                       <td className="px-4 py-3">
                         {eventDateFormatter.format(new Date(event.date))}
                       </td>
