@@ -41,7 +41,7 @@ export interface GlossaryCategory extends GlossaryCategoryRef {
   termsCount: number;
 }
 
-export type GlossaryTermStatus = "PENDING" | "APPROVED";
+export type GlossaryTermStatus = "PENDING" | "APPROVED" | "REJECTED";
 
 export interface GlossaryTerm {
   id: string;

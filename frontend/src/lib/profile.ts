@@ -13,8 +13,8 @@ export interface AuthenticatedUser {
 }
 
 export interface UpdateProfileInput {
-  name: string;
-  username: string;
+  name?: string;
+  username?: string;
 }
 
 export async function getProfileRequest(token: string): Promise<AuthenticatedUser> {

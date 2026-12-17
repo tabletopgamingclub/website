@@ -2,7 +2,7 @@ import "server-only";
 
 import { api } from "./api";
 import type { PaginatedResponse, PaginationMeta, PaginationParams } from "./pagination";
-import type { GlossaryTerm, GlossaryTermLink } from "./types";
+import type { GlossaryTerm, GlossaryTermLink, GlossaryTermStatus } from "./types";
 
 export interface CreateGlossaryTermInput {
   term: string;
@@ -39,20 +39,20 @@ export async function getGlossaryTermsRequest(
 }
 
 export async function getGlossaryTermRequest(slug: string): Promise<GlossaryTerm> {
-  const response = await api.get<{ term: GlossaryTerm }>(`/glossary/${encodeURIComponent(slug)}`);
+  const response = await api.get<GlossaryTerm>(`/glossary/${encodeURIComponent(slug)}`);
 
-  return response.data.term;
+  return response.data;
 }
 
 export async function createGlossaryTermRequest(
   token: string,
   input: CreateGlossaryTermInput,
 ): Promise<GlossaryTerm> {
-  const response = await api.post<{ term: GlossaryTerm }>("/glossary", input, {
+  const response = await api.post<GlossaryTerm>("/glossary", input, {
     headers: { Authorization: `Bearer ${token}` },
   });
 
-  return response.data.term;
+  return response.data;
 }
 
 export async function updateGlossaryTermRequest(
@@ -60,15 +60,11 @@ export async function updateGlossaryTermRequest(
   id: string,
   input: UpdateGlossaryTermInput,
 ): Promise<GlossaryTerm> {
-  const response = await api.patch<{ term: GlossaryTerm }>(
-    `/glossary/${encodeURIComponent(id)}`,
-    input,
-    {
-      headers: { Authorization: `Bearer ${token}` },
-    },
-  );
+  const response = await api.patch<GlossaryTerm>(`/glossary/${encodeURIComponent(id)}`, input, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
 
-  return response.data.term;
+  return response.data;
 }
 
 export async function deleteGlossaryTermRequest(token: string, id: string): Promise<void> {
@@ -81,16 +77,20 @@ export async function proposeGlossaryTermRequest(
   token: string,
   input: CreateGlossaryTermInput,
 ): Promise<GlossaryTerm> {
-  const response = await api.post<{ term: GlossaryTerm }>("/glossary/proposals", input, {
+  const response = await api.post<GlossaryTerm>("/glossary/proposals", input, {
     headers: { Authorization: `Bearer ${token}` },
   });
 
-  return response.data.term;
+  return response.data;
+}
+
+export interface GlossaryProposalsParams extends PaginationParams {
+  status?: GlossaryTermStatus;
 }
 
 export async function getGlossaryProposalsRequest(
   token: string,
-  params: PaginationParams = {},
+  params: GlossaryProposalsParams = {},
 ): Promise<PaginatedResponse<GlossaryTerm>> {
   const response = await api.get<{ terms: GlossaryTerm[]; pagination: PaginationMeta }>(
     "/glossary/proposals",
@@ -109,7 +109,7 @@ export async function reviewGlossaryProposalRequest(
   status: GlossaryProposalDecision,
 ): Promise<void> {
   await api.patch(
-    `/glossary/${encodeURIComponent(id)}/approval`,
+    `/glossary/proposals/${encodeURIComponent(id)}`,
     { status },
     {
       headers: { Authorization: `Bearer ${token}` },

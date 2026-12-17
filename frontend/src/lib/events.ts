@@ -112,7 +112,7 @@ function authHeaders(token: string) {
 
 export async function getEventAttendanceRequest(token: string, eventId: string): Promise<boolean> {
   const response = await api.get<{ isAttending: boolean }>(
-    `/events/${encodeURIComponent(eventId)}/attendance`,
+    `/events/${encodeURIComponent(eventId)}/attendance/me`,
     authHeaders(token),
   );
 
@@ -120,11 +120,11 @@ export async function getEventAttendanceRequest(token: string, eventId: string):
 }
 
 export async function attendEventRequest(token: string, eventId: string): Promise<void> {
-  await api.post(`/events/${encodeURIComponent(eventId)}/attendance`, {}, authHeaders(token));
+  await api.post(`/events/${encodeURIComponent(eventId)}/attendance/me`, {}, authHeaders(token));
 }
 
 export async function leaveEventRequest(token: string, eventId: string): Promise<void> {
-  await api.delete(`/events/${encodeURIComponent(eventId)}/attendance`, authHeaders(token));
+  await api.delete(`/events/${encodeURIComponent(eventId)}/attendance/me`, authHeaders(token));
 }
 
 export async function getEventAttendeesRequest(

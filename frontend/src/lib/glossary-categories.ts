@@ -17,13 +17,13 @@ export async function createGlossaryCategoryRequest(
   token: string,
   name: string,
 ): Promise<GlossaryCategory> {
-  const response = await api.post<{ category: GlossaryCategory }>(
+  const response = await api.post<GlossaryCategory>(
     "/glossary-categories",
     { name },
     { headers: authHeaders(token) },
   );
 
-  return response.data.category;
+  return response.data;
 }
 
 export async function renameGlossaryCategoryRequest(
@@ -31,13 +31,13 @@ export async function renameGlossaryCategoryRequest(
   id: string,
   name: string,
 ): Promise<GlossaryCategory> {
-  const response = await api.patch<{ category: GlossaryCategory }>(
+  const response = await api.patch<GlossaryCategory>(
     `/glossary-categories/${encodeURIComponent(id)}`,
     { name },
     { headers: authHeaders(token) },
   );
 
-  return response.data.category;
+  return response.data;
 }
 
 export async function deleteGlossaryCategoryRequest(token: string, id: string): Promise<void> {
