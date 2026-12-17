@@ -31,13 +31,17 @@ const EVENT_DETAIL_SELECT = {
     },
     orderBy: { createdAt: "asc" },
   },
+  _count: { select: { attendances: true } },
 } as const;
 
 interface ActivityLinkRow {
   activity: { id: string; title: string; description: string; ownerId: string };
 }
 
-type EventDetailRow = EventSummary & { activities: ActivityLinkRow[] };
+type EventDetailRow = EventSummary & {
+  activities: ActivityLinkRow[];
+  _count: { attendances: number };
+};
 
 export class PrismaEventRepository implements EventRepository {
   constructor(private readonly prisma: EventClient) {}
@@ -94,6 +98,12 @@ export class PrismaEventRepository implements EventRepository {
     return toEventDetail(event, ownerNames);
   }
 
+  async findDate(id: string): Promise<Date | null> {
+    const event = await this.prisma.event.findUnique({ where: { id }, select: { date: true } });
+
+    return event?.date ?? null;
+  }
+
   async update(id: string, input: UpdateEventInput): Promise<EventDetail | null> {
     const data = {
       ...(input.title !== undefined ? { title: input.title } : {}),
@@ -133,7 +143,7 @@ export class PrismaEventRepository implements EventRepository {
 }
 
 function toEventDetail(event: EventDetailRow, ownerNames: Map<string, string>): EventDetail {
-  const { activities: links, ...summary } = event;
+  const { activities: links, _count: counts, ...summary } = event;
 
   const activities: LinkedActivity[] = links.map(({ activity }) => ({
     id: activity.id,
@@ -142,5 +152,5 @@ function toEventDetail(event: EventDetailRow, ownerNames: Map<string, string>): 
     owner: { name: ownerNames.get(activity.ownerId) ?? "Miembro del club" },
   }));
 
-  return { ...summary, activities };
+  return { ...summary, activities, attendeesCount: counts.attendances };
 }

@@ -23,6 +23,7 @@ export interface LinkedActivity {
 
 export interface EventDetail extends EventSummary {
   activities: LinkedActivity[];
+  attendeesCount: number;
 }
 
 export type EventListScope = "upcoming" | "all";

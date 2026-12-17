@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
 import { getApiError } from "@/lib/api-errors";
-import { getEventRequest, type EventDetail } from "@/lib/events";
-import { getCurrentUser } from "@/lib/session";
+import { formatAttendeesCount, isPastEventDate } from "@/lib/event-attendance";
+import { getEventAttendanceRequest, getEventRequest, type EventDetail } from "@/lib/events";
+import { getCurrentUser, getSessionToken } from "@/lib/session";
 import { getStudioEventPath } from "@/lib/user-paths";
+import { AttendanceButton } from "./attendance-button";
 
 export const metadata: Metadata = {
   title: "Evento | Club Lúdico",
@@ -19,6 +21,20 @@ const eventDateFormatter = new Intl.DateTimeFormat("es-AR", {
 
 const manageLinkClassName =
   "inline-flex min-h-11 items-center rounded-md border border-border-strong px-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+async function loadIsAttending(eventId: string): Promise<boolean> {
+  const token = await getSessionToken();
+
+  if (!token) {
+    return false;
+  }
+
+  try {
+    return await getEventAttendanceRequest(token, eventId);
+  } catch {
+    return false;
+  }
+}
 
 async function loadEvent(eventId: string): Promise<EventDetail> {
   try {
@@ -36,6 +52,8 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
   const { id } = await params;
   const [event, user] = await Promise.all([loadEvent(id), getCurrentUser()]);
   const isAdmin = user?.role === "ADMIN";
+  const isPast = isPastEventDate(event.date);
+  const isAttending = user ? await loadIsAttending(event.id) : false;
 
   return (
     <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
@@ -50,6 +68,16 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
             <p className="mt-4 whitespace-pre-line opacity-80">{event.description}</p>
           ) : null}
           <p className="mt-4 text-sm opacity-70">Organiza: {event.author.name}</p>
+          <section aria-label="Asistencia" className="mt-6 rounded-xl border border-border p-4">
+            <p className="text-sm font-medium">{formatAttendeesCount(event.attendeesCount)}</p>
+            {isPast ? (
+              <p className="mt-2 text-sm opacity-70">Este evento ya pasó.</p>
+            ) : user ? (
+              <div className="mt-3">
+                <AttendanceButton eventId={event.id} isAttending={isAttending} />
+              </div>
+            ) : null}
+          </section>
           {user ? (
             <nav aria-label="Gestionar este evento" className="mt-6 flex flex-wrap gap-3">
               {isAdmin ? (

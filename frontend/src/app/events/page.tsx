@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { PaginationNav } from "@/components/pagination-nav";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
+import { formatAttendeesCount } from "@/lib/event-attendance";
 import { getUpcomingEventsRequest, type EventDetail } from "@/lib/events";
 import {
   getOffset,
@@ -103,6 +104,10 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
                         {event.description}
                       </p>
                     ) : null}
+
+                    <p className="mt-3 text-sm font-medium">
+                      {formatAttendeesCount(event.attendeesCount)}
+                    </p>
 
                     <h3 className="mt-4 text-sm font-medium">Actividades</h3>
                     {event.activities.length === 0 ? (
