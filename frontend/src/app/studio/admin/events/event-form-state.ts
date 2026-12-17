@@ -5,6 +5,7 @@ export interface EventFormState {
     date?: string;
   };
   message?: string;
+  success?: boolean;
   values?: {
     title: string;
     description: string;

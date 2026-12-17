@@ -48,7 +48,9 @@ export async function applyPenaltyAction(
     };
   }
 
+  revalidatePath("/studio");
   revalidatePath("/studio/admin");
+  revalidatePath("/studio/admin/users");
   return { success: true };
 }
 
@@ -71,6 +73,8 @@ export async function revokePenaltyAction(
     };
   }
 
+  revalidatePath("/studio");
   revalidatePath("/studio/admin");
+  revalidatePath("/studio/admin/users");
   return { success: true };
 }

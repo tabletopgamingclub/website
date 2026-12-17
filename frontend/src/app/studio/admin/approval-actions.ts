@@ -53,6 +53,7 @@ export async function changeUserApprovalAction(
   }
 
   revalidatePath("/studio/admin");
+  revalidatePath("/studio/admin/users");
 
   return {};
 }

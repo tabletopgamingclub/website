@@ -15,7 +15,7 @@ import {
   type PaginatedResponse,
 } from "@/lib/pagination";
 import type { ActivityWithOwner } from "@/lib/types";
-import { ActivityItem } from "../../activities/activity-item";
+import { AdminActivitiesList } from "./admin-activities-list";
 
 export const metadata: Metadata = {
   title: "Actividades | Club Lúdico",
@@ -24,8 +24,6 @@ export const metadata: Metadata = {
 interface AdminActivitiesPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
-
-const dateFormatter = new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" });
 
 async function loadActivities(
   token: string,
@@ -69,7 +67,7 @@ export default async function AdminActivitiesPage({ searchParams }: AdminActivit
 
   return (
     <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
-      <section className="w-full max-w-3xl">
+      <section className="w-full max-w-4xl">
         <BackLink href="/studio/admin" label="Volver al panel de administración" className="mb-4" />
         <p className="text-sm uppercase tracking-wide opacity-70">Panel de administración</p>
         <h1 className="mt-2 text-3xl font-semibold">Actividades</h1>
@@ -81,17 +79,7 @@ export default async function AdminActivitiesPage({ searchParams }: AdminActivit
           <p className="mt-8 text-sm opacity-70">Todavía no hay actividades.</p>
         ) : (
           <>
-            <ul className="mt-8 flex flex-col gap-3">
-              {result.items.map((activity) => (
-                <ActivityItem
-                  key={activity.id}
-                  activity={activity}
-                  glossaryTerms={glossaryTerms}
-                  formattedDate={dateFormatter.format(new Date(activity.createdAt))}
-                  ownerName={activity.owner.name || activity.owner.username}
-                />
-              ))}
-            </ul>
+            <AdminActivitiesList activities={result.items} glossaryTerms={glossaryTerms} />
             <PaginationNav
               pathname="/studio/admin/activities"
               page={page}

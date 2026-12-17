@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import {
   getApiMessage,
@@ -9,7 +8,7 @@ import {
   handleActionError,
   pickFieldErrors,
 } from "@/lib/action-errors";
-import { deleteEventRequest, updateEventRequest } from "@/lib/events";
+import { createEventRequest, deleteEventRequest, updateEventRequest } from "@/lib/events";
 import { requireAdmin } from "@/lib/guards";
 import type { EventFormState } from "./event-form-state";
 
@@ -17,6 +16,7 @@ const EVENT_ERROR_STATUSES = [404];
 
 export interface DeleteEventState {
   error?: string;
+  success?: boolean;
 }
 
 function readField(formData: FormData, name: string): string {
@@ -25,13 +25,50 @@ function readField(formData: FormData, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
-function revalidateEventPaths(eventId: string): void {
-  const encodedId = encodeURIComponent(eventId);
-
+function revalidateEventPaths(eventId?: string): void {
+  revalidatePath("/studio/admin");
   revalidatePath("/studio/admin/events");
-  revalidatePath(`/studio/admin/events/${encodedId}/edit`);
+  revalidatePath("/studio");
   revalidatePath("/events");
-  revalidatePath(`/events/${encodedId}`);
+
+  if (eventId) {
+    const encodedId = encodeURIComponent(eventId);
+
+    revalidatePath(`/events/${encodedId}`);
+  }
+}
+
+export async function createEventAction(
+  _previousState: EventFormState,
+  formData: FormData,
+): Promise<EventFormState> {
+  const { token } = await requireAdmin();
+
+  const values = {
+    title: readField(formData, "title").trim(),
+    description: readField(formData, "description").trim(),
+    date: readField(formData, "date"),
+  };
+
+  try {
+    await createEventRequest(token, values);
+  } catch (error) {
+    const apiError = handleActionError(error, ADMIN_REDIRECTS);
+    const errors = pickFieldErrors(apiError, ["title", "description", "date"]);
+
+    if (errors) {
+      return { values, errors };
+    }
+
+    return {
+      values,
+      message: "No se pudo crear el evento. Intentá de nuevo en unos minutos.",
+    };
+  }
+
+  revalidateEventPaths();
+
+  return { success: true };
 }
 
 export async function updateEventAction(
@@ -66,7 +103,8 @@ export async function updateEventAction(
   }
 
   revalidateEventPaths(eventId);
-  redirect("/studio/admin/events");
+
+  return { success: true };
 }
 
 export async function deleteEventAction(
@@ -94,5 +132,6 @@ export async function deleteEventAction(
   }
 
   revalidateEventPaths(eventId);
-  redirect("/studio/admin/events");
+
+  return { success: true };
 }

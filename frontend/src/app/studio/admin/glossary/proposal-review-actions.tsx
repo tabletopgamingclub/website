@@ -7,10 +7,10 @@ import { reviewGlossaryProposalAction, type ProposalReviewState } from "./action
 const initialState: ProposalReviewState = {};
 
 const approveButtonClassName =
-  "rounded-md bg-primary px-3 py-1 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60";
 
 const rejectButtonClassName =
-  "rounded-md border border-danger/40 px-3 py-1 text-sm font-medium text-danger transition-colors hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center rounded-md border border-danger/40 px-3 text-sm font-medium text-danger transition-colors hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60";
 
 interface ProposalReviewActionsProps {
   termId: string;
