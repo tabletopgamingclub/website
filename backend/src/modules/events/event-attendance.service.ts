@@ -1,4 +1,5 @@
 import { AppError } from "../../errors/app-error.js";
+import { logger } from "../../lib/logger.js";
 import { startOfClubDay } from "./club-time.js";
 import { AlreadyAttendingError, AttendanceEventNotFoundError } from "./event-attendance.errors.js";
 import type { EventAttendee } from "./event-attendance.js";
@@ -9,10 +10,23 @@ function eventNotFoundError(): AppError {
   return new AppError(404, "EVENT_NOT_FOUND", "El evento no existe.");
 }
 
+export interface AttendanceNotifier {
+  attendanceChanged(eventId: string, count: number): void;
+}
+
 export function createEventAttendanceService(
   attendances: EventAttendanceRepository,
   events: Pick<EventRepository, "findDate">,
+  notifier: AttendanceNotifier,
 ) {
+  async function notifyAttendanceChanged(eventId: string): Promise<void> {
+    try {
+      notifier.attendanceChanged(eventId, await attendances.countByEvent(eventId));
+    } catch (error) {
+      logger.warn({ err: error, eventId }, "No se pudo avisar el cambio de asistencia");
+    }
+  }
+
   async function findEventDate(eventId: string): Promise<Date> {
     const date = await events.findDate(eventId);
 
@@ -58,6 +72,8 @@ export function createEventAttendanceService(
 
         throw error;
       }
+
+      await notifyAttendanceChanged(eventId);
     },
 
     async leave(userId: string, eventId: string, now = new Date()): Promise<void> {
@@ -68,6 +84,8 @@ export function createEventAttendanceService(
       if (!removed) {
         throw new AppError(404, "NOT_ATTENDING", "No estabas anotado a este evento.");
       }
+
+      await notifyAttendanceChanged(eventId);
     },
 
     async listAttendees(eventId: string): Promise<EventAttendee[]> {

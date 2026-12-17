@@ -16,6 +16,7 @@ import { ActivitySummaryList } from "@/features/activities/components/activity-s
 import { logoutAction } from "@/features/auth/actions";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import { ButtonLink } from "@/components/ui/button";
+import { OnlineCount } from "@/features/realtime/components/online-count";
 
 export const metadata: Metadata = {
   title: "Mi panel | Club Lúdico",
@@ -81,6 +82,9 @@ export default async function StudioDashboardPage() {
               <p className="mt-2 text-sm opacity-70">
                 @{user.username} · {ROLE_LABELS[user.role]}
               </p>
+              <div className="mt-3">
+                <OnlineCount />
+              </div>
             </div>
             {!hasPenalty ? (
               <ButtonLink href={`${activitiesHref}?crear=1`}>Nueva actividad</ButtonLink>

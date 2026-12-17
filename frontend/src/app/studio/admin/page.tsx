@@ -12,6 +12,8 @@ import { requireAdmin } from "@/features/auth/guards";
 import { ROLE_LABELS } from "@/lib/roles";
 import { STUDIO_PATH } from "@/lib/user-paths";
 import { ButtonLink } from "@/components/ui/button";
+import { getPresenceRequest, type OnlineUser } from "@/features/realtime/api";
+import { OnlineUsersPanel } from "@/features/realtime/components/online-users-panel";
 import { Alert } from "@/components/ui/feedback";
 
 export const metadata: Metadata = {
@@ -25,6 +27,16 @@ async function loadTotal(
     const result = await load();
 
     return result.pagination.total;
+  } catch {
+    return null;
+  }
+}
+
+async function loadOnlineUsers(token: string): Promise<OnlineUser[] | null> {
+  try {
+    const presence = await getPresenceRequest(token);
+
+    return presence.users;
   } catch {
     return null;
   }
@@ -64,6 +76,7 @@ export default async function AdminDashboardPage() {
     termsTotal,
     proposalsTotal,
     categoriesTotal,
+    onlineUsers,
   ] = await Promise.all([
     loadTotal(() => getAdminUsersRequest(token, { limit: 1, status: "APPROVED" })),
     loadTotal(() => getAdminUsersRequest(token, { limit: 1, status: "PENDING" })),
@@ -72,6 +85,7 @@ export default async function AdminDashboardPage() {
     loadTotal(() => getGlossaryTermsRequest({ limit: 1 })),
     loadTotal(() => getGlossaryProposalsRequest(token, { limit: 1 })),
     loadCategoriesTotal(),
+    loadOnlineUsers(token),
   ]);
 
   return (
@@ -115,6 +129,8 @@ export default async function AdminDashboardPage() {
             </Link>
           </Alert>
         ) : null}
+
+        <OnlineUsersPanel initialUsers={onlineUsers} />
 
         <section aria-labelledby="acciones-rapidas">
           <h2 id="acciones-rapidas" className="text-lg font-semibold">

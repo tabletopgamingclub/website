@@ -48,6 +48,10 @@ export class PrismaEventAttendanceRepository implements EventAttendanceRepositor
     return attendance !== null;
   }
 
+  countByEvent(eventId: string): Promise<number> {
+    return this.prisma.eventAttendance.count({ where: { eventId } });
+  }
+
   async listAttendees(eventId: string): Promise<EventAttendee[]> {
     const rows = await this.prisma.eventAttendance.findMany({
       where: { eventId },
