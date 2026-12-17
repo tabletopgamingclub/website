@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 
-import { getApiError } from "@/lib/api-errors";
+import {
+  getApiMessage,
+  getStatusMessage,
+  handleActionError,
+  pickFieldErrors,
+} from "@/lib/action-errors";
 import { requireAdmin } from "@/lib/guards";
 import { createGlossaryTermRequest } from "@/lib/glossary";
 
@@ -38,23 +43,11 @@ export async function createGlossaryTermAction(
   try {
     await createGlossaryTermRequest(token, values);
   } catch (error) {
-    const apiError = getApiError(error);
+    const apiError = handleActionError(error);
+    const errors = pickFieldErrors(apiError, ["term", "definition"]);
 
-    if (apiError?.status === 400) {
-      if (apiError.fieldErrors) {
-        return {
-          values,
-          errors: {
-            term: apiError.fieldErrors.term,
-            definition: apiError.fieldErrors.definition,
-          },
-        };
-      }
-
-      return {
-        values,
-        message: apiError.message ?? "El término no es válido.",
-      };
+    if (errors) {
+      return { values, errors };
     }
 
     if (apiError?.status === 409) {
@@ -69,23 +62,15 @@ export async function createGlossaryTermAction(
       };
     }
 
-    if (apiError?.status === 401) {
-      return {
-        values,
-        message: "Tu sesión venció. Volvé a iniciar sesión para agregar términos.",
-      };
-    }
-
-    if (apiError?.status === 403) {
-      return {
-        values,
-        message: "No tenés permisos para agregar términos al glosario.",
-      };
-    }
-
     return {
       values,
-      message: "No se pudo agregar el término. Intentá de nuevo en unos minutos.",
+      message:
+        getApiMessage(apiError, [400], "El término no es válido.") ??
+        getStatusMessage(apiError, {
+          401: "Tu sesión venció. Volvé a iniciar sesión para agregar términos.",
+          403: "No tenés permisos para agregar términos al glosario.",
+        }) ??
+        "No se pudo agregar el término. Intentá de nuevo en unos minutos.",
     };
   }
 

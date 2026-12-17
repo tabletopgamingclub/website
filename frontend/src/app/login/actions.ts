@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 
-import { isUnauthorizedError } from "@/lib/api-errors";
+import { handleActionError } from "@/lib/action-errors";
 import { loginRequest, type LoginFormState } from "@/lib/auth";
 import { getRoleHomePath } from "@/lib/role-redirect";
 import { setSession } from "@/lib/session";
@@ -50,7 +50,9 @@ export async function loginAction(
   try {
     session = await loginRequest(username, password);
   } catch (error) {
-    if (isUnauthorizedError(error)) {
+    const apiError = handleActionError(error);
+
+    if (apiError?.status === 401) {
       return { message: "Usuario o contraseña incorrectos." };
     }
 

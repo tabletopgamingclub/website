@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 
-import { getApiError } from "@/lib/api-errors";
+import { ADMIN_REDIRECTS, handleActionError, pickFieldErrors } from "@/lib/action-errors";
 import { requireAdmin } from "@/lib/guards";
 import { createEventRequest } from "@/lib/events";
 
@@ -41,25 +41,11 @@ export async function createEventAction(
   try {
     await createEventRequest(token, values);
   } catch (error) {
-    const apiError = getApiError(error);
+    const apiError = handleActionError(error, ADMIN_REDIRECTS);
+    const errors = pickFieldErrors(apiError, ["title", "description", "date"]);
 
-    if (apiError?.status === 401) {
-      redirect("/login");
-    }
-
-    if (apiError?.status === 403) {
-      redirect("/studio");
-    }
-
-    if (apiError?.status === 400 && apiError.fieldErrors) {
-      return {
-        values,
-        errors: {
-          title: apiError.fieldErrors.title,
-          description: apiError.fieldErrors.description,
-          date: apiError.fieldErrors.date,
-        },
-      };
+    if (errors) {
+      return { values, errors };
     }
 
     return {
