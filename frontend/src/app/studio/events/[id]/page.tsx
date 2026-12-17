@@ -3,20 +3,20 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
-import { GlossaryTermChips } from "@/components/glossary-term-chips";
-import { getOwnActivitiesRequest } from "@/lib/activities";
-import { getApiError, isUnauthorizedError } from "@/lib/api-errors";
+import { GlossaryTermChips } from "@/features/glossary/components/glossary-term-chips";
+import { getOwnActivitiesRequest } from "@/features/activities/api";
+import { getApiError, isUnauthorizedError } from "@/lib/api/errors";
 import {
   getEventAttendeesRequest,
   getEventRequest,
   type EventAttendee,
   type EventDetail,
-} from "@/lib/events";
-import { requireSession } from "@/lib/guards";
+} from "@/features/events/api";
+import { requireSession } from "@/features/auth/guards";
 import type { Activity } from "@/lib/types";
-import { getUserActivitiesPath } from "@/lib/user-paths";
-import { LinkActivityForm } from "./link-activity-form";
-import { UnlinkActivityButton } from "./unlink-activity-button";
+import { getStudioActivitiesPath } from "@/lib/user-paths";
+import { LinkActivityForm } from "@/features/events/components/link-activity-form";
+import { UnlinkActivityButton } from "@/features/events/components/unlink-activity-button";
 
 export const metadata: Metadata = {
   title: "Vincular actividades | Club Lúdico",
@@ -81,7 +81,7 @@ export default async function StudioEventPage({ params }: PageProps<"/studio/eve
       <div className="flex w-full max-w-2xl flex-col gap-10">
         <div>
           <div className="flex flex-wrap items-center gap-4">
-            <BackLink href={getUserActivitiesPath()} label="Volver a mis actividades" />
+            <BackLink href={getStudioActivitiesPath()} label="Volver a mis actividades" />
             <Link
               href={`/events/${encodeURIComponent(event.id)}`}
               className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
@@ -138,7 +138,7 @@ export default async function StudioEventPage({ params }: PageProps<"/studio/eve
           {ownActivities.length === 0 ? (
             <p className="text-sm opacity-70">
               Todavía no creaste actividades.{" "}
-              <Link href={getUserActivitiesPath()} className="underline underline-offset-4">
+              <Link href={getStudioActivitiesPath()} className="underline underline-offset-4">
                 Crear una actividad
               </Link>
             </p>

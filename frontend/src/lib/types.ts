@@ -55,17 +55,10 @@ export interface GlossaryTerm {
   createdAt: string;
 }
 
-export interface RegisterFormState {
-  values?: {
-    username: string;
-    name: string;
-  };
-  errors?: {
-    username?: string;
-    name?: string;
-    password?: string;
-    passwordConfirmation?: string;
-  };
-  message?: string;
-  success?: boolean;
+export type UserStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export type ApprovalStatus = Exclude<UserStatus, "PENDING">;
+
+export function isApprovalStatus(value: unknown): value is ApprovalStatus {
+  return value === "APPROVED" || value === "REJECTED";
 }

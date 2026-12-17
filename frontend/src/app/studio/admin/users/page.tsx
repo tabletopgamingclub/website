@@ -3,9 +3,9 @@ import { redirect } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
 import { PaginationNav } from "@/components/pagination-nav";
-import { getAdminUsersRequest, type AdminUser } from "@/lib/admin";
-import { isForbiddenError, isUnauthorizedError } from "@/lib/api-errors";
-import { requireAdmin } from "@/lib/guards";
+import { getAdminUsersRequest, type AdminUser } from "@/features/admin/api";
+import { isForbiddenError, isUnauthorizedError } from "@/lib/api/errors";
+import { requireAdmin } from "@/features/auth/guards";
 import {
   getOffset,
   getTotalPages,
@@ -13,10 +13,10 @@ import {
   parsePageNumber,
   type PaginatedResponse,
 } from "@/lib/pagination";
-import type { UserStatus } from "@/lib/user-status";
-import { RegistrationRequestActions } from "../registration-request-actions";
-import { UserPenaltyControls } from "../user-penalty-controls";
-import { UserRoleSelect } from "../user-role-select";
+import type { UserStatus } from "@/lib/types";
+import { AdminRegistrationRequestActions } from "@/features/admin/components/admin-registration-request-actions";
+import { AdminUserPenaltyControls } from "@/features/admin/components/admin-user-penalty-controls";
+import { AdminUserRoleSelect } from "@/features/admin/components/admin-user-role-select";
 
 export const metadata: Metadata = {
   title: "Usuarios | Club Lúdico",
@@ -131,7 +131,11 @@ export default async function AdminUsersPage({ searchParams }: AdminUsersPagePro
                       <td className="px-4 py-3">{user.name}</td>
                       <td className="px-4 py-3 opacity-80">{user.username}</td>
                       <td className="px-4 py-3">
-                        <UserRoleSelect userId={user.id} userName={user.name} role={user.role} />
+                        <AdminUserRoleSelect
+                          userId={user.id}
+                          userName={user.name}
+                          role={user.role}
+                        />
                       </td>
                       <td className="px-4 py-3 opacity-80">
                         {dateFormatter.format(new Date(user.createdAt))}
@@ -151,7 +155,7 @@ export default async function AdminUsersPage({ searchParams }: AdminUsersPagePro
                         )}
                       </td>
                       <td className="px-4 py-3">
-                        <UserPenaltyControls
+                        <AdminUserPenaltyControls
                           userId={user.id}
                           userName={user.name}
                           isAdminUser={user.role === "ADMIN"}
@@ -207,7 +211,10 @@ export default async function AdminUsersPage({ searchParams }: AdminUsersPagePro
                           {dateFormatter.format(new Date(request.createdAt))}
                         </td>
                         <td className="px-4 py-3">
-                          <RegistrationRequestActions userId={request.id} userName={request.name} />
+                          <AdminRegistrationRequestActions
+                            userId={request.id}
+                            userName={request.name}
+                          />
                         </td>
                       </tr>
                     ))}

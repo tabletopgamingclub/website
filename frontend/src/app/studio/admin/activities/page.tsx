@@ -3,10 +3,10 @@ import { redirect } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
 import { PaginationNav } from "@/components/pagination-nav";
-import { getAllActivitiesRequest } from "@/lib/activities";
-import { isForbiddenError, isUnauthorizedError } from "@/lib/api-errors";
-import { getGlossaryTermOptions } from "@/lib/glossary";
-import { requireAdmin } from "@/lib/guards";
+import { getAllActivitiesRequest } from "@/features/activities/api";
+import { isForbiddenError, isUnauthorizedError } from "@/lib/api/errors";
+import { getGlossaryTermOptionsOrEmpty } from "@/features/glossary/api";
+import { requireAdmin } from "@/features/auth/guards";
 import {
   getOffset,
   getTotalPages,
@@ -15,7 +15,7 @@ import {
   type PaginatedResponse,
 } from "@/lib/pagination";
 import type { ActivityWithOwner } from "@/lib/types";
-import { AdminActivitiesList } from "./admin-activities-list";
+import { AdminActivitiesList } from "@/features/admin/components/admin-activities-list";
 
 export const metadata: Metadata = {
   title: "Actividades | Club Lúdico",
@@ -60,7 +60,7 @@ export default async function AdminActivitiesPage({ searchParams }: AdminActivit
   const { token } = await requireAdmin();
   const [result, glossaryTerms] = await Promise.all([
     loadActivities(token, requestedPage),
-    getGlossaryTermOptions(),
+    getGlossaryTermOptionsOrEmpty(),
   ]);
   const totalPages = getTotalPages(result.pagination);
   const page = Math.min(requestedPage, totalPages);

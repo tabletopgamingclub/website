@@ -4,9 +4,9 @@ import { cache } from "react";
 
 import { BackLink } from "@/components/back-link";
 import { ExternalLink } from "@/components/external-link";
-import { GlossaryCategoryBadge } from "@/components/glossary-category-badge";
-import { getApiError } from "@/lib/api-errors";
-import { getGlossaryTermRequest } from "@/lib/glossary";
+import { GlossaryCategoryBadge } from "@/features/glossary/components/glossary-category-badge";
+import { getGlossaryTermRequest } from "@/features/glossary/api";
+import { getApiError } from "@/lib/api/errors";
 import type { GlossaryTerm } from "@/lib/types";
 
 const loadTerm = cache(async (slug: string): Promise<GlossaryTerm> => {

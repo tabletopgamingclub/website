@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 
 import { BackLink } from "@/components/back-link";
-import { getGlossaryCategoriesRequest } from "@/lib/glossary-categories";
-import { requireAdmin } from "@/lib/guards";
+import { Alert } from "@/components/ui/feedback";
+import { getGlossaryCategoriesRequest } from "@/features/glossary/api";
+import { requireAdmin } from "@/features/auth/guards";
 import type { GlossaryCategory } from "@/lib/types";
-import { CategoriesAdminList } from "./categories-admin-list";
+import { AdminCategoriesList } from "@/features/admin/components/admin-categories-list";
 
 export const metadata: Metadata = {
   title: "Categorías del glosario | Club Lúdico",
@@ -42,11 +43,11 @@ export default async function GlossaryCategoriesPage({
 
         <section aria-labelledby="categorias" className="mt-8">
           {categories === null ? (
-            <p role="alert" className="mt-4 text-sm text-danger">
+            <Alert className="mt-4">
               No se pudieron cargar las categorías. Intentá de nuevo en unos minutos.
-            </p>
+            </Alert>
           ) : (
-            <CategoriesAdminList categories={categories} initialCreateOpen={crear === "1"} />
+            <AdminCategoriesList categories={categories} initialCreateOpen={crear === "1"} />
           )}
         </section>
       </section>

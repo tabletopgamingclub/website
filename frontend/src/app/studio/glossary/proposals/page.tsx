@@ -3,12 +3,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
-import { getGlossaryProposalsRequest } from "@/lib/glossary";
-import { getGlossaryCategoriesOrEmpty } from "@/lib/glossary-categories";
-import { requireSession } from "@/lib/guards";
+import { Alert } from "@/components/ui/feedback";
+import { getGlossaryProposalsRequest } from "@/features/glossary/api";
+import { getGlossaryCategoriesOrEmpty } from "@/features/glossary/api";
+import { requireSession } from "@/features/auth/guards";
 import { isAdmin } from "@/lib/roles";
 import type { GlossaryTerm } from "@/lib/types";
-import { ProposalForm } from "./proposal-form";
+import { ProposalForm } from "@/features/glossary/components/proposal-form";
 
 export const metadata: Metadata = {
   title: "Proponer un término | Club Lúdico",
@@ -66,9 +67,9 @@ export default async function GlossaryProposalsPage() {
             Tus propuestas pendientes
           </h2>
           {proposals === null ? (
-            <p role="alert" className="mt-3 text-sm text-danger">
+            <Alert className="mt-3">
               No se pudieron cargar tus propuestas. Intentá de nuevo en unos minutos.
-            </p>
+            </Alert>
           ) : proposals.length === 0 ? (
             <p className="mt-3 text-sm opacity-70">No tenés propuestas esperando revisión.</p>
           ) : (

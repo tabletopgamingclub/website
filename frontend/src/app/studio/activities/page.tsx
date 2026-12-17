@@ -3,14 +3,16 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
-import { getOwnActivitiesRequest } from "@/lib/activities";
-import { isUnauthorizedError } from "@/lib/api-errors";
-import { getUpcomingEventsRequest, type EventDetail } from "@/lib/events";
-import { getGlossaryTermOptions } from "@/lib/glossary";
-import { requireSession } from "@/lib/guards";
+import { ButtonLink } from "@/components/ui/button";
+import { Alert } from "@/components/ui/feedback";
+import { getOwnActivitiesRequest } from "@/features/activities/api";
+import { isUnauthorizedError } from "@/lib/api/errors";
+import { getUpcomingEventsRequest, type EventDetail } from "@/features/events/api";
+import { getGlossaryTermOptionsOrEmpty } from "@/features/glossary/api";
+import { requireSession } from "@/features/auth/guards";
 import type { Activity } from "@/lib/types";
-import { getStudioEventPath, getUserPanelPath } from "@/lib/user-paths";
-import { MemberActivities } from "./member-activities-list";
+import { getStudioEventPath, STUDIO_PATH } from "@/lib/user-paths";
+import { MemberActivitiesList } from "@/features/activities/components/member-activities-list";
 
 export const metadata: Metadata = {
   title: "Mis actividades | Club Lúdico",
@@ -58,7 +60,7 @@ export default async function ActivitiesPage({ searchParams }: ActivitiesPagePro
   const [activities, upcomingEvents, glossaryTerms] = await Promise.all([
     loadActivities(token),
     loadUpcomingEvents(),
-    getGlossaryTermOptions(),
+    getGlossaryTermOptionsOrEmpty(),
   ]);
   const hasPenalty = Boolean(user.activePenalty);
 
@@ -66,7 +68,7 @@ export default async function ActivitiesPage({ searchParams }: ActivitiesPagePro
     <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
       <div className="flex w-full max-w-3xl flex-col gap-8">
         <div>
-          <BackLink href={getUserPanelPath()} label="Volver al panel" />
+          <BackLink href={STUDIO_PATH} label="Volver al panel" />
           <p className="mt-4 text-sm uppercase tracking-wide opacity-70">Mi panel</p>
           <h1 className="mt-2 text-3xl font-semibold">Mis actividades</h1>
           <p className="mt-2 text-sm opacity-70">
@@ -79,10 +81,7 @@ export default async function ActivitiesPage({ searchParams }: ActivitiesPagePro
         </div>
 
         {user.activePenalty ? (
-          <div
-            role="alert"
-            className="rounded-lg border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-          >
+          <Alert>
             <p className="font-semibold">Tenés una sanción activa</p>
             <p className="mt-1">
               <span className="font-medium">Motivo:</span> {user.activePenalty.reason}
@@ -94,11 +93,11 @@ export default async function ActivitiesPage({ searchParams }: ActivitiesPagePro
             <p className="mt-2 text-xs opacity-80">
               Mientras dure la sanción no vas a poder crear actividades en el club.
             </p>
-          </div>
+          </Alert>
         ) : null}
 
         <section aria-label="Actividades creadas">
-          <MemberActivities
+          <MemberActivitiesList
             activities={activities}
             glossaryTerms={glossaryTerms}
             canCreate={!hasPenalty}
@@ -128,12 +127,9 @@ export default async function ActivitiesPage({ searchParams }: ActivitiesPagePro
                     </p>
                     <h3 className="mt-1 font-medium">{event.title}</h3>
                   </div>
-                  <Link
-                    href={getStudioEventPath(event.id)}
-                    className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
+                  <ButtonLink href={getStudioEventPath(event.id)} variant="secondary">
                     Vincular actividades
-                  </Link>
+                  </ButtonLink>
                 </li>
               ))}
             </ul>
