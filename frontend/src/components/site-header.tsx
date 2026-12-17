@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { logoutAction } from "@/app/studio/actions";
+import { logoutAction } from "@/features/auth/actions";
 import { getCurrentUser } from "@/lib/session";
 import { getUserPanelPath } from "@/lib/user-paths";
 import { SessionNav } from "./session-nav";

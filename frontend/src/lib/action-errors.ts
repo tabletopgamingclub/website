@@ -2,7 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 
-import { getApiError, type ApiError } from "./api-errors";
+import { getApiError, type ApiError } from "./api/errors";
 import { USER_PANEL_ENTRY_PATH } from "./user-paths";
 
 export interface ActionErrorRedirects {

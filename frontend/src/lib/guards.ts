@@ -2,7 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 
-import type { AuthenticatedUser } from "./profile";
+import type { AuthenticatedUser } from "@/features/auth/profile";
 import { isAdmin } from "./roles";
 import { getCurrentUser, getSessionToken } from "./session";
 import { USER_PANEL_ENTRY_PATH } from "./user-paths";

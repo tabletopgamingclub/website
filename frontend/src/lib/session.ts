@@ -3,7 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
-import { getProfileRequest, type AuthenticatedUser } from "./profile";
+import { getProfileRequest, type AuthenticatedUser } from "@/features/auth/profile";
 
 export const SESSION_COOKIE = "tgc_session";
 

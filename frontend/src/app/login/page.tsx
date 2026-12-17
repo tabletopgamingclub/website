@@ -3,10 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
-import { LoginForm } from "@/components/login-form";
+import { LoginForm } from "@/features/auth/components/login-form";
 import { getRoleHomePath } from "@/lib/role-redirect";
 import { getCurrentUser } from "@/lib/session";
-import { loginAction } from "./actions";
+import { loginAction } from "@/features/auth/login-actions";
 
 export const metadata: Metadata = {
   title: "Iniciar sesión | Club Lúdico",
