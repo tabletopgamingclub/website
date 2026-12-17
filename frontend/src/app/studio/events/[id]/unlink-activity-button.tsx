@@ -27,12 +27,12 @@ export function UnlinkActivityButton({
         type="submit"
         disabled={pending}
         aria-label={`Desvincular ${activityTitle} de este evento`}
-        className="rounded-md border border-black/15 px-3 py-1 text-sm font-medium transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/20 dark:hover:bg-white/10"
+        className="rounded-md border border-border-strong px-3 py-1 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? "Desvinculando..." : "Desvincular"}
       </button>
       {state.error ? (
-        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="text-xs text-danger">
           {state.error}
         </p>
       ) : null}

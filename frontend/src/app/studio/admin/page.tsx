@@ -101,7 +101,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   return (
     <main className="flex flex-1 justify-center px-6 py-16">
       <section className="w-full max-w-5xl">
-        <p className="text-sm uppercase tracking-wide opacity-60">Panel de administración</p>
+        <p className="text-sm uppercase tracking-wide opacity-70">Panel de administración</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <h1 className="text-3xl font-semibold">Usuarios del club</h1>
           <Link
@@ -115,19 +115,19 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/studio/admin/events"
-            className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+            className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
           >
             Eventos
           </Link>
           <Link
             href="/studio/admin/glossary-terms/new"
-            className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+            className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
           >
             Nuevo término del glosario
           </Link>
           <Link
             href={getUserActivitiesPath()}
-            className="inline-block rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+            className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
           >
             Mis actividades
           </Link>
@@ -137,9 +137,9 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           <p className="mt-8 text-sm opacity-70">Todavía no hay usuarios registrados.</p>
         ) : (
           <>
-            <div className="mt-8 overflow-x-auto rounded-xl border border-black/10 shadow-sm dark:border-white/15">
+            <div className="mt-8 overflow-x-auto rounded-xl border border-border shadow-sm">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-black/10 bg-black/[0.03] dark:border-white/15 dark:bg-white/5">
+                <thead className="border-b border-border bg-surface">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">
                       Nombre
@@ -163,10 +163,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                 </thead>
                 <tbody>
                   {users.map((user) => (
-                    <tr
-                      key={user.id}
-                      className="border-b border-black/5 align-top last:border-0 dark:border-white/10"
-                    >
+                    <tr key={user.id} className="border-b border-border align-top last:border-0">
                       <td className="px-4 py-3">{user.name}</td>
                       <td className="px-4 py-3 opacity-80">{user.username}</td>
                       <td className="px-4 py-3">
@@ -177,7 +174,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                       </td>
                       <td className="px-4 py-3">
                         {user.activePenalty ? (
-                          <div className="rounded-md border border-red-500/25 bg-red-500/10 p-2 text-xs text-red-900 dark:text-red-200">
+                          <div className="rounded-md border border-danger/30 bg-danger/10 p-2 text-xs text-danger">
                             <p className="font-semibold">Sancionado</p>
                             <p className="mt-0.5">Motivo: {user.activePenalty.reason}</p>
                             <p className="mt-0.5 opacity-80">
@@ -186,7 +183,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                             </p>
                           </div>
                         ) : (
-                          <span className="text-xs opacity-60">Sin sanción activa</span>
+                          <span className="text-xs opacity-70">Sin sanción activa</span>
                         )}
                       </td>
                       <td className="px-4 py-3">
@@ -218,7 +215,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           </div>
 
           {glossary.failed ? (
-            <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">
+            <p role="alert" className="mt-4 text-sm text-danger">
               No se pudieron cargar los términos. Intentá de nuevo en unos minutos.
             </p>
           ) : glossary.items.length === 0 ? (

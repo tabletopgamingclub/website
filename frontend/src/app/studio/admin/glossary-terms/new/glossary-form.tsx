@@ -8,7 +8,7 @@ import { createGlossaryTermAction, type GlossaryFormState } from "./actions";
 const initialState: GlossaryFormState = {};
 
 const inputClassName =
-  "rounded-md border border-black/15 bg-transparent px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/20 dark:focus:border-white/50";
+  "rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary";
 
 export function GlossaryForm() {
   const [state, formAction, pending] = useActionState(createGlossaryTermAction, initialState);
@@ -39,7 +39,7 @@ export function GlossaryForm() {
           className={inputClassName}
         />
         {state.errors?.term ? (
-          <p id="term-error" className="text-sm text-red-600 dark:text-red-400">
+          <p id="term-error" className="text-sm text-danger">
             {state.errors.term}
           </p>
         ) : null}
@@ -61,20 +61,20 @@ export function GlossaryForm() {
           className={`${inputClassName} resize-y`}
         />
         {state.errors?.definition ? (
-          <p id="definition-error" className="text-sm text-red-600 dark:text-red-400">
+          <p id="definition-error" className="text-sm text-danger">
             {state.errors.definition}
           </p>
         ) : null}
       </div>
 
       {state.message ? (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-danger">
           {state.message}
         </p>
       ) : null}
 
       {state.success ? (
-        <p role="status" className="text-sm text-green-700 dark:text-green-400">
+        <p role="status" className="text-sm text-success">
           Término agregado al glosario.
         </p>
       ) : null}
@@ -83,7 +83,7 @@ export function GlossaryForm() {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "Agregando..." : "Agregar término"}
         </button>

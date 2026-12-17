@@ -8,7 +8,7 @@ import { createEventAction, type EventFormState } from "./actions";
 const initialState: EventFormState = {};
 
 const inputClassName =
-  "rounded-md border border-black/15 bg-transparent px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/20 dark:focus:border-white/50";
+  "rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary";
 
 export function EventForm() {
   const [state, formAction, pending] = useActionState(createEventAction, initialState);
@@ -30,7 +30,7 @@ export function EventForm() {
           className={inputClassName}
         />
         {state.errors?.title ? (
-          <p id="title-error" className="text-sm text-red-600 dark:text-red-400">
+          <p id="title-error" className="text-sm text-danger">
             {state.errors.title}
           </p>
         ) : null}
@@ -50,7 +50,7 @@ export function EventForm() {
           className={inputClassName}
         />
         {state.errors?.description ? (
-          <p id="description-error" className="text-sm text-red-600 dark:text-red-400">
+          <p id="description-error" className="text-sm text-danger">
             {state.errors.description}
           </p>
         ) : null}
@@ -71,14 +71,14 @@ export function EventForm() {
           className={inputClassName}
         />
         {state.errors?.date ? (
-          <p id="date-error" className="text-sm text-red-600 dark:text-red-400">
+          <p id="date-error" className="text-sm text-danger">
             {state.errors.date}
           </p>
         ) : null}
       </div>
 
       {state.message ? (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-danger">
           {state.message}
         </p>
       ) : null}
@@ -87,7 +87,7 @@ export function EventForm() {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "Creando..." : "Crear evento"}
         </button>

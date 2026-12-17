@@ -1,27 +1,37 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { logoutAction } from "@/app/studio/actions";
 import { getCurrentUser } from "@/lib/session";
 import { getUserPanelPath } from "@/lib/user-paths";
 import { SessionNav } from "./session-nav";
+import { ThemeToggle } from "./theme-toggle";
 
 const navLinkClassName =
-  "inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
+  "inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 export async function SiteHeader() {
   const user = await getCurrentUser();
 
   return (
-    <header className="border-b border-black/10 dark:border-white/15">
+    <header className="border-b-4 border-brand">
       <nav
         aria-label="Navegación principal"
         className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6"
       >
         <Link
           href="/"
-          className="rounded-md text-base font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:text-lg"
+          className="flex items-center gap-2 rounded-md text-base font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-lg"
         >
-          Club Lúdico
+          <Image
+            src="/brand/clu-logo.png"
+            alt=""
+            width={40}
+            height={40}
+            priority
+            className="size-9 sm:size-10"
+          />
+          <span className="sr-only sm:not-sr-only">Club Lúdico</span>
         </Link>
         <div className="flex items-center gap-2 sm:gap-4">
           <Link href="/events" className={navLinkClassName}>
@@ -30,6 +40,7 @@ export async function SiteHeader() {
           <Link href="/glossary" className={navLinkClassName}>
             Glosario
           </Link>
+          <ThemeToggle />
           <SessionNav
             user={user ? { name: user.name } : null}
             panelHref={getUserPanelPath()}

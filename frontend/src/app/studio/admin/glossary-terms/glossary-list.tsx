@@ -11,7 +11,7 @@ interface GlossaryListProps {
 }
 
 const controlClassName =
-  "rounded-md px-1 text-sm opacity-60 underline-offset-4 transition-opacity hover:underline hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
+  "rounded-md px-1 text-sm opacity-70 underline-offset-4 transition-opacity hover:underline hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 export function GlossaryList({ terms }: GlossaryListProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -28,13 +28,13 @@ export function GlossaryList({ terms }: GlossaryListProps) {
           <li key={term.id}>
             <article
               id={term.slug}
-              className="scroll-mt-24 rounded-xl border border-black/10 p-4 transition-colors sm:p-5 dark:border-white/15"
+              className="scroll-mt-24 rounded-xl border border-border p-4 transition-colors sm:p-5"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-lg font-semibold">
                   <a
                     href={`/glossary#${term.slug}`}
-                    className="rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                    className="rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     {term.term}
                   </a>
@@ -61,7 +61,7 @@ export function GlossaryList({ terms }: GlossaryListProps) {
                   <a
                     href={`/glossary#${term.slug}`}
                     aria-label={`Enlace directo a ${term.term}`}
-                    className="rounded-md px-1 text-sm opacity-50 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                    className="rounded-md px-1 text-sm opacity-50 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     #
                   </a>
@@ -114,7 +114,7 @@ function GlossaryDeleteConfirm({
     <div
       role="alert"
       aria-labelledby={`delete-${term.id}-title`}
-      className="mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-sm dark:border-red-400/40 dark:bg-red-400/10"
+      className="mt-3 rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm"
     >
       <p id={`delete-${term.id}-title`} className="font-medium">
         ¿Eliminar «{term.term}» del glosario?
@@ -124,7 +124,7 @@ function GlossaryDeleteConfirm({
       </p>
 
       {state.error ? (
-        <p role="alert" className="mt-2 text-red-600 dark:text-red-400">
+        <p role="alert" className="mt-2 text-danger">
           {state.error}
         </p>
       ) : null}
@@ -134,7 +134,7 @@ function GlossaryDeleteConfirm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-md bg-danger px-3 py-1.5 text-sm font-medium text-danger-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "Eliminando..." : "Sí, eliminar"}
         </button>

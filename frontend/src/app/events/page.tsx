@@ -67,7 +67,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
       <SiteHeader />
       <main id="contenido" className="flex flex-1 justify-center px-4 py-12 sm:px-6 sm:py-16">
         <div className="w-full max-w-3xl">
-          <p className="text-sm uppercase tracking-wide opacity-60">Agenda del club</p>
+          <p className="text-sm uppercase tracking-wide opacity-70">Agenda del club</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
             Próximos eventos
           </h1>
@@ -77,7 +77,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
           </p>
 
           {events.failed ? (
-            <p role="alert" className="mt-10 text-sm text-red-600 dark:text-red-400">
+            <p role="alert" className="mt-10 text-sm text-danger">
               No se pudieron cargar los eventos. Intentá de nuevo en unos minutos.
             </p>
           ) : events.items.length === 0 ? (
@@ -89,14 +89,14 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
               <ol className="mt-10 flex flex-col gap-6">
                 {events.items.map((event) => (
                   <li key={event.id}>
-                    <article className="rounded-xl border border-black/10 p-5 dark:border-white/15">
-                      <p className="text-sm uppercase tracking-wide opacity-60">
+                    <article className="rounded-xl border border-border p-5">
+                      <p className="text-sm uppercase tracking-wide opacity-70">
                         {eventDateFormatter.format(new Date(event.date))}
                       </p>
                       <h2 className="mt-1 text-xl font-semibold">
                         <Link
                           href={`/events/${event.id}`}
-                          className="rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                          className="rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
                           {event.title}
                         </Link>
@@ -109,13 +109,13 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
 
                       <h3 className="mt-4 text-sm font-medium">Actividades</h3>
                       {event.activities.length === 0 ? (
-                        <p className="mt-1 text-sm opacity-60">Todavía no hay actividades.</p>
+                        <p className="mt-1 text-sm opacity-70">Todavía no hay actividades.</p>
                       ) : (
                         <ul className="mt-2 flex flex-col gap-2">
                           {event.activities.map((activity) => (
                             <li key={activity.id} className="text-sm">
                               <span className="font-medium">{activity.title}</span>
-                              <span className="opacity-60">
+                              <span className="opacity-70">
                                 {" "}
                                 · propuesta por {activity.owner.name}
                               </span>

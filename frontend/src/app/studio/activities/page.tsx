@@ -54,7 +54,7 @@ export default async function ActivitiesPage() {
       <div className="flex w-full max-w-2xl flex-col gap-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm uppercase tracking-wide opacity-60">Mi panel</p>
+            <p className="text-sm uppercase tracking-wide opacity-70">Mi panel</p>
             <h1 className="mt-2 text-3xl font-semibold">Mis actividades</h1>
           </div>
           <Link
@@ -73,7 +73,7 @@ export default async function ActivitiesPage() {
           y vinculala desde su detalle.
         </p>
 
-        <section className="rounded-xl border border-black/10 p-6 shadow-sm dark:border-white/15">
+        <section className="rounded-xl border border-border p-6 shadow-sm">
           <h2 className="mb-4 text-lg font-semibold">Crear una actividad</h2>
           <CreateActivityForm />
         </section>
@@ -85,13 +85,10 @@ export default async function ActivitiesPage() {
           ) : (
             <ul className="mt-4 flex flex-col gap-3">
               {activities.map((activity) => (
-                <li
-                  key={activity.id}
-                  className="rounded-xl border border-black/10 p-4 dark:border-white/15"
-                >
+                <li key={activity.id} className="rounded-xl border border-border p-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="font-medium">{activity.title}</h3>
-                    <p className="text-xs opacity-60">
+                    <p className="text-xs opacity-70">
                       {dateFormatter.format(new Date(activity.createdAt))}
                     </p>
                   </div>
@@ -118,17 +115,17 @@ export default async function ActivitiesPage() {
               {upcomingEvents.map((event) => (
                 <li
                   key={event.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-black/10 p-4 dark:border-white/15"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border p-4"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm uppercase tracking-wide opacity-60">
+                    <p className="text-sm uppercase tracking-wide opacity-70">
                       {eventDateFormatter.format(new Date(event.date))}
                     </p>
                     <h3 className="mt-1 font-medium">{event.title}</h3>
                   </div>
                   <Link
                     href={getStudioEventPath(event.id)}
-                    className="rounded-md border border-black/15 px-3 py-1.5 text-sm font-medium transition-colors hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10"
+                    className="rounded-md border border-border-strong px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
                   >
                     Vincular actividades
                   </Link>
