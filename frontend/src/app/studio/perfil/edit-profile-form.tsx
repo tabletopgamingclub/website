@@ -1,8 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 
-import { updateProfileAction, type ProfileFormState } from "./actions";
+import { updateProfileAction, type ProfileFormState } from "../actions";
 
 const initialState: ProfileFormState = {};
 
@@ -104,6 +105,7 @@ interface EditProfileSectionProps {
 }
 
 export function EditProfileSection({ name, username }: EditProfileSectionProps) {
+  const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -115,6 +117,7 @@ export function EditProfileSection({ name, username }: EditProfileSectionProps) 
         onSaved={() => {
           setIsEditing(false);
           setSaved(true);
+          router.refresh();
         }}
         onCancel={() => setIsEditing(false)}
       />

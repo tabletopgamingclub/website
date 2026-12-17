@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
@@ -29,7 +30,7 @@ export default async function GlossaryProposalsPage() {
   const { token, user } = await requireSession();
 
   if (isAdmin(user)) {
-    redirect("/studio/admin/glossary-terms/new");
+    redirect("/studio/admin/glossary?crear=1");
   }
 
   const [proposals, categories] = await Promise.all([
@@ -40,7 +41,15 @@ export default async function GlossaryProposalsPage() {
   return (
     <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
       <section className="w-full max-w-xl">
-        <BackLink href="/glossary" label="Volver al glosario" className="mb-4" />
+        <div className="mb-4 flex flex-wrap items-center gap-4">
+          <BackLink href="/glossary" label="Volver al glosario" />
+          <Link
+            href="/studio"
+            className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            Volver a mi panel
+          </Link>
+        </div>
         <p className="text-sm uppercase tracking-wide opacity-70">Glosario</p>
         <h1 className="mt-2 text-3xl font-semibold">Proponer un término</h1>
         <p className="mt-2 text-sm opacity-70">
