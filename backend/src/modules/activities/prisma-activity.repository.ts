@@ -1,13 +1,20 @@
 import type { PrismaClient } from "../../generated/prisma/client.js";
+import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
 import {
   ActivityAlreadyLinkedError,
   ActivityNotLinkedError,
   LinkedEventNotFoundError,
 } from "./activity.errors.js";
-import type { Activity, CreateActivityData, UpdateActivityData } from "./activity.js";
+import type {
+  Activity,
+  ActivityOwner,
+  ActivityWithOwner,
+  CreateActivityData,
+  UpdateActivityData,
+} from "./activity.js";
 import type { ActivityRepository } from "./activity.repository.js";
 
-type ActivityClient = Pick<PrismaClient, "activity" | "eventActivity">;
+type ActivityClient = Pick<PrismaClient, "activity" | "eventActivity" | "user">;
 
 const ACTIVITY_SELECT = {
   id: true,
@@ -51,6 +58,27 @@ export class PrismaActivityRepository implements ActivityRepository {
     });
 
     return activities.map(toActivity);
+  }
+
+  async listAll(pagination: PaginationParams): Promise<PaginatedResult<ActivityWithOwner>> {
+    const [rows, total] = await Promise.all([
+      this.prisma.activity.findMany({
+        select: { ...ACTIVITY_SELECT, ownerId: true },
+        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+        take: pagination.limit,
+        skip: pagination.offset,
+      }),
+      this.prisma.activity.count(),
+    ]);
+    const owners = await this.findOwners(rows.map((row) => row.ownerId));
+
+    return {
+      items: rows.map((row) => ({
+        ...toActivity(row),
+        owner: owners.get(row.ownerId) ?? { id: row.ownerId, name: "", username: "" },
+      })),
+      total,
+    };
   }
 
   async findOwnerId(activityId: string): Promise<string | null> {
@@ -107,5 +135,20 @@ export class PrismaActivityRepository implements ActivityRepository {
     if (count === 0) {
       throw new ActivityNotLinkedError();
     }
+  }
+
+  private async findOwners(ownerIds: string[]): Promise<Map<string, ActivityOwner>> {
+    const uniqueIds = [...new Set(ownerIds)];
+
+    if (uniqueIds.length === 0) {
+      return new Map();
+    }
+
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: uniqueIds } },
+      select: { id: true, name: true, username: true },
+    });
+
+    return new Map(users.map((user) => [user.id, user]));
   }
 }

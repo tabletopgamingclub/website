@@ -104,15 +104,18 @@ Al arrancar, si no existe ningún usuario con rol `ADMIN`, el backend crea uno c
 | `PATCH`  | `/api/admin/users/:id/role`                   | Cambia el rol de un usuario (solo `ADMIN`)                                                  |
 | `POST`   | `/api/activities`                             | Crea una actividad del usuario autenticado (`403` si tiene sanción)                         |
 | `GET`    | `/api/activities/mine`                        | Actividades del usuario autenticado                                                         |
+| `GET`    | `/api/activities`                             | Todas las actividades con su dueño, paginadas (solo `ADMIN`)                                |
+| `PATCH`  | `/api/activities/:id`                         | Edita una actividad (su dueño o un `ADMIN`)                                                 |
+| `DELETE` | `/api/activities/:id`                         | Elimina una actividad y sus vínculos (su dueño o un `ADMIN`)                                |
 | `POST`   | `/api/activities/:activityId/events`          | Vincula una actividad propia a un evento (`403` si tiene sanción)                           |
-| `DELETE` | `/api/activities/:activityId/events/:eventId` | Desvincula una actividad propia de un evento                                                |
+| `DELETE` | `/api/activities/:activityId/events/:eventId` | Desvincula una actividad de un evento (su dueño o un `ADMIN`)                               |
 | `GET`    | `/api/events`                                 | Próximos eventos con sus actividades (`?scope=all` incluye los pasados)                     |
 | `POST`   | `/api/events`                                 | Crea un evento (solo `ADMIN`)                                                               |
 | `GET`    | `/api/events/:id`                             | Detalle de un evento con sus actividades vinculadas                                         |
 | `PATCH`  | `/api/events/:id`                             | Actualiza parcialmente título, descripción o fecha de un evento (solo `ADMIN`)              |
 | `DELETE` | `/api/events/:id`                             | Elimina un evento y sus vínculos con actividades, sin borrar las actividades (solo `ADMIN`) |
 
-Los listados (`/api/admin/users`, `/api/events` y `/api/glossary`) aceptan `limit` (entero entre 1 y 100, por defecto 20) y `offset` (entero mayor o igual a 0, por defecto 0). La respuesta incluye `pagination` con `limit`, `offset`, `total` y `hasMore`.
+Los listados (`/api/admin/users`, `/api/activities`, `/api/events` y `/api/glossary`) aceptan `limit` (entero entre 1 y 100, por defecto 20) y `offset` (entero mayor o igual a 0, por defecto 0). La respuesta incluye `pagination` con `limit`, `offset`, `total` y `hasMore`.
 
 ### Registro y aprobación
 

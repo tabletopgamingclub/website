@@ -1,7 +1,8 @@
 import "server-only";
 
 import { api } from "./api";
-import type { Activity } from "./types";
+import type { PaginatedResponse, PaginationMeta, PaginationParams } from "./pagination";
+import type { Activity, ActivityWithOwner } from "./types";
 
 export interface CreateActivityInput {
   title: string;
@@ -49,6 +50,21 @@ export async function getOwnActivitiesRequest(token: string): Promise<Activity[]
   });
 
   return response.data.activities;
+}
+
+export async function getAllActivitiesRequest(
+  token: string,
+  params: PaginationParams = {},
+): Promise<PaginatedResponse<ActivityWithOwner>> {
+  const response = await api.get<{ activities: ActivityWithOwner[]; pagination: PaginationMeta }>(
+    "/activities",
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      params,
+    },
+  );
+
+  return { items: response.data.activities, pagination: response.data.pagination };
 }
 
 export async function linkActivityRequest(

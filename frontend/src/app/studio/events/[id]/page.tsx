@@ -47,10 +47,11 @@ async function loadOwnActivities(token: string): Promise<Activity[]> {
 
 export default async function StudioEventPage({ params }: PageProps<"/studio/events/[id]">) {
   const { id } = await params;
-  const { token } = await requireSession();
+  const { token, user } = await requireSession();
   const [event, ownActivities] = await Promise.all([loadEvent(id), loadOwnActivities(token)]);
 
   const ownActivityIds = new Set(ownActivities.map((activity) => activity.id));
+  const isAdmin = user.role === "ADMIN";
   const linkedActivityIds = new Set(event.activities.map((activity) => activity.id));
   const linkableActivities = ownActivities.filter(
     (activity) => !linkedActivityIds.has(activity.id),
@@ -99,7 +100,7 @@ export default async function StudioEventPage({ params }: PageProps<"/studio/eve
                     </p>
                     <p className="mt-2 text-xs opacity-70">Propuesta por {activity.owner.name}</p>
                   </div>
-                  {ownActivityIds.has(activity.id) ? (
+                  {isAdmin || ownActivityIds.has(activity.id) ? (
                     <UnlinkActivityButton
                       eventId={event.id}
                       activityId={activity.id}

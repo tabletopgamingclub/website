@@ -107,9 +107,10 @@ function EditActivityForm({ activity, onSaved, onCancel }: EditActivityFormProps
 interface ActivityItemProps {
   activity: Activity;
   formattedDate: string;
+  ownerName?: string;
 }
 
-export function ActivityItem({ activity, formattedDate }: ActivityItemProps) {
+export function ActivityItem({ activity, formattedDate, ownerName }: ActivityItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [deleteState, deleteAction, deletePending] = useActionState(
@@ -125,6 +126,7 @@ export function ActivityItem({ activity, formattedDate }: ActivityItemProps) {
             <h3 className="font-medium">{activity.title}</h3>
             <p className="text-xs opacity-70">{formattedDate}</p>
           </div>
+          {ownerName ? <p className="mt-1 text-xs opacity-70">Propuesta por {ownerName}</p> : null}
           {!isEditing ? (
             <p className="mt-2 text-sm whitespace-pre-line opacity-80">{activity.description}</p>
           ) : null}

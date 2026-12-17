@@ -12,3 +12,13 @@ export interface CreateActivityData {
 }
 
 export type UpdateActivityData = CreateActivityData;
+
+export interface ActivityOwner {
+  id: string;
+  name: string;
+  username: string;
+}
+
+export interface ActivityWithOwner extends Activity {
+  owner: ActivityOwner;
+}

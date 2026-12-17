@@ -130,6 +130,12 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             Eventos
           </Link>
           <Link
+            href="/studio/admin/activities"
+            className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            Actividades
+          </Link>
+          <Link
             href="/studio/admin/glossary-terms/new"
             className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
           >
