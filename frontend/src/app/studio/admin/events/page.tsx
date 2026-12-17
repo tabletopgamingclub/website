@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
 import { PaginationNav } from "@/components/pagination-nav";
 import { isForbiddenError, isUnauthorizedError } from "@/lib/api-errors";
 import { getEventsRequest, type EventSummary } from "@/lib/events";
@@ -64,25 +65,18 @@ export default async function AdminEventsPage({ searchParams }: AdminEventsPageP
   const page = Math.min(requestedPage, totalPages);
 
   return (
-    <main className="flex flex-1 justify-center px-6 py-16">
+    <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
       <section className="w-full max-w-4xl">
+        <BackLink href="/studio/admin" label="Volver al panel de administración" className="mb-4" />
         <p className="text-sm uppercase tracking-wide opacity-70">Panel de administración</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <h1 className="text-3xl font-semibold">Eventos</h1>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/studio/admin/events/new"
-              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              Crear evento
-            </Link>
-            <Link
-              href="/studio/admin"
-              className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
-            >
-              Volver al panel
-            </Link>
-          </div>
+          <Link
+            href="/studio/admin/events/new"
+            className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            Crear evento
+          </Link>
         </div>
 
         {result.items.length === 0 ? (

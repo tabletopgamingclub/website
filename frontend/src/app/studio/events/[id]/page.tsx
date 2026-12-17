@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
 import { getOwnActivitiesRequest } from "@/lib/activities";
 import { getApiError, isUnauthorizedError } from "@/lib/api-errors";
 import { getEventRequest, type EventDetail } from "@/lib/events";
@@ -56,16 +57,11 @@ export default async function StudioEventPage({ params }: PageProps<"/studio/eve
   );
 
   return (
-    <main className="flex flex-1 justify-center px-6 py-16">
+    <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
       <div className="flex w-full max-w-2xl flex-col gap-10">
         <div>
           <div className="flex flex-wrap items-center gap-4">
-            <Link
-              href={getUserActivitiesPath()}
-              className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
-            >
-              Volver a mis actividades
-            </Link>
+            <BackLink href={getUserActivitiesPath()} label="Volver a mis actividades" />
             <Link
               href={`/events/${encodeURIComponent(event.id)}`}
               className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
@@ -73,7 +69,7 @@ export default async function StudioEventPage({ params }: PageProps<"/studio/eve
               Ver página pública
             </Link>
           </div>
-          <p className="mt-6 text-sm uppercase tracking-wide opacity-70">
+          <p className="mt-4 text-sm uppercase tracking-wide opacity-70">
             {eventDateFormatter.format(new Date(event.date))}
           </p>
           <h1 className="mt-2 text-3xl font-semibold">{event.title}</h1>

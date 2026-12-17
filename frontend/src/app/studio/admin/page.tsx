@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
 import { PaginationNav } from "@/components/pagination-nav";
 import { getAdminUsersRequest, type AdminUser } from "@/lib/admin";
 import { isForbiddenError, isUnauthorizedError } from "@/lib/api-errors";
@@ -115,18 +116,11 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   const termsPage = Math.min(requestedTermsPage, glossaryTotalPages);
 
   return (
-    <main className="flex flex-1 justify-center px-6 py-16">
+    <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
       <section className="w-full max-w-5xl">
+        <BackLink href={getUserPanelPath()} label="Volver a mi panel" className="mb-4" />
         <p className="text-sm uppercase tracking-wide opacity-70">Panel de administración</p>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-          <h1 className="text-3xl font-semibold">Usuarios del club</h1>
-          <Link
-            href={getUserPanelPath()}
-            className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
-          >
-            Volver a mi panel
-          </Link>
-        </div>
+        <h1 className="mt-2 text-3xl font-semibold">Usuarios del club</h1>
 
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
@@ -230,7 +224,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           </>
         )}
 
-        <section id="solicitudes" className="mt-16 scroll-mt-6">
+        <section id="solicitudes" className="mt-16 scroll-mt-24">
           <h2 className="text-2xl font-semibold">Solicitudes de alta</h2>
           <p className="mt-1 text-sm opacity-70">
             Las personas que se registraron desde la web no pueden ingresar hasta que las apruebes.

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
 import { getApiError } from "@/lib/api-errors";
 import { getEventRequest, type EventDetail } from "@/lib/events";
 import { requireAdmin } from "@/lib/guards";
@@ -38,8 +39,9 @@ export default async function EditEventPage({
   };
 
   return (
-    <main className="flex flex-1 justify-center px-6 py-16">
+    <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
       <section className="w-full max-w-xl">
+        <BackLink href="/studio/admin/events" label="Volver a eventos" className="mb-4" />
         <p className="text-sm uppercase tracking-wide opacity-70">Panel de administración</p>
         <h1 className="mt-2 text-3xl font-semibold">Editar evento</h1>
         <p className="mt-2 text-sm opacity-70">

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 
+import { BackLink } from "@/components/back-link";
 import { PaginationNav } from "@/components/pagination-nav";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import { getGlossaryTermsRequest } from "@/lib/glossary";
 import {
   getOffset,
@@ -54,37 +53,34 @@ export default async function GlossaryPage({ searchParams }: GlossaryPageProps) 
   const page = Math.min(requestedPage, totalPages);
 
   return (
-    <>
-      <SiteHeader />
-      <main id="contenido" className="flex flex-1 justify-center px-4 py-12 sm:px-6 sm:py-16">
-        <div className="w-full max-w-3xl">
-          <p className="text-sm uppercase tracking-wide opacity-70">Comunidad</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Glosario</h1>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed opacity-70">
-            Términos que usamos en el club, con su definición y un enlace directo a cada uno.
-          </p>
+    <main id="contenido" className="flex flex-1 justify-center px-4 py-12 sm:px-6 sm:py-16">
+      <div className="w-full max-w-3xl">
+        <BackLink href="/" label="Volver al inicio" className="mb-4" />
+        <p className="text-sm uppercase tracking-wide opacity-70">Comunidad</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Glosario</h1>
+        <p className="mt-3 max-w-2xl text-base leading-relaxed opacity-70">
+          Términos que usamos en el club, con su definición y un enlace directo a cada uno.
+        </p>
 
-          <section aria-labelledby="terminos" className="mt-10">
-            <h2 id="terminos" className="text-lg font-semibold">
-              Términos
-            </h2>
+        <section aria-labelledby="terminos" className="mt-10">
+          <h2 id="terminos" className="text-lg font-semibold">
+            Términos
+          </h2>
 
-            {glossary.failed ? (
-              <p role="alert" className="mt-4 text-sm text-danger">
-                No se pudieron cargar los términos. Intentá de nuevo en unos minutos.
-              </p>
-            ) : glossary.items.length === 0 ? (
-              <p className="mt-4 text-sm opacity-70">Todavía no hay términos en el glosario.</p>
-            ) : (
-              <>
-                <GlossaryList terms={glossary.items} />
-                <PaginationNav pathname="/glossary" page={page} totalPages={totalPages} />
-              </>
-            )}
-          </section>
-        </div>
-      </main>
-      <SiteFooter />
-    </>
+          {glossary.failed ? (
+            <p role="alert" className="mt-4 text-sm text-danger">
+              No se pudieron cargar los términos. Intentá de nuevo en unos minutos.
+            </p>
+          ) : glossary.items.length === 0 ? (
+            <p className="mt-4 text-sm opacity-70">Todavía no hay términos en el glosario.</p>
+          ) : (
+            <>
+              <GlossaryList terms={glossary.items} />
+              <PaginationNav pathname="/glossary" page={page} totalPages={totalPages} />
+            </>
+          )}
+        </section>
+      </div>
+    </main>
   );
 }

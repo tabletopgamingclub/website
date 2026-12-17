@@ -11,7 +11,7 @@ export function ClubBadge({ className = "" }: ClubBadgeProps) {
     <div aria-hidden="true" className={`relative ${className}`}>
       <CircularText
         pathId="club-badge-path"
-        text="Club Lúdico • Juegos • Comunidad • "
+        text="Club Lúdico • Juegos • Comunidad •"
         className="absolute inset-0 size-full text-primary"
       />
       <Image
