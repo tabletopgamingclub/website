@@ -150,7 +150,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         </div>
 
         {pendingTotal > 0 ? (
-          <p className="mt-6 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
+          <p className="mt-6 rounded-md border border-warning bg-warning/25 p-3 text-sm">
             {pendingTotal === 1
               ? "Hay 1 solicitud de alta pendiente."
               : `Hay ${pendingTotal} solicitudes de alta pendientes.`}{" "}
@@ -240,9 +240,9 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             <p className="mt-4 text-sm opacity-70">No hay solicitudes pendientes.</p>
           ) : (
             <>
-              <div className="mt-4 overflow-x-auto rounded-xl border border-black/10 shadow-sm dark:border-white/15">
+              <div className="mt-4 overflow-x-auto rounded-xl border border-border shadow-sm">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-black/10 bg-black/[0.03] dark:border-white/15 dark:bg-white/5">
+                  <thead className="border-b border-border bg-surface">
                     <tr>
                       <th scope="col" className="px-4 py-3 font-medium">
                         Nombre
@@ -262,7 +262,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                     {requests.items.map((request) => (
                       <tr
                         key={request.id}
-                        className="border-b border-black/5 align-top last:border-0 dark:border-white/10"
+                        className="border-b border-border align-top last:border-0"
                       >
                         <td className="px-4 py-3">{request.name}</td>
                         <td className="px-4 py-3 opacity-80">{request.username}</td>

@@ -57,7 +57,7 @@ export function GlossaryList({ terms }: GlossaryListProps) {
         const isHighlighted = highlightedId === term.slug;
 
         return (
-          <li key={term.id}>
+          <li key={term.id} className="reveal">
             <article
               id={term.slug}
               className={`scroll-mt-24 rounded-xl border p-4 transition-colors sm:p-5 ${
