@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, EmptyState } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -17,7 +19,7 @@ type ActiveModal =
   | { type: "delete"; activity: Activity }
   | null;
 
-interface MemberActivitiesProps {
+interface MemberActivitiesListProps {
   activities: Activity[];
   glossaryTerms: GlossaryTermLink[];
   canCreate: boolean;
@@ -26,18 +28,12 @@ interface MemberActivitiesProps {
 
 const dateFormatter = new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" });
 
-const primaryButtonClassName =
-  "inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-const controlClassName =
-  "inline-flex min-h-11 items-center rounded-md border border-border-strong px-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-export function MemberActivities({
+export function MemberActivitiesList({
   activities,
   glossaryTerms,
   canCreate,
   initialCreateOpen = false,
-}: MemberActivitiesProps) {
+}: MemberActivitiesListProps) {
   const router = useRouter();
   const [modal, setModal] = useState<ActiveModal>(
     initialCreateOpen && canCreate ? { type: "create" } : null,
@@ -70,49 +66,47 @@ export function MemberActivities({
           <span className="ml-2 text-sm font-normal opacity-70">({activities.length})</span>
         </h2>
         {canCreate ? (
-          <button
+          <Button
             type="button"
             onClick={() => {
               setStatus(null);
               setModal({ type: "create" });
             }}
-            className={primaryButtonClassName}
           >
             Nueva actividad
-          </button>
+          </Button>
         ) : null}
       </div>
 
       {status ? (
-        <p
-          role="status"
-          className="mt-4 rounded-md border border-success/30 bg-success/10 p-3 text-sm text-success"
-        >
+        <Alert tone="success" className="mt-4">
           {status}
-        </p>
+        </Alert>
       ) : null}
 
       {activities.length === 0 ? (
-        <div className="mt-4 rounded-xl border border-dashed border-border-strong p-6">
-          <p className="font-medium">Todavía no creaste ninguna actividad.</p>
-          <p className="mt-1 text-sm opacity-70">
-            {canCreate
+        <EmptyState
+          className="mt-4"
+          title="Todavía no creaste ninguna actividad."
+          description={
+            canCreate
               ? "Creá una propuesta para compartir en las próximas juntadas del club."
-              : "Cuando termine la sanción vas a poder crear tu primera actividad."}
-          </p>
+              : "Cuando termine la sanción vas a poder crear tu primera actividad."
+          }
+        >
           {canCreate ? (
-            <button
+            <Button
               type="button"
+              className="mt-4"
               onClick={() => {
                 setStatus(null);
                 setModal({ type: "create" });
               }}
-              className={`${primaryButtonClassName} mt-4`}
             >
               Crear mi primera actividad
-            </button>
+            </Button>
           ) : null}
-        </div>
+        </EmptyState>
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
           {activities.map((activity) => (
@@ -135,26 +129,26 @@ export function MemberActivities({
                   <GlossaryTermChips terms={activity.glossaryTerms} className="mt-3" />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
                     onClick={() => {
                       setStatus(null);
                       setModal({ type: "edit", activity });
                     }}
-                    className={controlClassName}
                   >
                     Editar
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="dangerOutline"
                     onClick={() => {
                       setStatus(null);
                       setModal({ type: "delete", activity });
                     }}
-                    className={`${controlClassName} border-danger/40 text-danger hover:bg-danger/10`}
                   >
                     Eliminar
-                  </button>
+                  </Button>
                 </div>
               </div>
             </li>

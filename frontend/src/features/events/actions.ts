@@ -1,13 +1,12 @@
 "use server";
 
+import { readField } from "@/lib/form-data";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { linkActivityRequest, unlinkActivityRequest } from "@/features/activities/api";
 import { getApiMessage, handleActionError, SESSION_REDIRECTS } from "@/lib/action-errors";
 import { attendEventRequest, leaveEventRequest } from "@/features/events/api";
-import { requireSession } from "@/lib/guards";
-import { getSessionToken } from "@/lib/session";
+import { requireSession } from "@/features/auth/guards";
 
 export interface AttendanceState {
   error?: string;
@@ -20,12 +19,6 @@ export interface ActivityLinkState {
 
 const EXPECTED_ERROR_STATUSES = [404, 409];
 const ACTIVITY_LINK_ERROR_STATUSES = [400, 403, 404, 409];
-
-function readField(formData: FormData, name: string): string {
-  const value = formData.get(name);
-
-  return typeof value === "string" ? value : "";
-}
 
 function revalidateEventPaths(eventId: string): void {
   const encodedId = encodeURIComponent(eventId);
@@ -81,11 +74,7 @@ export async function linkActivityAction(
   _previousState: ActivityLinkState,
   formData: FormData,
 ): Promise<ActivityLinkState> {
-  const token = await getSessionToken();
-
-  if (!token) {
-    redirect("/login");
-  }
+  const { token } = await requireSession();
 
   const eventId = readField(formData, "eventId");
   const activityId = readField(formData, "activityId");
@@ -109,11 +98,7 @@ export async function unlinkActivityAction(
   _previousState: ActivityLinkState,
   formData: FormData,
 ): Promise<ActivityLinkState> {
-  const token = await getSessionToken();
-
-  if (!token) {
-    redirect("/login");
-  }
+  const { token } = await requireSession();
 
   const eventId = readField(formData, "eventId");
   const activityId = readField(formData, "activityId");

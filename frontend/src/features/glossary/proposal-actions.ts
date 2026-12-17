@@ -1,5 +1,6 @@
 "use server";
 
+import { readField } from "@/lib/form-data";
 import { revalidatePath } from "next/cache";
 
 import {
@@ -10,7 +11,7 @@ import {
   SESSION_REDIRECTS,
 } from "@/lib/action-errors";
 import { proposeGlossaryTermRequest } from "@/features/glossary/api";
-import { requireSession } from "@/lib/guards";
+import { requireSession } from "@/features/auth/guards";
 
 export interface ProposalFormState {
   errors?: {
@@ -27,12 +28,6 @@ export interface ProposalFormState {
     externalUrl: string;
     categoryId: string;
   };
-}
-
-function readField(formData: FormData, name: string): string {
-  const value = formData.get(name);
-
-  return typeof value === "string" ? value : "";
 }
 
 export async function proposeGlossaryTermAction(

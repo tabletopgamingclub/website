@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { getGlossaryTermPath } from "@/lib/glossary-display";
+import { getGlossaryTermPath } from "@/features/glossary/display";
 import type { GlossaryTermLink } from "@/lib/types";
 
 interface GlossaryTermChipsProps {

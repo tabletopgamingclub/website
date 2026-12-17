@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useFormStatus } from "react-dom";
+
+import { ButtonLink } from "@/components/ui/button";
+import { LogoutButton } from "@/features/auth/components/logout-button";
 
 export interface SessionNavUser {
   name: string;
@@ -13,24 +15,8 @@ interface SessionNavProps {
   logoutAction: () => Promise<void>;
 }
 
-const ctaLinkClassName =
-  "inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium whitespace-nowrap text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
 const registerLinkClassName =
   "hidden min-h-11 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:inline-flex";
-
-const logoutButtonClassName =
-  "inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60";
-
-function LogoutButton() {
-  const { pending } = useFormStatus();
-
-  return (
-    <button type="submit" disabled={pending} className={logoutButtonClassName}>
-      {pending ? "Saliendo..." : "Cerrar sesión"}
-    </button>
-  );
-}
 
 export function SessionNav({ user, panelHref, logoutAction }: SessionNavProps) {
   if (!user) {
@@ -39,20 +25,20 @@ export function SessionNav({ user, panelHref, logoutAction }: SessionNavProps) {
         <Link href="/register" className={registerLinkClassName}>
           Registrarse
         </Link>
-        <Link href="/login" className={ctaLinkClassName}>
+        <ButtonLink href="/login" className="whitespace-nowrap">
           Iniciar sesión
-        </Link>
+        </ButtonLink>
       </div>
     );
   }
 
   return (
     <div className="flex items-center gap-2">
-      <Link href={panelHref} title="Ir a mi panel" className={ctaLinkClassName}>
+      <ButtonLink href={panelHref} title="Ir a mi panel" className="whitespace-nowrap">
         <span className="block max-w-32 truncate sm:max-w-48">{user.name}</span>
-      </Link>
+      </ButtonLink>
       <form action={logoutAction}>
-        <LogoutButton />
+        <LogoutButton variant="text" />
       </form>
     </div>
   );

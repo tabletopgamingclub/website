@@ -1,4 +1,4 @@
-import { getExternalUrlHost } from "@/lib/glossary-display";
+import { getExternalUrlHost } from "@/lib/external-link";
 
 interface ExternalLinkProps {
   href: string;

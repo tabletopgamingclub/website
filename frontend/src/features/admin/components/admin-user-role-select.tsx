@@ -1,5 +1,8 @@
 "use client";
 
+import { Alert } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
+import { selectClassName } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 
@@ -7,7 +10,7 @@ import { Modal } from "@/components/modal";
 import { ROLE_LABELS, USER_ROLES, type UserRole } from "@/lib/roles";
 import { changeUserRoleAction, type RoleChangeState } from "../role-actions";
 
-interface UserRoleSelectProps {
+interface AdminUserRoleSelectProps {
   userId: string;
   userName: string;
   role: UserRole;
@@ -19,7 +22,7 @@ function RoleChangeForm({
   role,
   onCancel,
   onSuccess,
-}: UserRoleSelectProps & { onCancel: () => void; onSuccess: () => void }) {
+}: AdminUserRoleSelectProps & { onCancel: () => void; onSuccess: () => void }) {
   const [state, formAction, pending] = useActionState(changeUserRoleAction, {} as RoleChangeState);
   const selectId = `role-${userId}`;
 
@@ -41,7 +44,7 @@ function RoleChangeForm({
           name="role"
           defaultValue={role}
           disabled={pending}
-          className="rounded-md border border-border-strong bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className={selectClassName}
           data-modal-autofocus
         >
           {USER_ROLES.map((option) => (
@@ -52,34 +55,21 @@ function RoleChangeForm({
         </select>
       </div>
 
-      {state.error ? (
-        <p role="alert" className="text-sm text-danger">
-          {state.error}
-        </p>
-      ) : null}
+      {state.error ? <Alert>{state.error}</Alert> : null}
 
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={pending}
-          className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button type="button" variant="secondary" onClick={onCancel} disabled={pending}>
           Cancelar
-        </button>
-        <button
-          type="submit"
-          disabled={pending}
-          className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        </Button>
+        <Button type="submit" disabled={pending}>
           {pending ? "Guardando..." : "Guardar rol"}
-        </button>
+        </Button>
       </div>
     </form>
   );
 }
 
-export function UserRoleSelect({ userId, userName, role }: UserRoleSelectProps) {
+export function AdminUserRoleSelect({ userId, userName, role }: AdminUserRoleSelectProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
 

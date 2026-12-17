@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, EmptyState } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -7,7 +9,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Modal } from "@/components/modal";
 import type { GlossaryCategory } from "@/lib/types";
 import { deleteGlossaryCategoryAction } from "../category-actions";
-import { CategoryForm } from "./category-form";
+import { AdminCategoryForm } from "./admin-category-form";
 
 type ActiveModal =
   | { type: "create" }
@@ -15,25 +17,19 @@ type ActiveModal =
   | { type: "delete"; category: GlossaryCategory }
   | null;
 
-interface CategoriesAdminListProps {
+interface AdminCategoriesListProps {
   categories: GlossaryCategory[];
   initialCreateOpen?: boolean;
 }
-
-const primaryButtonClassName =
-  "inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-const controlClassName =
-  "rounded-md px-1 text-sm underline underline-offset-4 opacity-80 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 function formatTermsCount(count: number): string {
   return count === 1 ? "1 término" : `${count} términos`;
 }
 
-export function CategoriesAdminList({
+export function AdminCategoriesList({
   categories,
   initialCreateOpen = false,
-}: CategoriesAdminListProps) {
+}: AdminCategoriesListProps) {
   const router = useRouter();
   const [modal, setModal] = useState<ActiveModal>(initialCreateOpen ? { type: "create" } : null);
   const [status, setStatus] = useState<string | null>(null);
@@ -62,29 +58,25 @@ export function CategoriesAdminList({
         <h2 id="categorias" className="text-lg font-semibold">
           Categorías
         </h2>
-        <button
+        <Button
           type="button"
           onClick={() => {
             setStatus(null);
             setModal({ type: "create" });
           }}
-          className={primaryButtonClassName}
         >
           Nueva categoría
-        </button>
+        </Button>
       </div>
 
       {status ? (
-        <p
-          role="status"
-          className="mt-4 rounded-md border border-success/30 bg-success/10 p-3 text-sm text-success"
-        >
+        <Alert tone="success" className="mt-4">
           {status}
-        </p>
+        </Alert>
       ) : null}
 
       {categories.length === 0 ? (
-        <p className="mt-4 text-sm opacity-70">Todavía no hay categorías.</p>
+        <EmptyState className="mt-4" title="Todavía no hay categorías." />
       ) : (
         <ul className="mt-4 divide-y divide-border rounded-xl border border-border">
           {categories.map((category) => (
@@ -97,26 +89,27 @@ export function CategoriesAdminList({
                 </span>
               </p>
               <div className="flex items-center gap-1">
-                <button
+                <Button
                   type="button"
+                  variant="text"
                   onClick={() => {
                     setStatus(null);
                     setModal({ type: "edit", category });
                   }}
-                  className={controlClassName}
                 >
                   Renombrar
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="text"
+                  className="text-danger"
                   onClick={() => {
                     setStatus(null);
                     setModal({ type: "delete", category });
                   }}
-                  className={`${controlClassName} text-danger`}
                 >
                   Eliminar
-                </button>
+                </Button>
               </div>
             </li>
           ))}
@@ -130,7 +123,7 @@ export function CategoriesAdminList({
           onClose={closeModal}
           size="sm"
         >
-          <CategoryForm
+          <AdminCategoryForm
             key="create-category"
             onCancel={closeModal}
             onSuccess={() => completeModal("Categoría creada.")}
@@ -145,7 +138,7 @@ export function CategoriesAdminList({
           onClose={closeModal}
           size="sm"
         >
-          <CategoryForm
+          <AdminCategoryForm
             key={`edit-category-${modal.category.id}`}
             category={modal.category}
             onCancel={closeModal}

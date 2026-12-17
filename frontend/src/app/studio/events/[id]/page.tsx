@@ -12,9 +12,9 @@ import {
   type EventAttendee,
   type EventDetail,
 } from "@/features/events/api";
-import { requireSession } from "@/lib/guards";
+import { requireSession } from "@/features/auth/guards";
 import type { Activity } from "@/lib/types";
-import { getUserActivitiesPath } from "@/lib/user-paths";
+import { getStudioActivitiesPath } from "@/lib/user-paths";
 import { LinkActivityForm } from "@/features/events/components/link-activity-form";
 import { UnlinkActivityButton } from "@/features/events/components/unlink-activity-button";
 
@@ -81,7 +81,7 @@ export default async function StudioEventPage({ params }: PageProps<"/studio/eve
       <div className="flex w-full max-w-2xl flex-col gap-10">
         <div>
           <div className="flex flex-wrap items-center gap-4">
-            <BackLink href={getUserActivitiesPath()} label="Volver a mis actividades" />
+            <BackLink href={getStudioActivitiesPath()} label="Volver a mis actividades" />
             <Link
               href={`/events/${encodeURIComponent(event.id)}`}
               className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
@@ -138,7 +138,7 @@ export default async function StudioEventPage({ params }: PageProps<"/studio/eve
           {ownActivities.length === 0 ? (
             <p className="text-sm opacity-70">
               Todavía no creaste actividades.{" "}
-              <Link href={getUserActivitiesPath()} className="underline underline-offset-4">
+              <Link href={getStudioActivitiesPath()} className="underline underline-offset-4">
                 Crear una actividad
               </Link>
             </p>

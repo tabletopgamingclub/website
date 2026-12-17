@@ -2,6 +2,10 @@
 
 import { useActionState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/feedback";
+import { inputClassName } from "@/components/ui/input";
+
 import type { Activity } from "@/lib/types";
 import { linkActivityAction, type ActivityLinkState } from "../actions";
 
@@ -28,7 +32,7 @@ export function LinkActivityForm({ eventId, activities }: LinkActivityFormProps)
           required
           disabled={pending}
           defaultValue={activities[0]?.id}
-          className="min-w-0 flex-1 rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm"
+          className={`${inputClassName} min-w-0 flex-1`}
         >
           {activities.map((activity) => (
             <option key={activity.id} value={activity.id}>
@@ -36,24 +40,12 @@ export function LinkActivityForm({ eventId, activities }: LinkActivityFormProps)
             </option>
           ))}
         </select>
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button type="submit" disabled={pending}>
           {pending ? "Vinculando..." : "Vincular"}
-        </button>
+        </Button>
       </div>
-      {state.error ? (
-        <p role="alert" className="text-sm text-danger">
-          {state.error}
-        </p>
-      ) : null}
-      {state.success ? (
-        <p role="status" className="text-sm text-success">
-          Actividad vinculada.
-        </p>
-      ) : null}
+      {state.error ? <Alert>{state.error}</Alert> : null}
+      {state.success ? <Alert tone="success">Actividad vinculada.</Alert> : null}
     </form>
   );
 }

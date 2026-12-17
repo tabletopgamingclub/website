@@ -1,24 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { updateUserStatusRequest } from "@/features/admin/api";
-import { getApiError } from "@/lib/api/errors";
-import { requireAdmin } from "@/lib/guards";
-import { isApprovalStatus } from "@/lib/user-status";
+import { ADMIN_REDIRECTS, getApiMessage, handleActionError } from "@/lib/action-errors";
+import { requireAdmin } from "@/features/auth/guards";
+import { readField } from "@/lib/form-data";
+import { isApprovalStatus } from "@/lib/types";
 
 export interface ApprovalState {
   error?: string;
 }
 
-const EXPECTED_ERROR_STATUSES = new Set([400, 404, 409]);
-
-function readField(formData: FormData, name: string): string {
-  const value = formData.get(name);
-
-  return typeof value === "string" ? value : "";
-}
+const EXPECTED_ERROR_STATUSES = [400, 404, 409];
 
 export async function changeUserApprovalAction(
   _previousState: ApprovalState,
@@ -35,21 +29,13 @@ export async function changeUserApprovalAction(
   try {
     await updateUserStatusRequest(token, userId, status);
   } catch (error) {
-    const apiError = getApiError(error);
+    const apiError = handleActionError(error, ADMIN_REDIRECTS);
 
-    if (apiError?.status === 401) {
-      redirect("/login");
-    }
-
-    if (apiError?.status === 403) {
-      redirect("/studio");
-    }
-
-    if (apiError && EXPECTED_ERROR_STATUSES.has(apiError.status)) {
-      return { error: apiError.message ?? "No se pudo actualizar la solicitud." };
-    }
-
-    return { error: "No se pudo actualizar la solicitud. Intentá de nuevo en unos minutos." };
+    return {
+      error:
+        getApiMessage(apiError, EXPECTED_ERROR_STATUSES, "No se pudo actualizar la solicitud.") ??
+        "No se pudo actualizar la solicitud. Intentá de nuevo en unos minutos.",
+    };
   }
 
   revalidatePath("/studio/admin");

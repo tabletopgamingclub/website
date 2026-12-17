@@ -1,5 +1,6 @@
 "use server";
 
+import { readField } from "@/lib/form-data";
 import { revalidatePath } from "next/cache";
 
 import {
@@ -9,7 +10,7 @@ import {
   pickFieldErrors,
 } from "@/lib/action-errors";
 import { createEventRequest, deleteEventRequest, updateEventRequest } from "@/features/events/api";
-import { requireAdmin } from "@/lib/guards";
+import { requireAdmin } from "@/features/auth/guards";
 import type { EventFormState } from "./event-form-state";
 
 const EVENT_ERROR_STATUSES = [404];
@@ -17,12 +18,6 @@ const EVENT_ERROR_STATUSES = [404];
 export interface DeleteEventState {
   error?: string;
   success?: boolean;
-}
-
-function readField(formData: FormData, name: string): string {
-  const value = formData.get(name);
-
-  return typeof value === "string" ? value : "";
 }
 
 function revalidateEventPaths(eventId?: string): void {

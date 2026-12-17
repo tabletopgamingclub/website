@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, EmptyState } from "@/components/ui/feedback";
+import { Button, ButtonLink } from "@/components/ui/button";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -9,7 +11,7 @@ import { Modal } from "@/components/modal";
 import type { EventDetail } from "@/features/events/api";
 import { getStudioEventPath } from "@/lib/user-paths";
 import { deleteEventAction, createEventAction, updateEventAction } from "../event-actions";
-import { EventForm } from "./event-form";
+import { AdminEventForm } from "./admin-event-form";
 
 type ActiveModal =
   | { type: "create" }
@@ -17,7 +19,7 @@ type ActiveModal =
   | { type: "delete"; event: EventDetail }
   | null;
 
-interface EventsAdminTableProps {
+interface AdminEventsTableProps {
   events: EventDetail[];
   initialCreateOpen?: boolean;
 }
@@ -28,13 +30,7 @@ const eventDateFormatter = new Intl.DateTimeFormat("es-AR", {
 });
 const createdAtFormatter = new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" });
 
-const primaryButtonClassName =
-  "inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-const controlClassName =
-  "rounded-md px-1 text-sm underline underline-offset-4 opacity-80 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-export function EventsAdminTable({ events, initialCreateOpen = false }: EventsAdminTableProps) {
+export function AdminEventsTable({ events, initialCreateOpen = false }: AdminEventsTableProps) {
   const router = useRouter();
   const [modal, setModal] = useState<ActiveModal>(initialCreateOpen ? { type: "create" } : null);
   const [status, setStatus] = useState<string | null>(null);
@@ -61,29 +57,25 @@ export function EventsAdminTable({ events, initialCreateOpen = false }: EventsAd
     <>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl font-semibold">Eventos</h1>
-        <button
+        <Button
           type="button"
           onClick={() => {
             setStatus(null);
             setModal({ type: "create" });
           }}
-          className={primaryButtonClassName}
         >
           Crear evento
-        </button>
+        </Button>
       </div>
 
       {status ? (
-        <p
-          role="status"
-          className="mt-4 rounded-md border border-success/30 bg-success/10 p-3 text-sm text-success"
-        >
+        <Alert tone="success" className="mt-4">
           {status}
-        </p>
+        </Alert>
       ) : null}
 
       {events.length === 0 ? (
-        <p className="mt-8 text-sm opacity-70">Todavía no hay eventos creados.</p>
+        <EmptyState className="mt-8" title="Todavía no hay eventos creados." />
       ) : (
         <div className="mt-8 overflow-x-auto rounded-xl border border-border shadow-sm">
           <table className="w-full text-left text-sm">
@@ -132,29 +124,30 @@ export function EventsAdminTable({ events, initialCreateOpen = false }: EventsAd
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <button
+                      <Button
                         type="button"
+                        variant="text"
                         onClick={() => {
                           setStatus(null);
                           setModal({ type: "edit", event });
                         }}
-                        className={controlClassName}
                       >
                         Editar
-                      </button>
-                      <Link href={getStudioEventPath(event.id)} className={controlClassName}>
+                      </Button>
+                      <ButtonLink href={getStudioEventPath(event.id)} variant="text">
                         Actividades
-                      </Link>
-                      <button
+                      </ButtonLink>
+                      <Button
                         type="button"
+                        variant="text"
+                        className="text-danger"
                         onClick={() => {
                           setStatus(null);
                           setModal({ type: "delete", event });
                         }}
-                        className={`${controlClassName} text-danger opacity-80`}
                       >
                         Eliminar
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
@@ -171,7 +164,7 @@ export function EventsAdminTable({ events, initialCreateOpen = false }: EventsAd
           onClose={closeModal}
           size="md"
         >
-          <EventForm
+          <AdminEventForm
             key="create-event"
             action={createEventAction}
             submitLabel="Crear evento"
@@ -189,7 +182,7 @@ export function EventsAdminTable({ events, initialCreateOpen = false }: EventsAd
           onClose={closeModal}
           size="md"
         >
-          <EventForm
+          <AdminEventForm
             key={`edit-event-${modal.event.id}`}
             action={updateEventAction}
             initialValues={{

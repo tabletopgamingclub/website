@@ -7,10 +7,12 @@ import { getAllActivitiesRequest } from "@/features/activities/api";
 import { getAdminUsersRequest } from "@/features/admin/api";
 import { getEventsRequest } from "@/features/events/api";
 import { getGlossaryProposalsRequest, getGlossaryTermsRequest } from "@/features/glossary/api";
-import { getGlossaryCategoriesRequest } from "@/features/glossary/categories-api";
-import { requireAdmin } from "@/lib/guards";
+import { getGlossaryCategoriesRequest } from "@/features/glossary/api";
+import { requireAdmin } from "@/features/auth/guards";
 import { ROLE_LABELS } from "@/lib/roles";
-import { getUserPanelPath } from "@/lib/user-paths";
+import { STUDIO_PATH } from "@/lib/user-paths";
+import { ButtonLink } from "@/components/ui/button";
+import { Alert } from "@/components/ui/feedback";
 
 export const metadata: Metadata = {
   title: "Panel de administración | Club Lúdico",
@@ -52,12 +54,6 @@ function joinMeta(...parts: Array<string | null>): string | undefined {
   return available.length > 0 ? available.join(" · ") : undefined;
 }
 
-const secondaryLinkClassName =
-  "inline-flex min-h-11 items-center rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-const primaryLinkClassName =
-  "inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
 export default async function AdminDashboardPage() {
   const { token, user } = await requireAdmin();
   const [
@@ -82,7 +78,7 @@ export default async function AdminDashboardPage() {
     <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
       <div className="flex w-full max-w-4xl flex-col gap-8">
         <div>
-          <BackLink href={getUserPanelPath()} label="Volver a mi panel" />
+          <BackLink href={STUDIO_PATH} label="Volver a mi panel" />
           <div className="mt-4">
             <p className="text-sm uppercase tracking-wide opacity-70">Panel de administración</p>
             <h1 className="mt-2 text-3xl font-semibold">Hola, {user.name}</h1>
@@ -93,7 +89,7 @@ export default async function AdminDashboardPage() {
         </div>
 
         {pendingTotal !== null && pendingTotal > 0 ? (
-          <p className="rounded-lg border border-warning bg-warning/25 p-4 text-sm">
+          <Alert tone="warning">
             {pendingTotal === 1
               ? "Hay 1 solicitud de alta pendiente."
               : `Hay ${pendingTotal} solicitudes de alta pendientes.`}{" "}
@@ -103,11 +99,11 @@ export default async function AdminDashboardPage() {
             >
               Revisarlas
             </Link>
-          </p>
+          </Alert>
         ) : null}
 
         {proposalsTotal !== null && proposalsTotal > 0 ? (
-          <p className="rounded-lg border border-warning bg-warning/25 p-4 text-sm">
+          <Alert tone="warning">
             {proposalsTotal === 1
               ? "Hay 1 término propuesto para el glosario."
               : `Hay ${proposalsTotal} términos propuestos para el glosario.`}{" "}
@@ -117,7 +113,7 @@ export default async function AdminDashboardPage() {
             >
               Revisarlos
             </Link>
-          </p>
+          </Alert>
         ) : null}
 
         <section aria-labelledby="acciones-rapidas">
@@ -125,18 +121,13 @@ export default async function AdminDashboardPage() {
             Acciones rápidas
           </h2>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/studio/admin/events?crear=1" className={primaryLinkClassName}>
-              Crear evento
-            </Link>
-            <Link href="/studio/admin/glossary?crear=1" className={secondaryLinkClassName}>
+            <ButtonLink href="/studio/admin/events?crear=1">Crear evento</ButtonLink>
+            <ButtonLink href="/studio/admin/glossary?crear=1" variant="secondary">
               Agregar término
-            </Link>
-            <Link
-              href="/studio/admin/glossary-categories?crear=1"
-              className={secondaryLinkClassName}
-            >
+            </ButtonLink>
+            <ButtonLink href="/studio/admin/glossary-categories?crear=1" variant="secondary">
               Nueva categoría
-            </Link>
+            </ButtonLink>
           </div>
         </section>
 

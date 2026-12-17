@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, EmptyState } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -8,7 +10,7 @@ import { ExternalLink } from "@/components/external-link";
 import { Modal } from "@/components/modal";
 import type { GlossaryCategoryRef, GlossaryTerm } from "@/lib/types";
 import { deleteGlossaryTermAction } from "../glossary-actions";
-import { GlossaryTermForm } from "./glossary-term-form";
+import { AdminGlossaryTermForm } from "./admin-glossary-term-form";
 
 type ActiveModal =
   | { type: "create" }
@@ -16,7 +18,7 @@ type ActiveModal =
   | { type: "delete"; term: GlossaryTerm }
   | null;
 
-interface GlossaryAdminListProps {
+interface AdminGlossaryListProps {
   terms: GlossaryTerm[];
   categories: GlossaryCategoryRef[];
   initialCreateOpen?: boolean;
@@ -24,17 +26,11 @@ interface GlossaryAdminListProps {
 
 const dateFormatter = new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" });
 
-const primaryButtonClassName =
-  "inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-const controlClassName =
-  "rounded-md px-1 text-sm underline underline-offset-4 opacity-80 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-export function GlossaryAdminList({
+export function AdminGlossaryList({
   terms,
   categories,
   initialCreateOpen = false,
-}: GlossaryAdminListProps) {
+}: AdminGlossaryListProps) {
   const router = useRouter();
   const [modal, setModal] = useState<ActiveModal>(initialCreateOpen ? { type: "create" } : null);
   const [status, setStatus] = useState<string | null>(null);
@@ -63,29 +59,25 @@ export function GlossaryAdminList({
         <h2 id="terminos" className="text-lg font-semibold">
           Términos del glosario
         </h2>
-        <button
+        <Button
           type="button"
           onClick={() => {
             setStatus(null);
             setModal({ type: "create" });
           }}
-          className={primaryButtonClassName}
         >
           Agregar término
-        </button>
+        </Button>
       </div>
 
       {status ? (
-        <p
-          role="status"
-          className="mt-4 rounded-md border border-success/30 bg-success/10 p-3 text-sm text-success"
-        >
+        <Alert tone="success" className="mt-4">
           {status}
-        </p>
+        </Alert>
       ) : null}
 
       {terms.length === 0 ? (
-        <p className="mt-4 text-sm opacity-70">Todavía no hay términos en el glosario.</p>
+        <EmptyState className="mt-4" title="Todavía no hay términos en el glosario." />
       ) : (
         <ol className="mt-4 flex flex-col gap-4">
           {terms.map((term) => (
@@ -101,26 +93,27 @@ export function GlossaryAdminList({
                     </a>
                   </h3>
                   <div className="flex items-center gap-1">
-                    <button
+                    <Button
                       type="button"
+                      variant="text"
                       onClick={() => {
                         setStatus(null);
                         setModal({ type: "edit", term });
                       }}
-                      className={controlClassName}
                     >
                       Editar
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="text"
+                      className="text-danger"
                       onClick={() => {
                         setStatus(null);
                         setModal({ type: "delete", term });
                       }}
-                      className={`${controlClassName} text-danger`}
                     >
                       Eliminar
-                    </button>
+                    </Button>
                   </div>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed whitespace-pre-line opacity-80">
@@ -146,7 +139,7 @@ export function GlossaryAdminList({
           onClose={closeModal}
           size="md"
         >
-          <GlossaryTermForm
+          <AdminGlossaryTermForm
             key="create-term"
             categories={categories}
             onCancel={closeModal}
@@ -162,7 +155,7 @@ export function GlossaryAdminList({
           onClose={closeModal}
           size="md"
         >
-          <GlossaryTermForm
+          <AdminGlossaryTermForm
             key={`edit-term-${modal.term.id}`}
             term={modal.term}
             categories={categories}

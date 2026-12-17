@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/feedback";
 import { useActionState } from "react";
 
 import { unlinkActivityAction, type ActivityLinkState } from "../actions";
@@ -23,19 +25,15 @@ export function UnlinkActivityButton({
     <form action={formAction} className="flex flex-col items-end gap-1">
       <input type="hidden" name="eventId" value={eventId} />
       <input type="hidden" name="activityId" value={activityId} />
-      <button
+      <Button
         type="submit"
+        variant="secondary"
         disabled={pending}
         aria-label={`Desvincular ${activityTitle} de este evento`}
-        className="rounded-md border border-border-strong px-3 py-1 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? "Desvinculando..." : "Desvincular"}
-      </button>
-      {state.error ? (
-        <p role="alert" className="text-xs text-danger">
-          {state.error}
-        </p>
-      ) : null}
+      </Button>
+      {state.error ? <Alert>{state.error}</Alert> : null}
     </form>
   );
 }

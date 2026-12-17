@@ -4,16 +4,12 @@ import { revalidatePath } from "next/cache";
 
 import { applyPenaltyRequest, revokePenaltyRequest } from "@/features/admin/api";
 import { ADMIN_REDIRECTS, handleActionError } from "@/lib/action-errors";
-import { requireAdmin } from "@/lib/guards";
+import { requireAdmin } from "@/features/auth/guards";
+import { readField } from "@/lib/form-data";
 
 export interface PenaltyActionState {
   error?: string;
   success?: boolean;
-}
-
-function getStringField(formData: FormData, key: string): string {
-  const value = formData.get(key);
-  return typeof value === "string" ? value.trim() : "";
 }
 
 export async function applyPenaltyAction(
@@ -22,9 +18,9 @@ export async function applyPenaltyAction(
 ): Promise<PenaltyActionState> {
   const { token } = await requireAdmin();
 
-  const userId = getStringField(formData, "userId");
-  const reason = getStringField(formData, "reason");
-  const durationDays = Number(getStringField(formData, "durationDays"));
+  const userId = readField(formData, "userId").trim();
+  const reason = readField(formData, "reason").trim();
+  const durationDays = Number(readField(formData, "durationDays").trim());
 
   if (!reason) {
     return { error: "El motivo de la sanción es obligatorio." };
@@ -60,8 +56,8 @@ export async function revokePenaltyAction(
 ): Promise<PenaltyActionState> {
   const { token } = await requireAdmin();
 
-  const userId = getStringField(formData, "userId");
-  const penaltyId = getStringField(formData, "penaltyId");
+  const userId = readField(formData, "userId").trim();
+  const penaltyId = readField(formData, "penaltyId").trim();
 
   try {
     await revokePenaltyRequest(token, userId, penaltyId);

@@ -1,6 +1,4 @@
-import Link from "next/link";
-
-import { buttonClassName } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
@@ -11,9 +9,9 @@ export default function NotFound() {
         <p className="mt-2 text-sm opacity-70">
           Puede que el enlace haya cambiado o que el recurso ya no exista.
         </p>
-        <Link href="/" className={`${buttonClassName} mt-6`}>
+        <ButtonLink href="/" className="mt-6">
           Volver al inicio
-        </Link>
+        </ButtonLink>
       </div>
     </main>
   );

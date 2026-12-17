@@ -8,8 +8,8 @@ import {
   toMonthParam,
   WEEKDAYS,
   type CalendarMonth,
-} from "@/lib/calendar";
-import { formatAttendeesCount } from "@/lib/event-attendance";
+} from "@/features/events/calendar";
+import { formatAttendeesCount } from "@/features/events/event-attendance";
 import type { EventDetail } from "@/features/events/api";
 
 interface EventCalendarProps {

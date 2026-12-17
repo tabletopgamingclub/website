@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
+import { ButtonLink } from "@/components/ui/button";
 import { PageHeader, PageShell } from "@/components/ui/page-shell";
 import { PaginationNav } from "@/components/pagination-nav";
 import { getGlossaryTermsRequest } from "@/features/glossary/api";
-import { getGlossaryCategoriesOrEmpty } from "@/features/glossary/categories-api";
+import { getGlossaryCategoriesOrEmpty } from "@/features/glossary/api";
 import {
   getOffset,
   getTotalPages,
@@ -13,7 +13,7 @@ import {
   parsePageNumber,
 } from "@/lib/pagination";
 import { isAdmin } from "@/lib/roles";
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser } from "@/features/auth/session";
 import { GlossaryList } from "@/features/glossary/components/glossary-list";
 import { GlossarySearch } from "@/features/glossary/components/glossary-search";
 
@@ -60,12 +60,12 @@ export default async function GlossaryPage({ searchParams }: GlossaryPageProps) 
         description="Términos que usamos en el club, con su definición y un enlace directo a cada uno."
       />
       {user ? (
-        <Link
+        <ButtonLink
           href={isAdmin(user) ? "/studio/admin/glossary?crear=1" : "/studio/glossary/proposals"}
-          className="mt-6 inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="mt-6"
         >
           {isAdmin(user) ? "Agregar un término" : "Proponer un término"}
-        </Link>
+        </ButtonLink>
       ) : null}
 
       <section aria-labelledby="terminos" className="mt-10">

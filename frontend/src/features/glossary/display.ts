@@ -11,11 +11,3 @@ export function isLongDefinition(definition: string): boolean {
 export function getGlossaryTermPath(slug: string): string {
   return `/glossary/${encodeURIComponent(slug)}`;
 }
-
-export function getExternalUrlHost(externalUrl: string): string {
-  try {
-    return new URL(externalUrl).hostname.replace(/^www\./, "");
-  } catch {
-    return externalUrl;
-  }
-}

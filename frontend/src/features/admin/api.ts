@@ -2,10 +2,10 @@ import "server-only";
 
 import { api, authHeaders } from "@/lib/api/client";
 import type { PaginatedResponse, PaginationMeta, PaginationParams } from "@/lib/pagination";
-import type { AuthenticatedUser } from "@/features/auth/profile";
+import type { AuthenticatedUser } from "@/features/auth/api";
 import type { ActivePenalty } from "@/lib/types";
 import type { UserRole } from "@/lib/roles";
-import type { ApprovalStatus, UserStatus } from "@/lib/user-status";
+import type { ApprovalStatus, UserStatus } from "@/lib/types";
 
 export interface AdminUser {
   id: string;

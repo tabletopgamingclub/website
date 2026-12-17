@@ -1,5 +1,6 @@
 "use server";
 
+import { readField } from "@/lib/form-data";
 import { revalidatePath } from "next/cache";
 
 import {
@@ -9,7 +10,7 @@ import {
   handleActionError,
   pickFieldErrors,
 } from "@/lib/action-errors";
-import { requireAdmin } from "@/lib/guards";
+import { requireAdmin } from "@/features/auth/guards";
 import {
   createGlossaryTermRequest,
   deleteGlossaryTermRequest,
@@ -48,12 +49,6 @@ const PROPOSAL_DECISIONS: readonly GlossaryProposalDecision[] = ["APPROVED", "RE
 const GLOSSARY_FIELDS = ["term", "definition", "externalUrl", "categoryId"] as const;
 const INVALID_TERM_MESSAGE = "El término no es válido.";
 const TERM_NOT_FOUND_MESSAGE = "El término ya no existe en el glosario.";
-
-function readField(formData: FormData, name: string): string {
-  const value = formData.get(name);
-
-  return typeof value === "string" ? value : "";
-}
 
 function revalidateGlossaryViews(): void {
   revalidatePath("/glossary");

@@ -1,5 +1,8 @@
 "use client";
 
+import { Alert } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
+import { inputClassName } from "@/components/ui/input";
 import { useActionState, useEffect, useRef } from "react";
 
 import { GlossaryCategorySelect } from "@/features/glossary/components/glossary-category-select";
@@ -8,9 +11,6 @@ import type { GlossaryCategoryRef } from "@/lib/types";
 import { proposeGlossaryTermAction, type ProposalFormState } from "../proposal-actions";
 
 const initialState: ProposalFormState = {};
-
-const inputClassName =
-  "rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary";
 
 interface ProposalFormProps {
   categories: GlossaryCategoryRef[];
@@ -105,26 +105,18 @@ export function ProposalForm({ categories }: ProposalFormProps) {
         ) : null}
       </div>
 
-      {state.message ? (
-        <p role="alert" className="text-sm text-danger">
-          {state.message}
-        </p>
-      ) : null}
+      {state.message ? <Alert>{state.message}</Alert> : null}
 
       {state.success ? (
-        <p role="status" className="text-sm text-success">
+        <Alert tone="success">
           Propuesta enviada. Un administrador la va a revisar antes de publicarla.
-        </p>
+        </Alert>
       ) : null}
 
       <div>
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button type="submit" disabled={pending}>
           {pending ? "Enviando..." : "Enviar propuesta"}
-        </button>
+        </Button>
       </div>
     </form>
   );

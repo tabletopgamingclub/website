@@ -1,5 +1,6 @@
 "use server";
 
+import { readField } from "@/lib/form-data";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -8,14 +9,13 @@ import {
   deleteActivityRequest,
   updateActivityRequest,
 } from "@/features/activities/api";
-import { getApiError } from "@/lib/api/errors";
 import {
   getApiMessage,
   handleActionError,
   pickFieldErrors,
   SESSION_REDIRECTS,
 } from "@/lib/action-errors";
-import { getSessionToken } from "@/lib/session";
+import { getSessionToken } from "@/features/auth/session";
 
 export interface ActivityFormState {
   errors?: {
@@ -49,12 +49,6 @@ function readGlossaryTermIds(formData: FormData): string[] | undefined {
   return formData
     .getAll("glossaryTermIds")
     .filter((value): value is string => typeof value === "string");
-}
-
-function readField(formData: FormData, name: string): string {
-  const value = formData.get(name);
-
-  return typeof value === "string" ? value : "";
 }
 
 export async function createActivityAction(
@@ -117,21 +111,11 @@ export async function updateActivityAction(
   try {
     await updateActivityRequest(token, activityId, values);
   } catch (error) {
-    const apiError = getApiError(error);
+    const apiError = handleActionError(error, SESSION_REDIRECTS);
+    const errors = pickFieldErrors(apiError, ["title", "description", "glossaryTermIds"]);
 
-    if (apiError?.status === 401) {
-      redirect("/login");
-    }
-
-    if (apiError?.status === 400 && apiError.fieldErrors) {
-      return {
-        values,
-        errors: {
-          title: apiError.fieldErrors.title,
-          description: apiError.fieldErrors.description,
-          glossaryTermIds: apiError.fieldErrors.glossaryTermIds,
-        },
-      };
+    if (errors) {
+      return { values, errors };
     }
 
     if (apiError?.status === 403 || apiError?.status === 404) {
@@ -171,11 +155,7 @@ export async function deleteActivityAction(
   try {
     await deleteActivityRequest(token, activityId);
   } catch (error) {
-    const apiError = getApiError(error);
-
-    if (apiError?.status === 401) {
-      redirect("/login");
-    }
+    const apiError = handleActionError(error, SESSION_REDIRECTS);
 
     if (apiError?.status === 403 || apiError?.status === 404) {
       return { error: apiError.message ?? "No se pudo eliminar la actividad." };

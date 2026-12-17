@@ -1,6 +1,4 @@
-import Link from "next/link";
-
-import { buttonClassName } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 
 export default function GlossaryTermNotFound() {
   return (
@@ -10,9 +8,9 @@ export default function GlossaryTermNotFound() {
         <p className="mt-2 text-sm opacity-70">
           El término que buscás no existe o todavía no fue aprobado.
         </p>
-        <Link href="/glossary" className={`${buttonClassName} mt-6`}>
+        <ButtonLink href="/glossary" className="mt-6">
           Volver al glosario
-        </Link>
+        </ButtonLink>
       </div>
     </main>
   );

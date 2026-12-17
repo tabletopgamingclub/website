@@ -1,8 +1,12 @@
 "use client";
 
+import { inputClassName } from "@/components/ui/input";
 import { useActionState, useId } from "react";
 
-import type { RegisterFormState } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/feedback";
+
+import type { RegisterFormState } from "@/features/auth/actions";
 
 export type RegisterFormAction = (
   previousState: RegisterFormState,
@@ -50,9 +54,6 @@ const FIELDS: readonly FieldConfig[] = [
 
 const EMPTY_STATE: RegisterFormState = {};
 
-const inputClassName =
-  "rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary";
-
 function getDefaultValue(state: RegisterFormState, name: FieldName): string | undefined {
   if (name === "username" || name === "name") {
     return state.values?.[name] ?? "";
@@ -67,16 +68,13 @@ export function RegisterForm({ action, initialState = EMPTY_STATE }: RegisterFor
 
   if (state.success) {
     return (
-      <div
-        role="status"
-        className="rounded-md border border-success/30 bg-success/10 p-4 text-sm text-success"
-      >
+      <Alert tone="success">
         <p className="font-semibold">Tu solicitud fue enviada.</p>
         <p className="mt-1">
           Un administrador la va a revisar. Cuando la apruebe vas a poder iniciar sesión con tu
           usuario y contraseña.
         </p>
-      </div>
+      </Alert>
     );
   }
 
@@ -123,19 +121,11 @@ export function RegisterForm({ action, initialState = EMPTY_STATE }: RegisterFor
         );
       })}
 
-      {state.message ? (
-        <p role="alert" className="text-sm text-danger">
-          {state.message}
-        </p>
-      ) : null}
+      {state.message ? <Alert>{state.message}</Alert> : null}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="mt-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <Button type="submit" disabled={pending} className="mt-2">
         {pending ? "Enviando..." : "Enviar solicitud"}
-      </button>
+      </Button>
     </form>
   );
 }

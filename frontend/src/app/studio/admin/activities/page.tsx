@@ -5,8 +5,8 @@ import { BackLink } from "@/components/back-link";
 import { PaginationNav } from "@/components/pagination-nav";
 import { getAllActivitiesRequest } from "@/features/activities/api";
 import { isForbiddenError, isUnauthorizedError } from "@/lib/api/errors";
-import { getGlossaryTermOptions } from "@/features/glossary/api";
-import { requireAdmin } from "@/lib/guards";
+import { getGlossaryTermOptionsOrEmpty } from "@/features/glossary/api";
+import { requireAdmin } from "@/features/auth/guards";
 import {
   getOffset,
   getTotalPages,
@@ -60,7 +60,7 @@ export default async function AdminActivitiesPage({ searchParams }: AdminActivit
   const { token } = await requireAdmin();
   const [result, glossaryTerms] = await Promise.all([
     loadActivities(token, requestedPage),
-    getGlossaryTermOptions(),
+    getGlossaryTermOptionsOrEmpty(),
   ]);
   const totalPages = getTotalPages(result.pagination);
   const page = Math.min(requestedPage, totalPages);

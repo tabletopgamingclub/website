@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { inputClassName } from "@/components/ui/input";
 import { useActionState, useEffect } from "react";
 
 import type { GlossaryCategory } from "@/lib/types";
@@ -9,13 +11,13 @@ import {
   type CategoryFormState,
 } from "../category-actions";
 
-interface CategoryFormProps {
+interface AdminCategoryFormProps {
   category?: GlossaryCategory;
   onCancel: () => void;
   onSuccess: () => void;
 }
 
-export function CategoryForm({ category, onCancel, onSuccess }: CategoryFormProps) {
+export function AdminCategoryForm({ category, onCancel, onSuccess }: AdminCategoryFormProps) {
   const isEditing = Boolean(category);
   const initialName = category?.name ?? "";
   const inputId = category ? `category-edit-${category.id}` : "category-new";
@@ -47,7 +49,7 @@ export function CategoryForm({ category, onCancel, onSuccess }: CategoryFormProp
           defaultValue={state.name ?? initialName}
           aria-invalid={state.error ? true : undefined}
           aria-describedby={state.error ? `${inputId}-error` : undefined}
-          className="rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className={inputClassName}
           data-modal-autofocus
         />
         {state.error ? (
@@ -58,21 +60,12 @@ export function CategoryForm({ category, onCancel, onSuccess }: CategoryFormProp
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={pending}
-          className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button type="button" variant="secondary" onClick={onCancel} disabled={pending}>
           Cancelar
-        </button>
-        <button
-          type="submit"
-          disabled={pending}
-          className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        </Button>
+        <Button type="submit" disabled={pending}>
           {pending ? "Guardando..." : isEditing ? "Guardar cambios" : "Crear categoría"}
-        </button>
+        </Button>
       </div>
     </form>
   );

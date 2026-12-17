@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { logoutAction } from "@/features/auth/actions";
-import { getCurrentUser } from "@/lib/session";
-import { getUserPanelPath } from "@/lib/user-paths";
+import { getCurrentUser } from "@/features/auth/session";
+import { STUDIO_PATH } from "@/lib/user-paths";
 import { SessionNav } from "./session-nav";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -43,7 +43,7 @@ export async function SiteHeader() {
           <ThemeToggle />
           <SessionNav
             user={user ? { name: user.name } : null}
-            panelHref={getUserPanelPath()}
+            panelHref={STUDIO_PATH}
             logoutAction={logoutAction}
           />
         </div>

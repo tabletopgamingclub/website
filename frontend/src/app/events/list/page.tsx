@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PageHeader, PageShell } from "@/components/ui/page-shell";
 import { PaginationNav } from "@/components/pagination-nav";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
-import { formatAttendeesCount } from "@/lib/event-attendance";
+import { formatAttendeesCount } from "@/features/events/event-attendance";
 import { getUpcomingEventsRequest } from "@/features/events/api";
 import {
   getOffset,

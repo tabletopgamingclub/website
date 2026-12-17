@@ -1,17 +1,14 @@
 "use client";
 
+import { Alert } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
+import { inputClassName } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 
-import { updateProfileAction, type ProfileFormState } from "../../auth/actions";
+import { updateProfileAction, type ProfileFormState } from "@/features/auth/actions";
 
 const initialState: ProfileFormState = {};
-
-const inputClassName =
-  "rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary";
-
-const secondaryButtonClassName =
-  "rounded-md border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:bg-muted";
 
 interface EditProfileFormProps {
   name: string;
@@ -77,23 +74,15 @@ function EditProfileForm({ name, username, onSaved, onCancel }: EditProfileFormP
         ) : null}
       </div>
 
-      {state.message ? (
-        <p role="alert" className="text-sm text-danger">
-          {state.message}
-        </p>
-      ) : null}
+      {state.message ? <Alert>{state.message}</Alert> : null}
 
       <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button type="submit" disabled={pending}>
           {pending ? "Guardando..." : "Guardar cambios"}
-        </button>
-        <button type="button" onClick={onCancel} className={secondaryButtonClassName}>
+        </Button>
+        <Button type="button" variant="secondary" onClick={onCancel}>
           Cancelar
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -126,21 +115,17 @@ export function EditProfileSection({ name, username }: EditProfileSectionProps) 
 
   return (
     <div className="flex flex-col gap-3">
-      {saved ? (
-        <p role="status" className="text-sm text-success">
-          Perfil actualizado.
-        </p>
-      ) : null}
-      <button
+      {saved ? <Alert tone="success">Perfil actualizado.</Alert> : null}
+      <Button
         type="button"
+        variant="secondary"
         onClick={() => {
           setSaved(false);
           setIsEditing(true);
         }}
-        className={secondaryButtonClassName}
       >
         Editar datos del perfil
-      </button>
+      </Button>
     </div>
   );
 }

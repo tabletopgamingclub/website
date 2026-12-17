@@ -1,16 +1,19 @@
 "use client";
 
+import { Alert } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
+import { inputClassName } from "@/components/ui/input";
 import { useActionState, useEffect } from "react";
 
 import type { EventFormState } from "../event-form-state";
 
-export type EventFormAction = (
+export type AdminEventFormAction = (
   previousState: EventFormState,
   formData: FormData,
 ) => Promise<EventFormState>;
 
-interface EventFormProps {
-  action: EventFormAction;
+interface AdminEventFormProps {
+  action: AdminEventFormAction;
   initialValues?: EventFormState["values"];
   hiddenValues?: Record<string, string>;
   submitLabel: string;
@@ -19,10 +22,7 @@ interface EventFormProps {
   onSuccess: () => void;
 }
 
-const inputClassName =
-  "rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-export function EventForm({
+export function AdminEventForm({
   action,
   initialValues,
   hiddenValues,
@@ -30,7 +30,7 @@ export function EventForm({
   pendingLabel,
   onCancel,
   onSuccess,
-}: EventFormProps) {
+}: AdminEventFormProps) {
   const initialState: EventFormState = { values: initialValues };
   const [state, formAction, pending] = useActionState(action, initialState);
 
@@ -109,28 +109,15 @@ export function EventForm({
         ) : null}
       </div>
 
-      {state.message ? (
-        <p role="alert" className="text-sm text-danger">
-          {state.message}
-        </p>
-      ) : null}
+      {state.message ? <Alert>{state.message}</Alert> : null}
 
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={pending}
-          className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button type="button" variant="secondary" onClick={onCancel} disabled={pending}>
           Cancelar
-        </button>
-        <button
-          type="submit"
-          disabled={pending}
-          className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        </Button>
+        <Button type="submit" disabled={pending}>
           {pending ? pendingLabel : submitLabel}
-        </button>
+        </Button>
       </div>
     </form>
   );

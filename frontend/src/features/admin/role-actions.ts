@@ -1,11 +1,12 @@
 "use server";
 
+import { readField } from "@/lib/form-data";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { updateUserRoleRequest } from "@/features/admin/api";
 import { ADMIN_REDIRECTS, getApiMessage, handleActionError } from "@/lib/action-errors";
-import { requireAdmin } from "@/lib/guards";
+import { requireAdmin } from "@/features/auth/guards";
 import { isUserRole } from "@/lib/roles";
 
 export interface RoleChangeState {
@@ -14,12 +15,6 @@ export interface RoleChangeState {
 }
 
 const EXPECTED_ERROR_STATUSES = [400, 404, 409];
-
-function readField(formData: FormData, name: string): string {
-  const value = formData.get(name);
-
-  return typeof value === "string" ? value : "";
-}
 
 export async function changeUserRoleAction(
   _previousState: RoleChangeState,

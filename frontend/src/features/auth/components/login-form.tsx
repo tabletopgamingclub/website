@@ -1,8 +1,12 @@
 "use client";
 
+import { inputClassName } from "@/components/ui/input";
 import { useActionState, useId } from "react";
 
-import type { LoginFormState } from "@/features/auth/api";
+import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/feedback";
+
+import type { LoginFormState } from "@/features/auth/actions";
 
 export type LoginFormAction = (
   previousState: LoginFormState,
@@ -40,7 +44,7 @@ export function LoginForm({ action, initialState = EMPTY_STATE }: LoginFormProps
           required
           aria-invalid={state.errors?.username ? true : undefined}
           aria-describedby={state.errors?.username ? usernameErrorId : undefined}
-          className="rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary"
+          className={inputClassName}
         />
         {state.errors?.username ? (
           <p id={usernameErrorId} className="text-sm text-danger">
@@ -61,7 +65,7 @@ export function LoginForm({ action, initialState = EMPTY_STATE }: LoginFormProps
           required
           aria-invalid={state.errors?.password ? true : undefined}
           aria-describedby={state.errors?.password ? passwordErrorId : undefined}
-          className="rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary"
+          className={inputClassName}
         />
         {state.errors?.password ? (
           <p id={passwordErrorId} className="text-sm text-danger">
@@ -70,19 +74,11 @@ export function LoginForm({ action, initialState = EMPTY_STATE }: LoginFormProps
         ) : null}
       </div>
 
-      {state.message ? (
-        <p role="alert" className="text-sm text-danger">
-          {state.message}
-        </p>
-      ) : null}
+      {state.message ? <Alert>{state.message}</Alert> : null}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="mt-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <Button type="submit" disabled={pending} className="mt-2">
         {pending ? "Ingresando..." : "Ingresar"}
-      </button>
+      </Button>
     </form>
   );
 }

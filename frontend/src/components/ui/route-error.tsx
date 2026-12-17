@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { buttonClassName } from "./button";
+import { Button } from "./button";
 
 interface RouteErrorProps {
   error: Error & { digest?: string };
@@ -22,9 +22,9 @@ export function RouteError({ error, reset, title = "Algo salió mal" }: RouteErr
         <p className="mt-2 text-sm opacity-70">
           No pudimos mostrar esta sección. Podés intentar de nuevo o volver a la página anterior.
         </p>
-        <button type="button" onClick={reset} className={`${buttonClassName} mt-4`}>
+        <Button type="button" onClick={reset} className="mt-4">
           Reintentar
-        </button>
+        </Button>
       </div>
     </main>
   );

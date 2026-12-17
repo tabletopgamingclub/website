@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 interface AlertProps {
   children: ReactNode;
-  tone?: "danger" | "warning" | "info";
+  tone?: "danger" | "warning" | "info" | "success";
   className?: string;
 }
 
@@ -10,6 +10,7 @@ const TONE_CLASSES = {
   danger: "border-danger/30 bg-danger/10 text-danger",
   warning: "border-warning bg-warning/25",
   info: "border-border bg-surface",
+  success: "border-success/30 bg-success/10 text-success",
 } as const;
 
 export function Alert({ children, tone = "danger", className = "" }: AlertProps) {

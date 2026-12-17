@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { ExternalLink } from "@/components/external-link";
 import { GlossaryCategoryBadge } from "@/features/glossary/components/glossary-category-badge";
-import { getGlossaryTermPath, isLongDefinition } from "@/lib/glossary-display";
+import { getGlossaryTermPath, isLongDefinition } from "@/features/glossary/display";
 import type { GlossaryTerm } from "@/lib/types";
 
 interface GlossaryListProps {

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 import { PageHeader, PageShell } from "@/components/ui/page-shell";
-import { getMonthOfDate, parseMonthParam, toMonthParam } from "@/lib/calendar";
-import { getClubDate } from "@/lib/event-attendance";
+import { getMonthOfDate, parseMonthParam, toMonthParam } from "@/features/events/calendar";
+import { getClubDate } from "@/features/events/event-attendance";
 import { getEventsByMonthRequest } from "@/features/events/api";
 
 import { EventCalendar } from "@/features/events/components/event-calendar";

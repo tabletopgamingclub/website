@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { GlossaryTermChips } from "@/features/glossary/components/glossary-term-chips";
 import type { Activity } from "@/lib/types";
-import { getUserActivitiesPath } from "@/lib/user-paths";
+import { getStudioActivitiesPath } from "@/lib/user-paths";
 
 interface ActivitySummaryListProps {
   activities: Activity[];
@@ -27,7 +27,7 @@ export function ActivitySummaryList({ activities }: ActivitySummaryListProps) {
           <GlossaryTermChips terms={activity.glossaryTerms} className="mt-3" />
           <div className="mt-3">
             <Link
-              href={`${getUserActivitiesPath()}#actividad-${encodeURIComponent(activity.id)}`}
+              href={`${getStudioActivitiesPath()}#actividad-${encodeURIComponent(activity.id)}`}
               className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 opacity-80 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Gestionar actividad

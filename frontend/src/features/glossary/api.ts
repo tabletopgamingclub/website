@@ -2,7 +2,12 @@ import "server-only";
 
 import { api, authHeaders } from "@/lib/api/client";
 import type { PaginatedResponse, PaginationMeta, PaginationParams } from "@/lib/pagination";
-import type { GlossaryTerm, GlossaryTermLink, GlossaryTermStatus } from "@/lib/types";
+import type {
+  GlossaryCategory,
+  GlossaryTerm,
+  GlossaryTermLink,
+  GlossaryTermStatus,
+} from "@/lib/types";
 
 export interface CreateGlossaryTermInput {
   term: string;
@@ -117,11 +122,58 @@ export async function reviewGlossaryProposalRequest(
   );
 }
 
-export async function getGlossaryTermOptions(): Promise<GlossaryTermLink[]> {
+export async function getGlossaryTermOptionsOrEmpty(): Promise<GlossaryTermLink[]> {
   try {
     const response = await api.get<{ terms: GlossaryTermLink[] }>("/glossary/options");
 
     return response.data.terms;
+  } catch {
+    return [];
+  }
+}
+
+export async function getGlossaryCategoriesRequest(): Promise<GlossaryCategory[]> {
+  const response = await api.get<{ categories: GlossaryCategory[] }>("/glossary-categories");
+
+  return response.data.categories;
+}
+
+export async function createGlossaryCategoryRequest(
+  token: string,
+  name: string,
+): Promise<GlossaryCategory> {
+  const response = await api.post<GlossaryCategory>(
+    "/glossary-categories",
+    { name },
+    { ...authHeaders(token) },
+  );
+
+  return response.data;
+}
+
+export async function renameGlossaryCategoryRequest(
+  token: string,
+  id: string,
+  name: string,
+): Promise<GlossaryCategory> {
+  const response = await api.patch<GlossaryCategory>(
+    `/glossary-categories/${encodeURIComponent(id)}`,
+    { name },
+    { ...authHeaders(token) },
+  );
+
+  return response.data;
+}
+
+export async function deleteGlossaryCategoryRequest(token: string, id: string): Promise<void> {
+  await api.delete(`/glossary-categories/${encodeURIComponent(id)}`, {
+    ...authHeaders(token),
+  });
+}
+
+export async function getGlossaryCategoriesOrEmpty(): Promise<GlossaryCategory[]> {
+  try {
+    return await getGlossaryCategoriesRequest();
   } catch {
     return [];
   }

@@ -1,5 +1,6 @@
 "use server";
 
+import { readField } from "@/lib/form-data";
 import { revalidatePath } from "next/cache";
 
 import {
@@ -12,19 +13,13 @@ import {
   createGlossaryCategoryRequest,
   deleteGlossaryCategoryRequest,
   renameGlossaryCategoryRequest,
-} from "@/features/glossary/categories-api";
-import { requireAdmin } from "@/lib/guards";
+} from "@/features/glossary/api";
+import { requireAdmin } from "@/features/auth/guards";
 
 export interface CategoryFormState {
   error?: string;
   name?: string;
   success?: boolean;
-}
-
-function readField(formData: FormData, name: string): string {
-  const value = formData.get(name);
-
-  return typeof value === "string" ? value : "";
 }
 
 function revalidateCategoryViews(): void {

@@ -3,17 +3,19 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
+import { Alert, EmptyState } from "@/components/ui/feedback";
 import { StudioActionCard } from "@/components/studio-action-card";
 import { getOwnActivitiesRequest } from "@/features/activities/api";
 import { isUnauthorizedError } from "@/lib/api/errors";
 import { getUpcomingEventsRequest, type EventDetail } from "@/features/events/api";
-import { requireSession } from "@/lib/guards";
+import { requireSession } from "@/features/auth/guards";
 import { isAdmin, ROLE_LABELS } from "@/lib/roles";
 import type { Activity } from "@/lib/types";
-import { getUserActivitiesPath, getUserProfilePath, USER_PANEL_ENTRY_PATH } from "@/lib/user-paths";
+import { getStudioActivitiesPath, getStudioProfilePath, STUDIO_PATH } from "@/lib/user-paths";
 import { ActivitySummaryList } from "@/features/activities/components/activity-summary-list";
 import { logoutAction } from "@/features/auth/actions";
-import { StudioLogoutButton } from "@/features/auth/components/logout-button";
+import { LogoutButton } from "@/features/auth/components/logout-button";
+import { ButtonLink } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Mi panel | Club Lúdico",
@@ -28,12 +30,6 @@ const eventDateFormatter = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "long",
   timeZone: "UTC",
 });
-
-const primaryLinkClassName =
-  "inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-const textLinkClassName =
-  "inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 opacity-80 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 const SUMMARY_LIMIT = 3;
 
@@ -71,7 +67,7 @@ export default async function StudioDashboardPage() {
           (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
         );
   const recentActivities = sortedActivities?.slice(0, SUMMARY_LIMIT) ?? [];
-  const activitiesHref = getUserActivitiesPath();
+  const activitiesHref = getStudioActivitiesPath();
 
   return (
     <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
@@ -87,18 +83,13 @@ export default async function StudioDashboardPage() {
               </p>
             </div>
             {!hasPenalty ? (
-              <Link href={`${activitiesHref}?crear=1`} className={primaryLinkClassName}>
-                Nueva actividad
-              </Link>
+              <ButtonLink href={`${activitiesHref}?crear=1`}>Nueva actividad</ButtonLink>
             ) : null}
           </div>
         </div>
 
         {user.activePenalty ? (
-          <div
-            role="alert"
-            className="rounded-lg border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-          >
+          <Alert>
             <p className="font-semibold">Tenés una sanción activa</p>
             <p className="mt-1">
               <span className="font-medium">Motivo:</span> {user.activePenalty.reason}
@@ -110,7 +101,7 @@ export default async function StudioDashboardPage() {
             <p className="mt-2 text-xs opacity-80">
               Mientras dure la sanción no vas a poder crear actividades en el club.
             </p>
-          </div>
+          </Alert>
         ) : null}
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
@@ -124,41 +115,37 @@ export default async function StudioDashboardPage() {
                   </span>
                 ) : null}
               </h2>
-              <Link href={activitiesHref} className={textLinkClassName}>
+              <ButtonLink href={activitiesHref} variant="text">
                 Ver todas
-              </Link>
+              </ButtonLink>
             </div>
 
             {activities === null ? (
-              <div
-                role="alert"
-                className="mt-4 rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-              >
+              <Alert className="mt-4">
                 <p>No pudimos cargar tus actividades. Intentá de nuevo en unos minutos.</p>
                 <Link
-                  href={USER_PANEL_ENTRY_PATH}
+                  href={STUDIO_PATH}
                   className="mt-2 inline-flex min-h-11 items-center font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   Reintentar
                 </Link>
-              </div>
+              </Alert>
             ) : recentActivities.length === 0 ? (
-              <div className="mt-4 rounded-xl border border-dashed border-border-strong p-6">
-                <p className="font-medium">Todavía no creaste ninguna actividad.</p>
-                <p className="mt-1 text-sm opacity-70">
-                  {hasPenalty
+              <EmptyState
+                className="mt-4"
+                title="Todavía no creaste ninguna actividad."
+                description={
+                  hasPenalty
                     ? "Cuando termine la sanción vas a poder crear tu primera actividad."
-                    : "Creá una propuesta para compartir en las próximas juntadas del club."}
-                </p>
+                    : "Creá una propuesta para compartir en las próximas juntadas del club."
+                }
+              >
                 {!hasPenalty ? (
-                  <Link
-                    href={`${activitiesHref}?crear=1`}
-                    className={`${primaryLinkClassName} mt-4`}
-                  >
+                  <ButtonLink href={`${activitiesHref}?crear=1`} className="mt-4">
                     Crear mi primera actividad
-                  </Link>
+                  </ButtonLink>
                 ) : null}
-              </div>
+              </EmptyState>
             ) : (
               <>
                 <div className="mt-4">
@@ -207,7 +194,7 @@ export default async function StudioDashboardPage() {
                 />
               )}
               <StudioActionCard
-                href={getUserProfilePath()}
+                href={getStudioProfilePath()}
                 title="Editar perfil"
                 description="Actualizá tu nombre y nombre de usuario."
               />
@@ -215,7 +202,7 @@ export default async function StudioDashboardPage() {
 
             <div className="mt-2 border-t border-border pt-4">
               <form action={logoutAction}>
-                <StudioLogoutButton />
+                <LogoutButton />
               </form>
             </div>
           </aside>

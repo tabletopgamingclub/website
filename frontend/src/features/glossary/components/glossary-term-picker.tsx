@@ -1,5 +1,6 @@
 "use client";
 
+import { inputClassName } from "@/components/ui/input";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import type { GlossaryTermLink } from "@/lib/types";
@@ -139,7 +140,7 @@ export function GlossaryTermPicker({
         }}
         placeholder="Buscar término…"
         autoComplete="off"
-        className="rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary"
+        className={inputClassName}
       />
 
       <div className="max-h-48 overflow-y-auto rounded-md border border-border-strong p-2">

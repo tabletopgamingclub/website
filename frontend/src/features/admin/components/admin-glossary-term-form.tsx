@@ -1,5 +1,8 @@
 "use client";
 
+import { Alert } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
+import { inputClassName } from "@/components/ui/input";
 import { useActionState, useEffect } from "react";
 
 import { GlossaryCategorySelect } from "@/features/glossary/components/glossary-category-select";
@@ -10,17 +13,19 @@ import {
   type GlossaryTermFormState,
 } from "../glossary-actions";
 
-interface GlossaryTermFormProps {
+interface AdminGlossaryTermFormProps {
   term?: GlossaryTerm;
   categories: GlossaryCategoryRef[];
   onCancel: () => void;
   onSuccess: () => void;
 }
 
-const inputClassName =
-  "rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-export function GlossaryTermForm({ term, categories, onCancel, onSuccess }: GlossaryTermFormProps) {
+export function AdminGlossaryTermForm({
+  term,
+  categories,
+  onCancel,
+  onSuccess,
+}: AdminGlossaryTermFormProps) {
   const isEditing = Boolean(term);
   const idPrefix = term ? `term-${term.id}` : "term-new";
   const initialValues = {
@@ -122,28 +127,15 @@ export function GlossaryTermForm({ term, categories, onCancel, onSuccess }: Glos
         ) : null}
       </div>
 
-      {state.message ? (
-        <p role="alert" className="text-sm text-danger">
-          {state.message}
-        </p>
-      ) : null}
+      {state.message ? <Alert>{state.message}</Alert> : null}
 
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={pending}
-          className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button type="button" variant="secondary" onClick={onCancel} disabled={pending}>
           Cancelar
-        </button>
-        <button
-          type="submit"
-          disabled={pending}
-          className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        </Button>
+        <Button type="submit" disabled={pending}>
           {pending ? "Guardando..." : isEditing ? "Guardar cambios" : "Agregar término"}
-        </button>
+        </Button>
       </div>
     </form>
   );

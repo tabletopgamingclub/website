@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -22,9 +24,6 @@ interface AdminActivitiesListProps {
 
 const dateFormatter = new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" });
 
-const controlClassName =
-  "inline-flex min-h-11 items-center rounded-md border border-border-strong px-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
 export function AdminActivitiesList({ activities, glossaryTerms }: AdminActivitiesListProps) {
   const router = useRouter();
   const [modal, setModal] = useState<ActiveModal>(null);
@@ -43,12 +42,9 @@ export function AdminActivitiesList({ activities, glossaryTerms }: AdminActiviti
   return (
     <>
       {status ? (
-        <p
-          role="status"
-          className="mt-4 rounded-md border border-success/30 bg-success/10 p-3 text-sm text-success"
-        >
+        <Alert tone="success" className="mt-4">
           {status}
-        </p>
+        </Alert>
       ) : null}
 
       <ul className="mt-8 flex flex-col gap-3">
@@ -71,26 +67,26 @@ export function AdminActivitiesList({ activities, glossaryTerms }: AdminActiviti
                 <GlossaryTermChips terms={activity.glossaryTerms} className="mt-3" />
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
                   onClick={() => {
                     setStatus(null);
                     setModal({ type: "edit", activity });
                   }}
-                  className={controlClassName}
                 >
                   Editar
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="dangerOutline"
                   onClick={() => {
                     setStatus(null);
                     setModal({ type: "delete", activity });
                   }}
-                  className={`${controlClassName} border-danger/40 text-danger hover:bg-danger/10`}
                 >
                   Eliminar
-                </button>
+                </Button>
               </div>
             </div>
           </li>

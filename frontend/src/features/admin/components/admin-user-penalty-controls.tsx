@@ -1,14 +1,21 @@
 "use client";
 
+import { Alert } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
+import { selectClassName } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Modal } from "@/components/modal";
 import type { ActivePenalty } from "@/lib/types";
-import { applyPenaltyAction, revokePenaltyAction, type PenaltyActionState } from "../actions";
+import {
+  applyPenaltyAction,
+  revokePenaltyAction,
+  type PenaltyActionState,
+} from "../penalty-actions";
 
-interface UserPenaltyControlsProps {
+interface AdminUserPenaltyControlsProps {
   userId: string;
   userName: string;
   isAdminUser: boolean;
@@ -51,7 +58,7 @@ function ApplyPenaltyForm({
           name="reason"
           defaultValue="Uso indebido al crear actividades"
           disabled={pending}
-          className="rounded-md border border-border-strong bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className={selectClassName}
           data-modal-autofocus
         >
           <option value="Uso indebido al crear actividades">
@@ -73,7 +80,7 @@ function ApplyPenaltyForm({
           name="durationDays"
           defaultValue="7"
           disabled={pending}
-          className="rounded-md border border-border-strong bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className={selectClassName}
         >
           <option value="1">1 día</option>
           <option value="3">3 días</option>
@@ -83,39 +90,26 @@ function ApplyPenaltyForm({
         </select>
       </div>
 
-      {state.error ? (
-        <p role="alert" className="text-sm text-danger">
-          {state.error}
-        </p>
-      ) : null}
+      {state.error ? <Alert>{state.error}</Alert> : null}
 
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={pending}
-          className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button type="button" variant="secondary" onClick={onCancel} disabled={pending}>
           Cancelar
-        </button>
-        <button
-          type="submit"
-          disabled={pending}
-          className="inline-flex min-h-11 items-center rounded-md bg-danger px-4 text-sm font-medium text-danger-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        </Button>
+        <Button type="submit" variant="danger" disabled={pending}>
           {pending ? "Aplicando..." : "Confirmar sanción"}
-        </button>
+        </Button>
       </div>
     </form>
   );
 }
 
-export function UserPenaltyControls({
+export function AdminUserPenaltyControls({
   userId,
   userName,
   isAdminUser,
   activePenalty,
-}: Readonly<UserPenaltyControlsProps>) {
+}: Readonly<AdminUserPenaltyControlsProps>) {
   const router = useRouter();
   const [isApplying, setIsApplying] = useState(false);
   const [isRevoking, setIsRevoking] = useState(false);
@@ -124,23 +118,16 @@ export function UserPenaltyControls({
     return <span className="text-xs opacity-50">No aplica</span>;
   }
 
-  const buttonClassName =
-    "inline-flex min-h-11 items-center rounded-md border border-border-strong px-3 text-xs font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50";
-
   return (
     <>
       {activePenalty ? (
-        <button type="button" onClick={() => setIsRevoking(true)} className={buttonClassName}>
+        <Button type="button" variant="secondary" onClick={() => setIsRevoking(true)}>
           Levantar sanción
-        </button>
+        </Button>
       ) : (
-        <button
-          type="button"
-          onClick={() => setIsApplying(true)}
-          className="inline-flex min-h-11 items-center rounded-md bg-danger px-3 text-xs font-medium text-danger-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
+        <Button type="button" variant="danger" onClick={() => setIsApplying(true)}>
           Sancionar
-        </button>
+        </Button>
       )}
 
       {isApplying ? (

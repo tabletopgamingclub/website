@@ -1,5 +1,8 @@
 "use client";
 
+import { Alert } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
+import { inputClassName } from "@/components/ui/input";
 import { useActionState, useEffect } from "react";
 
 import { GlossaryTermPicker } from "@/features/glossary/components/glossary-term-picker";
@@ -7,9 +10,6 @@ import type { Activity, GlossaryTermLink } from "@/lib/types";
 import { updateActivityAction, type ActivityFormState } from "../actions";
 
 const initialEditState: ActivityFormState = {};
-
-const inputClassName =
-  "rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 interface ActivityEditFormProps {
   activity: Activity;
@@ -88,28 +88,15 @@ export function ActivityEditForm({
         error={state.errors?.glossaryTermIds}
       />
 
-      {state.message ? (
-        <p role="alert" className="text-sm text-danger">
-          {state.message}
-        </p>
-      ) : null}
+      {state.message ? <Alert>{state.message}</Alert> : null}
 
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={pending}
-          className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button type="button" variant="secondary" onClick={onCancel} disabled={pending}>
           Cancelar
-        </button>
-        <button
-          type="submit"
-          disabled={pending}
-          className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        </Button>
+        <Button type="submit" disabled={pending}>
           {pending ? "Guardando..." : "Guardar cambios"}
-        </button>
+        </Button>
       </div>
     </form>
   );

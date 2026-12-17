@@ -1,4 +1,7 @@
+import { inputClassName } from "@/components/ui/input";
 import Link from "next/link";
+
+import { Button } from "@/components/ui/button";
 
 import type { GlossaryCategory } from "@/lib/types";
 
@@ -41,15 +44,10 @@ export function GlossarySearch({ categories, query, category }: GlossarySearchPr
           maxLength={100}
           defaultValue={query ?? ""}
           placeholder="Buscar un término o una palabra de la definición"
-          className="min-w-0 flex-1 rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary"
+          className={`${inputClassName} min-w-0 flex-1`}
         />
         {category ? <input type="hidden" name="category" value={category} /> : null}
-        <button
-          type="submit"
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          Buscar
-        </button>
+        <Button type="submit">Buscar</Button>
         {query || category ? (
           <Link
             href="/glossary"
