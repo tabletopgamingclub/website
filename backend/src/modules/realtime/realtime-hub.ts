@@ -11,6 +11,12 @@ const CLOSE_CODE_GOING_AWAY = 1001;
 interface Connection {
   user: AuthUser | null;
   isAlive: boolean;
+  release: () => void;
+}
+
+export interface RealtimeUserListener {
+  connected(user: AuthUser): void;
+  disconnected(userId: string): void;
 }
 
 function belongsTo(connection: Connection, audience: RealtimeAudience): boolean {
@@ -33,10 +39,49 @@ function send(socket: WebSocket, data: string): void {
 
 export function createRealtimeHub() {
   const connections = new Map<WebSocket, Connection>();
+  const socketsPerUser = new Map<string, number>();
+  const listeners = new Set<RealtimeUserListener>();
+
+  function notify(callback: (listener: RealtimeUserListener) => void): void {
+    for (const listener of listeners) {
+      try {
+        callback(listener);
+      } catch (error) {
+        logger.error({ err: error }, "Error al avisar un cambio de conexión");
+      }
+    }
+  }
+
+  function trackUser(user: AuthUser): void {
+    socketsPerUser.set(user.userId, (socketsPerUser.get(user.userId) ?? 0) + 1);
+    notify((listener) => listener.connected(user));
+  }
+
+  function untrackUser(userId: string): void {
+    const remaining = (socketsPerUser.get(userId) ?? 1) - 1;
+
+    if (remaining > 0) {
+      socketsPerUser.set(userId, remaining);
+      return;
+    }
+
+    socketsPerUser.delete(userId);
+    notify((listener) => listener.disconnected(userId));
+  }
 
   return {
     add(socket: WebSocket, user: AuthUser | null): void {
-      connections.set(socket, { user, isAlive: true });
+      const release = () => {
+        if (!connections.delete(socket)) {
+          return;
+        }
+
+        if (user) {
+          untrackUser(user.userId);
+        }
+      };
+
+      connections.set(socket, { user, isAlive: true, release });
 
       socket.on("pong", () => {
         const connection = connections.get(socket);
@@ -46,15 +91,17 @@ export function createRealtimeHub() {
         }
       });
 
-      socket.on("close", () => {
-        connections.delete(socket);
-      });
+      socket.on("close", release);
 
       socket.on("error", (error) => {
         logger.warn({ err: error }, "Error en una conexión de tiempo real");
       });
 
       send(socket, JSON.stringify({ type: "ready", authenticated: user !== null }));
+
+      if (user) {
+        trackUser(user);
+      }
     },
 
     broadcast(message: RealtimeMessage, audience: RealtimeAudience = "everyone"): void {
@@ -75,10 +122,22 @@ export function createRealtimeHub() {
       }
     },
 
+    isUserConnected(userId: string): boolean {
+      return socketsPerUser.has(userId);
+    },
+
+    onUserChange(listener: RealtimeUserListener): () => void {
+      listeners.add(listener);
+
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+
     checkHeartbeats(): void {
       for (const [socket, connection] of connections) {
         if (!connection.isAlive) {
-          connections.delete(socket);
+          connection.release();
           socket.terminate();
           continue;
         }

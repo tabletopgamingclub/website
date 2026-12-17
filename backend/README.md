@@ -115,6 +115,7 @@ Al arrancar, si no existe ningún usuario con rol `ADMIN`, el backend crea uno c
 | `PUT`    | `/api/activities/:activityId/events/:eventId` | Vincula una actividad propia a un evento, idempotente (`403` si tiene sanción)              |
 | `DELETE` | `/api/activities/:activityId/events/:eventId` | Desvincula una actividad de un evento (su dueño o un `ADMIN`)                               |
 | `POST`   | `/api/realtime/tickets`                       | Pase de un solo uso para abrir la conexión de tiempo real (con sesión)                      |
+| `GET`    | `/api/realtime/presence`                      | Quiénes están conectados (solo `ADMIN`)                                                     |
 | `GET`    | `/api/events`                                 | Próximos eventos con sus actividades (`?scope=all` incluye los pasados)                     |
 | `POST`   | `/api/events`                                 | Crea un evento (solo `ADMIN`)                                                               |
 | `GET`    | `/api/events/:id`                             | Detalle de un evento con sus actividades vinculadas                                         |
@@ -157,6 +158,12 @@ El servidor acepta conexiones WebSocket en `ws://<host>/ws`, montadas sobre el m
 - **Mensajes:** JSON con la forma `{ "type": "...", ... }`. Al conectarse, el servidor envía `{ "type": "ready", "authenticated": true | false }`. El cliente no necesita enviar mensajes; los que superen 1 KB cierran la conexión.
 - **Heartbeat:** el servidor envía `ping` cada 30 segundos y cierra las conexiones que no respondieron al anterior.
 - **Cambio de rol:** al cambiar el rol de un usuario se cierran sus conexiones con el código `4001`, para que el cliente se reconecte con un pase nuevo.
+
+Mensajes que envía el servidor:
+
+- `{ "type": "presence", "count" }` a toda conexión autenticada: cuántas personas están conectadas. Varias pestañas de la misma persona cuentan una vez y las conexiones anónimas no cuentan. Al cerrarse la última conexión de alguien se esperan 5 segundos antes de descontarlo, para que una recarga no lo haga parpadear.
+- `{ "type": "presence:users", "users": [{ "id", "name", "username" }] }` solo a administradores: quiénes están conectados, ordenados por nombre. `GET /api/realtime/presence` (solo `ADMIN`) devuelve lo mismo junto con `count`, para mostrarlo antes de que abra la conexión.
+- `{ "type": "attendance", "eventId", "count" }` a todas las conexiones, anónimas incluidas, cada vez que alguien se anota a un evento o se da de baja. Solo viaja la cantidad, nunca quién.
 
 Las conexiones se guardan en memoria, así que esto funciona con una sola instancia del backend.
 
