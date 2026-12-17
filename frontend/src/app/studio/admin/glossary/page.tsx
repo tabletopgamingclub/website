@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { BackLink } from "@/components/back-link";
+import { ButtonLink } from "@/components/ui/button";
+import { Alert } from "@/components/ui/feedback";
 import { ExternalLink } from "@/components/external-link";
 import { PaginationNav } from "@/components/pagination-nav";
-import { getGlossaryCategoriesOrEmpty } from "@/lib/glossary-categories";
-import { getGlossaryProposalsRequest, getGlossaryTermsRequest } from "@/lib/glossary";
-import { requireAdmin } from "@/lib/guards";
+import { getGlossaryCategoriesOrEmpty } from "@/features/glossary/api";
+import { getGlossaryProposalsRequest, getGlossaryTermsRequest } from "@/features/glossary/api";
+import { requireAdmin } from "@/features/auth/guards";
 import {
   getOffset,
   getTotalPages,
@@ -15,8 +16,8 @@ import {
   type PaginatedResponse,
 } from "@/lib/pagination";
 import type { GlossaryTerm } from "@/lib/types";
-import { GlossaryAdminList } from "./glossary-admin-list";
-import { ProposalReviewActions } from "./proposal-review-actions";
+import { AdminGlossaryList } from "@/features/admin/components/admin-glossary-list";
+import { AdminProposalReviewActions } from "@/features/admin/components/admin-proposal-review-actions";
 
 export const metadata: Metadata = {
   title: "Glosario | Club Lúdico",
@@ -100,22 +101,19 @@ export default async function AdminGlossaryPage({ searchParams }: AdminGlossaryP
               Gestioná los términos publicados y revisá las propuestas de los miembros.
             </p>
           </div>
-          <Link
-            href="/studio/admin/glossary-categories"
-            className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
+          <ButtonLink href="/studio/admin/glossary-categories" variant="secondary">
             Categorías
-          </Link>
+          </ButtonLink>
         </div>
 
         <section aria-labelledby="terminos" className="mt-8">
           {glossary.failed ? (
-            <p role="alert" className="mt-4 text-sm text-danger">
+            <Alert className="mt-4">
               No se pudieron cargar los términos. Intentá de nuevo en unos minutos.
-            </p>
+            </Alert>
           ) : (
             <>
-              <GlossaryAdminList
+              <AdminGlossaryList
                 terms={glossary.items}
                 categories={categories}
                 initialCreateOpen={crear === "1"}
@@ -139,9 +137,9 @@ export default async function AdminGlossaryPage({ searchParams }: AdminGlossaryP
           </p>
 
           {proposals.failed ? (
-            <p role="alert" className="mt-4 text-sm text-danger">
+            <Alert className="mt-4">
               No se pudieron cargar las propuestas. Intentá de nuevo en unos minutos.
-            </p>
+            </Alert>
           ) : proposals.items.length === 0 ? (
             <p className="mt-4 text-sm opacity-70">No hay términos propuestos.</p>
           ) : (
@@ -164,7 +162,7 @@ export default async function AdminGlossaryPage({ searchParams }: AdminGlossaryP
                       el {dateFormatter.format(new Date(proposal.createdAt))}
                     </p>
                     <div className="mt-3">
-                      <ProposalReviewActions termId={proposal.id} term={proposal.term} />
+                      <AdminProposalReviewActions termId={proposal.id} term={proposal.term} />
                     </div>
                   </li>
                 ))}

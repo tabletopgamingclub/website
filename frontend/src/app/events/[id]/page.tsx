@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
-import { GlossaryTermChips } from "@/components/glossary-term-chips";
-import { getApiError } from "@/lib/api-errors";
-import { formatAttendeesCount, isPastEventDate } from "@/lib/event-attendance";
-import { getEventAttendanceRequest, getEventRequest, type EventDetail } from "@/lib/events";
-import { getCurrentUser, getSessionToken } from "@/lib/session";
+import { ButtonLink } from "@/components/ui/button";
+import { GlossaryTermChips } from "@/features/glossary/components/glossary-term-chips";
+import { getApiError } from "@/lib/api/errors";
+import { formatAttendeesCount, isPastEventDate } from "@/features/events/event-attendance";
+import {
+  getEventAttendanceRequest,
+  getEventRequest,
+  type EventDetail,
+} from "@/features/events/api";
+import { getCurrentUser, getSessionToken } from "@/features/auth/session";
 import { getStudioEventPath } from "@/lib/user-paths";
-import { AttendanceButton } from "./attendance-button";
+import { AttendanceButton } from "@/features/events/components/attendance-button";
 
 export const metadata: Metadata = {
   title: "Evento | Club Lúdico",
@@ -19,9 +23,6 @@ const eventDateFormatter = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "full",
   timeZone: "UTC",
 });
-
-const manageLinkClassName =
-  "inline-flex min-h-11 items-center rounded-md border border-border-strong px-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 async function loadIsAttending(eventId: string): Promise<boolean> {
   const token = await getSessionToken();
@@ -49,7 +50,7 @@ async function loadEvent(eventId: string): Promise<EventDetail> {
   }
 }
 
-export default async function EventPage({ params }: PageProps<"/events/[id]">) {
+export default async function EventDetailPage({ params }: PageProps<"/events/[id]">) {
   const { id } = await params;
   const [event, user] = await Promise.all([loadEvent(id), getCurrentUser()]);
   const isAdmin = user?.role === "ADMIN";
@@ -82,13 +83,13 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
           {user ? (
             <nav aria-label="Gestionar este evento" className="mt-6 flex flex-wrap gap-3">
               {isAdmin ? (
-                <Link href="/studio/admin/events" className={manageLinkClassName}>
+                <ButtonLink href="/studio/admin/events" variant="secondary">
                   Administrar eventos
-                </Link>
+                </ButtonLink>
               ) : null}
-              <Link href={getStudioEventPath(event.id)} className={manageLinkClassName}>
+              <ButtonLink href={getStudioEventPath(event.id)} variant="secondary">
                 {isAdmin ? "Gestionar actividades" : "Vincular mis actividades"}
-              </Link>
+              </ButtonLink>
             </nav>
           ) : null}
         </div>

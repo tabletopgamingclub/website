@@ -1,12 +1,8 @@
-import Link from "next/link";
-
+import { ButtonLink } from "@/components/ui/button";
 import { BlurText } from "@/components/ui/blur-text";
 import { ClubBadge } from "@/components/ui/club-badge";
 import { DotGrid } from "@/components/ui/dot-grid";
 import { RotatingText } from "@/components/ui/rotating-text";
-
-const primaryLinkClassName =
-  "inline-flex min-h-11 w-fit items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 const GAME_KINDS = ["juegos de mesa", "rol", "cartas", "estrategia"] as const;
 
@@ -35,12 +31,8 @@ export default function Home() {
               de la comunidad.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/events" className={primaryLinkClassName}>
-                Ver eventos
-              </Link>
-              <Link href="/glossary" className={primaryLinkClassName}>
-                Ver glosario
-              </Link>
+              <ButtonLink href="/events">Ver eventos</ButtonLink>
+              <ButtonLink href="/glossary">Ver glosario</ButtonLink>
             </div>
           </div>
           <ClubBadge className="mx-auto size-44 sm:size-56 md:size-64" />

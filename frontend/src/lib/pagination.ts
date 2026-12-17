@@ -35,6 +35,20 @@ export function getTotalPages(pagination: PaginationMeta): number {
   return Math.max(1, Math.ceil(pagination.total / pagination.limit));
 }
 
+export async function loadPaginatedPage<T>(
+  requestedPage: number,
+  load: (page: number) => Promise<PaginatedResponse<T>>,
+): Promise<{ data: PaginatedResponse<T>; page: number }> {
+  const data = await load(requestedPage);
+  const totalPages = getTotalPages(data.pagination);
+
+  if (requestedPage > totalPages) {
+    return { data: await load(totalPages), page: totalPages };
+  }
+
+  return { data, page: Math.min(requestedPage, totalPages) };
+}
+
 export function getPageHref(
   pathname: string,
   page: number,

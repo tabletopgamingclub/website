@@ -3,10 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
-import { RegisterForm } from "@/components/register-form";
-import { getRoleHomePath } from "@/lib/role-redirect";
-import { getCurrentUser } from "@/lib/session";
-import { registerAction } from "./actions";
+import { RegisterForm } from "@/features/auth/components/register-form";
+import { getRoleHomePath } from "@/lib/roles";
+import { getCurrentUser } from "@/features/auth/session";
+import { registerAction } from "@/features/auth/actions";
 
 export const metadata: Metadata = {
   title: "Solicitar alta | Club Lúdico",
