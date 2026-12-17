@@ -10,7 +10,7 @@ interface PaginationNavProps {
 }
 
 const linkClassName =
-  "inline-block rounded-md border border-black/15 px-3 py-1.5 text-sm transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground dark:border-white/20 dark:hover:bg-white/10";
+  "inline-block rounded-md border border-border-strong px-3 py-1.5 text-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 export function PaginationNav({ pathname, page, totalPages, param }: PaginationNavProps) {
   if (totalPages <= 1) {

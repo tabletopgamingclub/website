@@ -1,20 +1,6 @@
 import { AppError } from "../../errors/app-error.js";
-import { validateUsername } from "../auth/auth.validation.js";
+import { validateName, validateUsername } from "../auth/auth.validation.js";
 import type { UpdateUserData } from "../users/user.js";
-
-const NAME_MAX_LENGTH = 80;
-
-export function validateName(name: string): string | undefined {
-  if (name.length === 0) {
-    return "El nombre es obligatorio.";
-  }
-
-  if (name.length > NAME_MAX_LENGTH) {
-    return `El nombre puede tener hasta ${NAME_MAX_LENGTH} caracteres.`;
-  }
-
-  return undefined;
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

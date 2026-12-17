@@ -56,6 +56,10 @@ export async function loginAction(
       return { message: "Usuario o contraseña incorrectos." };
     }
 
+    if (apiError?.status === 403 && apiError.message) {
+      return { message: apiError.message };
+    }
+
     return { message: "No se pudo iniciar sesión. Intentá de nuevo en unos minutos." };
   }
 

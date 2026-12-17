@@ -34,7 +34,7 @@ export function DeleteEventButton({ eventId, eventTitle }: DeleteEventButtonProp
       <button
         type="button"
         onClick={openConfirmation}
-        className="text-sm text-red-600 underline underline-offset-4 opacity-80 hover:opacity-100 dark:text-red-400"
+        className="text-sm text-danger underline underline-offset-4 opacity-80 hover:opacity-100"
       >
         Eliminar
       </button>
@@ -43,7 +43,7 @@ export function DeleteEventButton({ eventId, eventTitle }: DeleteEventButtonProp
         ref={dialogRef}
         onClose={() => setConfirming(false)}
         aria-labelledby="delete-event-title"
-        className="m-auto w-full max-w-md rounded-xl border border-black/15 bg-background p-6 shadow-lg dark:border-white/20"
+        className="m-auto w-full max-w-md rounded-xl border border-border-strong bg-background p-6 shadow-lg"
       >
         <h2 id="delete-event-title" className="text-lg font-semibold">
           ¿Eliminar el evento?
@@ -53,7 +53,7 @@ export function DeleteEventButton({ eventId, eventTitle }: DeleteEventButtonProp
         </p>
 
         {confirming && state.error ? (
-          <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
+          <p role="alert" className="mt-3 text-sm text-danger">
             {state.error}
           </p>
         ) : null}
@@ -71,7 +71,7 @@ export function DeleteEventButton({ eventId, eventTitle }: DeleteEventButtonProp
           <button
             type="submit"
             disabled={pending}
-            className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-md bg-danger px-4 py-2 text-sm font-medium text-danger-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {pending ? "Eliminando..." : "Eliminar"}
           </button>

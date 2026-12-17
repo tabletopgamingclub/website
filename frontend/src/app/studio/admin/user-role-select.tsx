@@ -30,7 +30,7 @@ export function UserRoleSelect({ userId, userName, role }: UserRoleSelectProps) 
           name="role"
           defaultValue={role}
           disabled={pending}
-          className="rounded-md border border-black/15 bg-transparent px-2 py-1 text-sm dark:border-white/20"
+          className="rounded-md border border-border-strong bg-transparent px-2 py-1 text-sm"
         >
           {USER_ROLES.map((option) => (
             <option key={option} value={option}>
@@ -41,18 +41,18 @@ export function UserRoleSelect({ userId, userName, role }: UserRoleSelectProps) 
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md border border-black/15 px-3 py-1 text-sm font-medium transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/20 dark:hover:bg-white/10"
+          className="rounded-md border border-border-strong px-3 py-1 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "Guardando..." : "Guardar"}
         </button>
       </div>
       {state.error ? (
-        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="text-xs text-danger">
           {state.error}
         </p>
       ) : null}
       {state.success ? (
-        <p role="status" className="text-xs text-green-700 dark:text-green-400">
+        <p role="status" className="text-xs text-success">
           Rol actualizado.
         </p>
       ) : null}

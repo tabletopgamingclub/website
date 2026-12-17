@@ -14,7 +14,7 @@ export default async function NewEventPage() {
   return (
     <main className="flex flex-1 justify-center px-6 py-16">
       <section className="w-full max-w-xl">
-        <p className="text-sm uppercase tracking-wide opacity-60">Panel de administración</p>
+        <p className="text-sm uppercase tracking-wide opacity-70">Panel de administración</p>
         <h1 className="mt-2 text-3xl font-semibold">Crear evento</h1>
         <p className="mt-2 text-sm opacity-70">
           Completá los datos para publicar una nueva actividad en el club.

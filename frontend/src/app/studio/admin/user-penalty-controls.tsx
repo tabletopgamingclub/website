@@ -40,14 +40,12 @@ export function UserPenaltyControls({
           <button
             type="submit"
             disabled={revokePending}
-            className="rounded-md border border-black/20 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-black/5 disabled:opacity-50 dark:border-white/25 dark:hover:bg-white/10"
+            className="rounded-md border border-border-strong px-3 py-1.5 text-xs font-medium transition-colors hover:bg-muted disabled:opacity-50"
           >
             {revokePending ? "Levantando..." : "Levantar sanción"}
           </button>
         </form>
-        {revokeState.error ? (
-          <p className="text-xs text-red-600 dark:text-red-400">{revokeState.error}</p>
-        ) : null}
+        {revokeState.error ? <p className="text-xs text-danger">{revokeState.error}</p> : null}
       </div>
     );
   }
@@ -57,7 +55,7 @@ export function UserPenaltyControls({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
+        className="rounded-md bg-danger px-3 py-1.5 text-xs font-medium text-danger-foreground transition-opacity hover:opacity-90"
       >
         Sancionar
       </button>
@@ -67,7 +65,7 @@ export function UserPenaltyControls({
   return (
     <form
       action={applyAction}
-      className="flex min-w-60 flex-col gap-2 rounded-lg border border-black/15 p-3 dark:border-white/20"
+      className="flex min-w-60 flex-col gap-2 rounded-lg border border-border-strong p-3"
     >
       <p className="text-xs font-medium">Sancionar a {userName}</p>
       <input type="hidden" name="userId" value={userId} />
@@ -80,7 +78,7 @@ export function UserPenaltyControls({
           id={`reason-${userId}`}
           name="reason"
           defaultValue="Uso indebido al crear actividades"
-          className="rounded-md border border-black/15 bg-background px-2 py-1.5 text-xs dark:border-white/20"
+          className="rounded-md border border-border-strong bg-background px-2 py-1.5 text-xs"
         >
           <option value="Uso indebido al crear actividades">
             Uso indebido al crear actividades
@@ -100,7 +98,7 @@ export function UserPenaltyControls({
           id={`days-${userId}`}
           name="durationDays"
           defaultValue="7"
-          className="rounded-md border border-black/15 bg-background px-2 py-1.5 text-xs dark:border-white/20"
+          className="rounded-md border border-border-strong bg-background px-2 py-1.5 text-xs"
         >
           <option value="1">1 día</option>
           <option value="3">3 días</option>
@@ -110,15 +108,13 @@ export function UserPenaltyControls({
         </select>
       </div>
 
-      {applyState.error ? (
-        <p className="text-xs text-red-600 dark:text-red-400">{applyState.error}</p>
-      ) : null}
+      {applyState.error ? <p className="text-xs text-danger">{applyState.error}</p> : null}
 
       <div className="mt-1 flex items-center gap-2">
         <button
           type="submit"
           disabled={applyPending}
-          className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="rounded-md bg-danger px-3 py-1.5 text-xs font-medium text-danger-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {applyPending ? "Aplicando..." : "Confirmar"}
         </button>
