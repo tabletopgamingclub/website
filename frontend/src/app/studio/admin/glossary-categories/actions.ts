@@ -30,6 +30,7 @@ function readField(formData: FormData, name: string): string {
 function revalidateCategoryViews(): void {
   revalidatePath("/glossary");
   revalidatePath("/studio/admin");
+  revalidatePath("/studio/admin/glossary");
   revalidatePath("/studio/admin/glossary-categories");
 }
 

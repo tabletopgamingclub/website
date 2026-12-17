@@ -82,11 +82,8 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
           {user ? (
             <nav aria-label="Gestionar este evento" className="mt-6 flex flex-wrap gap-3">
               {isAdmin ? (
-                <Link
-                  href={`/studio/admin/events/${encodeURIComponent(event.id)}/edit`}
-                  className={manageLinkClassName}
-                >
-                  Editar evento
+                <Link href="/studio/admin/events" className={manageLinkClassName}>
+                  Administrar eventos
                 </Link>
               ) : null}
               <Link href={getStudioEventPath(event.id)} className={manageLinkClassName}>

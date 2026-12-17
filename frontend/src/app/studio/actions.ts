@@ -7,7 +7,7 @@ import { handleActionError, pickFieldErrors, SESSION_REDIRECTS } from "@/lib/act
 import { requireSession } from "@/lib/guards";
 import { updateProfileRequest } from "@/lib/profile";
 import { clearSession } from "@/lib/session";
-import { getUserPanelPath } from "@/lib/user-paths";
+import { getUserPanelPath, getUserProfilePath } from "@/lib/user-paths";
 
 export interface ProfileFormState {
   errors?: {
@@ -68,6 +68,7 @@ export async function updateProfileAction(
   }
 
   revalidatePath(getUserPanelPath());
+  revalidatePath(getUserProfilePath());
 
   return { values, success: true };
 }

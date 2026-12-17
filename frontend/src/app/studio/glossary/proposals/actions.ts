@@ -82,6 +82,7 @@ export async function proposeGlossaryTermAction(
 
   revalidatePath("/studio/glossary/proposals");
   revalidatePath("/studio/admin");
+  revalidatePath("/studio/admin/glossary");
 
   return { success: true };
 }

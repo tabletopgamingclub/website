@@ -11,13 +11,14 @@ import {
 } from "@/lib/action-errors";
 import { requireAdmin } from "@/lib/guards";
 import {
+  createGlossaryTermRequest,
   deleteGlossaryTermRequest,
   reviewGlossaryProposalRequest,
   updateGlossaryTermRequest,
   type GlossaryProposalDecision,
 } from "@/lib/glossary";
 
-export interface GlossaryEditState {
+export interface GlossaryTermFormState {
   errors?: {
     term?: string;
     definition?: string;
@@ -56,22 +57,81 @@ function readField(formData: FormData, name: string): string {
 
 function revalidateGlossaryViews(): void {
   revalidatePath("/glossary");
-  revalidatePath("/studio/admin");
+  revalidatePath("/studio");
   revalidatePath("/studio/glossary/proposals");
+  revalidatePath("/studio/admin");
+  revalidatePath("/studio/admin/glossary");
+  revalidatePath("/studio/admin/glossary-categories");
 }
 
-export async function updateGlossaryTermAction(
-  _previousState: GlossaryEditState,
-  formData: FormData,
-): Promise<GlossaryEditState> {
-  const { token } = await requireAdmin();
-  const id = readField(formData, "id");
-  const values = {
+function readValues(formData: FormData): NonNullable<GlossaryTermFormState["values"]> {
+  return {
     term: readField(formData, "term").trim(),
     definition: readField(formData, "definition").trim(),
     externalUrl: readField(formData, "externalUrl").trim(),
     categoryId: readField(formData, "categoryId"),
   };
+}
+
+function toFormError(
+  error: unknown,
+  values: NonNullable<GlossaryTermFormState["values"]>,
+): GlossaryTermFormState {
+  const apiError = handleActionError(error);
+  const errors = pickFieldErrors(apiError, GLOSSARY_FIELDS);
+
+  if (errors) {
+    return { values, errors };
+  }
+
+  if (apiError?.status === 409) {
+    return {
+      values,
+      errors: {
+        term:
+          apiError.fieldErrors?.term ?? apiError.message ?? "Ese término ya existe en el glosario.",
+      },
+    };
+  }
+
+  return {
+    values,
+    message:
+      getApiMessage(apiError, [400], INVALID_TERM_MESSAGE) ??
+      getApiMessage(apiError, [404], TERM_NOT_FOUND_MESSAGE) ??
+      getStatusMessage(apiError, {
+        401: "Tu sesión venció. Volvé a iniciar sesión para guardar términos.",
+        403: "No tenés permisos para modificar términos del glosario.",
+      }) ??
+      "No se pudo guardar el término. Intentá de nuevo en unos minutos.",
+  };
+}
+
+export async function createGlossaryTermAction(
+  _previousState: GlossaryTermFormState,
+  formData: FormData,
+): Promise<GlossaryTermFormState> {
+  const { token } = await requireAdmin();
+  const values = readValues(formData);
+
+  try {
+    await createGlossaryTermRequest(token, values);
+  } catch (error) {
+    return toFormError(error, values);
+  }
+
+  revalidateGlossaryViews();
+
+  return { success: true };
+}
+
+export async function updateGlossaryTermAction(
+  _previousState: GlossaryTermFormState,
+  formData: FormData,
+): Promise<GlossaryTermFormState> {
+  const { token } = await requireAdmin();
+  const id = readField(formData, "id");
+  const values = readValues(formData);
 
   if (!id) {
     return { values, message: "No se pudo identificar el término a editar." };
@@ -80,36 +140,7 @@ export async function updateGlossaryTermAction(
   try {
     await updateGlossaryTermRequest(token, id, values);
   } catch (error) {
-    const apiError = handleActionError(error);
-    const errors = pickFieldErrors(apiError, GLOSSARY_FIELDS);
-
-    if (errors) {
-      return { values, errors };
-    }
-
-    if (apiError?.status === 409) {
-      return {
-        values,
-        errors: {
-          term:
-            apiError.fieldErrors?.term ??
-            apiError.message ??
-            "Ese término ya existe en el glosario.",
-        },
-      };
-    }
-
-    return {
-      values,
-      message:
-        getApiMessage(apiError, [400], INVALID_TERM_MESSAGE) ??
-        getApiMessage(apiError, [404], TERM_NOT_FOUND_MESSAGE) ??
-        getStatusMessage(apiError, {
-          401: "Tu sesión venció. Volvé a iniciar sesión para editar términos.",
-          403: "No tenés permisos para editar términos del glosario.",
-        }) ??
-        "No se pudo guardar el término. Intentá de nuevo en unos minutos.",
-    };
+    return toFormError(error, values);
   }
 
   revalidateGlossaryViews();

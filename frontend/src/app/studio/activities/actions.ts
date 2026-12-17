@@ -90,6 +90,9 @@ export async function createActivityAction(
   }
 
   revalidatePath("/studio/activities");
+  revalidatePath("/studio");
+  revalidatePath("/studio/admin");
+  revalidatePath("/studio/admin/activities");
 
   return { success: true };
 }
@@ -145,6 +148,8 @@ export async function updateActivityAction(
   }
 
   revalidatePath("/studio/activities");
+  revalidatePath("/studio");
+  revalidatePath("/studio/admin");
   revalidatePath("/studio/admin/activities");
   revalidatePath("/events");
 
@@ -180,6 +185,8 @@ export async function deleteActivityAction(
   }
 
   revalidatePath("/studio/activities");
+  revalidatePath("/studio");
+  revalidatePath("/studio/admin");
   revalidatePath("/studio/admin/activities");
   revalidatePath("/events");
 

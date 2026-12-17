@@ -50,6 +50,7 @@ export async function changeUserRoleAction(
   }
 
   revalidatePath("/studio/admin");
+  revalidatePath("/studio/admin/users");
 
   return { success: true };
 }

@@ -10,17 +10,20 @@ import { getGlossaryTermOptions } from "@/lib/glossary";
 import { requireSession } from "@/lib/guards";
 import type { Activity } from "@/lib/types";
 import { getStudioEventPath, getUserPanelPath } from "@/lib/user-paths";
-import { ActivityItem } from "./activity-item";
-import { CreateActivityForm } from "./create-activity-form";
+import { MemberActivities } from "./member-activities-list";
 
 export const metadata: Metadata = {
   title: "Mis actividades | Club Lúdico",
 };
 
-const dateFormatter = new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" });
 const eventDateFormatter = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "long",
   timeZone: "UTC",
+});
+
+const penaltyDateFormatter = new Intl.DateTimeFormat("es-AR", {
+  dateStyle: "long",
+  timeStyle: "short",
 });
 
 async function loadActivities(token: string): Promise<Activity[]> {
@@ -45,52 +48,62 @@ async function loadUpcomingEvents(): Promise<EventDetail[]> {
   }
 }
 
-export default async function ActivitiesPage() {
-  const { token } = await requireSession();
+interface ActivitiesPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function ActivitiesPage({ searchParams }: ActivitiesPageProps) {
+  const { crear } = await searchParams;
+  const { token, user } = await requireSession();
   const [activities, upcomingEvents, glossaryTerms] = await Promise.all([
     loadActivities(token),
     loadUpcomingEvents(),
     getGlossaryTermOptions(),
   ]);
+  const hasPenalty = Boolean(user.activePenalty);
 
   return (
     <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
-      <div className="flex w-full max-w-2xl flex-col gap-10">
+      <div className="flex w-full max-w-3xl flex-col gap-8">
         <div>
           <BackLink href={getUserPanelPath()} label="Volver al panel" />
           <p className="mt-4 text-sm uppercase tracking-wide opacity-70">Mi panel</p>
           <h1 className="mt-2 text-3xl font-semibold">Mis actividades</h1>
+          <p className="mt-2 text-sm opacity-70">
+            Para sumar una actividad a una juntada, elegí el evento desde{" "}
+            <Link href="#eventos" className="underline underline-offset-4">
+              Próximos eventos
+            </Link>{" "}
+            y vinculala desde su detalle.
+          </p>
         </div>
 
-        <p className="-mt-6 text-sm opacity-70">
-          Para sumar una actividad a una juntada, elegí el evento desde{" "}
-          <Link href="#eventos" className="underline underline-offset-4">
-            Próximos eventos
-          </Link>{" "}
-          y vinculala desde su detalle.
-        </p>
+        {user.activePenalty ? (
+          <div
+            role="alert"
+            className="rounded-lg border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
+          >
+            <p className="font-semibold">Tenés una sanción activa</p>
+            <p className="mt-1">
+              <span className="font-medium">Motivo:</span> {user.activePenalty.reason}
+            </p>
+            <p className="mt-1">
+              <span className="font-medium">Vigente hasta:</span>{" "}
+              {penaltyDateFormatter.format(new Date(user.activePenalty.endsAt))}
+            </p>
+            <p className="mt-2 text-xs opacity-80">
+              Mientras dure la sanción no vas a poder crear actividades en el club.
+            </p>
+          </div>
+        ) : null}
 
-        <section className="rounded-xl border border-border p-6 shadow-sm">
-          <h2 className="mb-4 text-lg font-semibold">Crear una actividad</h2>
-          <CreateActivityForm glossaryTerms={glossaryTerms} />
-        </section>
-
-        <section>
-          <h2 className="text-lg font-semibold">Actividades creadas</h2>
-          {activities.length === 0 ? (
-            <p className="mt-4 text-sm opacity-70">Todavía no creaste ninguna actividad.</p>
-          ) : (
-            <ul className="mt-4 flex flex-col gap-3">
-              {activities.map((activity) => (
-                <ActivityItem
-                  key={activity.id}
-                  activity={activity}
-                  glossaryTerms={glossaryTerms}
-                  formattedDate={dateFormatter.format(new Date(activity.createdAt))}
-                />
-              ))}
-            </ul>
-          )}
+        <section aria-label="Actividades creadas">
+          <MemberActivities
+            activities={activities}
+            glossaryTerms={glossaryTerms}
+            canCreate={!hasPenalty}
+            initialCreateOpen={crear === "1"}
+          />
         </section>
 
         <section id="eventos" className="scroll-mt-24">
@@ -117,7 +130,7 @@ export default async function ActivitiesPage() {
                   </div>
                   <Link
                     href={getStudioEventPath(event.id)}
-                    className="rounded-md border border-border-strong px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
+                    className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     Vincular actividades
                   </Link>
