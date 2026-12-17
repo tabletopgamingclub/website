@@ -1,12 +1,7 @@
-import { api } from "./api";
+import "server-only";
 
-export interface Activity {
-  id: string;
-  title: string;
-  description: string;
-  createdAt: string;
-  updatedAt: string;
-}
+import { api } from "./api";
+import type { Activity } from "./types";
 
 export interface CreateActivityInput {
   title: string;

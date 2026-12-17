@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { getOwnActivitiesRequest, type Activity } from "@/lib/activities";
+import { getOwnActivitiesRequest } from "@/lib/activities";
 import { isUnauthorizedError } from "@/lib/api-errors";
 import { getUpcomingEventsRequest, type EventDetail } from "@/lib/events";
 import { requireSession } from "@/lib/guards";
+import type { Activity } from "@/lib/types";
 import { getStudioEventPath, getUserPanelPath } from "@/lib/user-paths";
 import { CreateActivityForm } from "./create-activity-form";
 

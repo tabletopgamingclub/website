@@ -1,13 +1,8 @@
+import "server-only";
+
 import { api } from "./api";
 import type { UserRole } from "./roles";
-
-export interface ActivePenalty {
-  id: string;
-  reason: string;
-  startsAt: string;
-  endsAt: string;
-  appliedById: string;
-}
+import type { ActivePenalty } from "./types";
 
 export interface AuthenticatedUser {
   id: string;

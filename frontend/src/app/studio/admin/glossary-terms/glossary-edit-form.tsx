@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 
-import type { GlossaryTerm } from "@/lib/glossary";
+import type { GlossaryTerm } from "@/lib/types";
 import { updateGlossaryTermAction, type GlossaryEditState } from "./actions";
 
 const initialState: GlossaryEditState = {};

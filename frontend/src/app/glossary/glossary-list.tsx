@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import type { GlossaryTerm } from "@/lib/glossary";
+import type { GlossaryTerm } from "@/lib/types";
 
 interface GlossaryListProps {
   terms: GlossaryTerm[];
