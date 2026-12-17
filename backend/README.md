@@ -121,6 +121,8 @@ Al arrancar, si no existe ningún usuario con rol `ADMIN`, el backend crea uno c
 
 Los listados (`/api/admin/users`, `/api/activities`, `/api/events` y `/api/glossary`) aceptan `limit` (entero entre 1 y 100, por defecto 20) y `offset` (entero mayor o igual a 0, por defecto 0). La respuesta incluye `pagination` con `limit`, `offset`, `total` y `hasMore`.
 
+`GET /api/events` también acepta `month` con formato `AAAA-MM` (por ejemplo `2026-12`): devuelve los eventos de ese mes, pasados o futuros, e ignora `scope`. Lo usa el calendario de eventos.
+
 ### Registro y aprobación
 
 Una cuenta creada con `POST /api/auth/register` queda en estado `PENDING` con rol `MEMBER` y no puede iniciar sesión hasta que un `ADMIN` la apruebe con `PATCH /api/admin/users/:id/approval` (`{ "status": "APPROVED" | "REJECTED" }`). El login responde `403 ACCOUNT_PENDING` o `403 ACCOUNT_REJECTED` según el estado, y las rutas protegidas responden `401 ACCOUNT_NOT_APPROVED` si una cuenta deja de estar aprobada aunque tenga un token vigente. Un administrador no puede cambiar el estado de su propia cuenta.

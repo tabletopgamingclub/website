@@ -1,9 +1,15 @@
 import { AppError } from "../../errors/app-error.js";
-import type { CreateEventInput, EventListScope, UpdateEventInput } from "./event.js";
+import type {
+  CreateEventInput,
+  EventDateRange,
+  EventListScope,
+  UpdateEventInput,
+} from "./event.js";
 
 const TITLE_MAX_LENGTH = 120;
 const DESCRIPTION_MAX_LENGTH = 1000;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const MONTH_PATTERN = /^([12]\d{3})-(0[1-9]|1[0-2])$/;
 
 export function validateTitle(title: string): string | undefined {
   if (title.length === 0) {
@@ -166,4 +172,26 @@ export function parseEventListScope(value: unknown): EventListScope {
   throw new AppError(400, "VALIDATION_ERROR", "Parámetro de búsqueda inválido.", {
     scope: `El alcance debe ser uno de: ${EVENT_LIST_SCOPES.join(", ")}.`,
   });
+}
+
+export function parseEventMonth(value: unknown): EventDateRange | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  const match = typeof value === "string" ? MONTH_PATTERN.exec(value) : null;
+
+  if (!match) {
+    throw new AppError(400, "VALIDATION_ERROR", "Parámetro de búsqueda inválido.", {
+      month: "El mes debe tener el formato AAAA-MM.",
+    });
+  }
+
+  const year = Number(match[1]);
+  const monthIndex = Number(match[2]) - 1;
+
+  return {
+    from: new Date(Date.UTC(year, monthIndex, 1)),
+    to: new Date(Date.UTC(year, monthIndex + 1, 1)),
+  };
 }
