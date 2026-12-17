@@ -25,6 +25,10 @@ function termNotFoundError(): AppError {
   return new AppError(404, "TERM_NOT_FOUND", "El término no existe en el glosario.");
 }
 
+function proposalNotFoundError(): AppError {
+  return new AppError(404, "PROPOSAL_NOT_FOUND", "La propuesta no existe.");
+}
+
 function slugConflictError(slug: string, owner: GlossaryTerm | null): AppError {
   return new AppError(
     409,
@@ -148,42 +152,34 @@ export function createGlossaryService(terms: GlossaryTermRepository) {
 
     async listProposals(
       actor: AuthUser,
+      status: GlossaryTermStatus,
       pagination: PaginationParams,
     ): Promise<PaginatedResult<GlossaryTerm>> {
       return terms.list(
         {
-          status: "PENDING",
+          status,
           proposedById: actor.role === ROLES.admin ? undefined : actor.userId,
         },
         pagination,
       );
     },
 
-    async reviewProposal(
-      id: string,
-      decision: GlossaryProposalDecision,
-    ): Promise<GlossaryTerm | null> {
+    async reviewProposal(id: string, status: GlossaryProposalDecision): Promise<GlossaryTerm> {
       const existing = await terms.findById(id);
 
-      if (!existing) {
-        throw termNotFoundError();
+      if (!existing || existing.proposedBy === null) {
+        throw proposalNotFoundError();
       }
 
-      if (existing.status !== "PENDING") {
-        throw new AppError(409, "TERM_NOT_PENDING", "El término ya forma parte del glosario.");
+      if (existing.status === status) {
+        return existing;
       }
 
       try {
-        if (decision === "REJECTED") {
-          await terms.delete(id);
-
-          return null;
-        }
-
-        return await terms.update(id, { status: "APPROVED" });
+        return await terms.update(id, { status });
       } catch (error) {
         if (error instanceof GlossaryTermNotFoundError) {
-          throw termNotFoundError();
+          throw proposalNotFoundError();
         }
 
         throw error;

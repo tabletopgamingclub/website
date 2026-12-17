@@ -8,6 +8,7 @@ import {
   parseCreateGlossaryTermInput,
   parseGlossaryTermSearch,
   parseProposalStatus,
+  parseProposalStatusQuery,
   parseUpdateGlossaryTermInput,
 } from "./glossary.validation.js";
 
@@ -51,7 +52,8 @@ export const proposeGlossaryTerm: AuthedHandler = async (req, res) => {
 
 export const listGlossaryProposals: AuthedHandler = async (req, res) => {
   const pagination = parsePaginationQuery(req.query);
-  const result = await glossaryService.listProposals(req.user, pagination);
+  const status = parseProposalStatusQuery(req.query.status);
+  const result = await glossaryService.listProposals(req.user, status, pagination);
 
   res.status(200).json({
     terms: result.items,
@@ -63,11 +65,6 @@ export const reviewGlossaryProposal: AuthedHandler<{ id: string }> = async (req,
   const id = parseNonEmptyStringParam(req.params.id, "id");
   const decision = parseProposalStatus(req.body);
   const term = await glossaryService.reviewProposal(id, decision);
-
-  if (!term) {
-    res.status(204).send();
-    return;
-  }
 
   res.status(200).json({ term });
 };

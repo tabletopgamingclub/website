@@ -18,6 +18,14 @@ import type {
 } from "./activity.js";
 import type { ActivityRepository } from "./activity.repository.js";
 
+function activityNotFoundError(): AppError {
+  return new AppError(404, "ACTIVITY_NOT_FOUND", "La actividad no existe.");
+}
+
+function eventNotFoundError(): AppError {
+  return new AppError(404, "EVENT_NOT_FOUND", "El evento no existe.");
+}
+
 export function createActivitiesService(
   activities: ActivityRepository,
   penalties: Pick<PenaltiesService, "assertUserCanManageActivities">,
@@ -39,7 +47,7 @@ export function createActivitiesService(
     const ownerId = await activities.findOwnerId(activityId);
 
     if (!ownerId) {
-      throw new AppError(404, "ACTIVITY_NOT_FOUND", "La actividad no existe.");
+      throw activityNotFoundError();
     }
 
     return ownerId;
@@ -95,7 +103,7 @@ export function createActivitiesService(
         return await activities.update(activityId, input);
       } catch (error) {
         if (error instanceof ActivityNotFoundError) {
-          throw new AppError(404, "ACTIVITY_NOT_FOUND", "La actividad no existe.");
+          throw activityNotFoundError();
         }
 
         throw error;
@@ -108,7 +116,7 @@ export function createActivitiesService(
       const deleted = await activities.delete(activityId);
 
       if (!deleted) {
-        throw new AppError(404, "ACTIVITY_NOT_FOUND", "La actividad no existe.");
+        throw activityNotFoundError();
       }
     },
 
@@ -120,7 +128,7 @@ export function createActivitiesService(
         await activities.linkToEvent(activityId, eventId);
       } catch (error) {
         if (error instanceof LinkedEventNotFoundError) {
-          throw new AppError(404, "EVENT_NOT_FOUND", "El evento no existe.");
+          throw eventNotFoundError();
         }
 
         if (error instanceof ActivityAlreadyLinkedError) {

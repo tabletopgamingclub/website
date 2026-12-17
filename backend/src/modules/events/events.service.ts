@@ -11,6 +11,10 @@ import type {
 import { startOfClubDay } from "./club-time.js";
 import type { EventRepository } from "./event.repository.js";
 
+function eventNotFoundError(): AppError {
+  return new AppError(404, "EVENT_NOT_FOUND", "El evento no existe.");
+}
+
 export function createEventsService(events: EventRepository) {
   return {
     createEvent(authorId: string, input: CreateEventInput): Promise<EventSummary> {
@@ -36,7 +40,7 @@ export function createEventsService(events: EventRepository) {
       const event = await events.findDetail(id);
 
       if (!event) {
-        throw new AppError(404, "EVENT_NOT_FOUND", "El evento no existe.");
+        throw eventNotFoundError();
       }
 
       return event;
@@ -46,7 +50,7 @@ export function createEventsService(events: EventRepository) {
       const event = await events.update(id, input);
 
       if (!event) {
-        throw new AppError(404, "EVENT_NOT_FOUND", "El evento no existe.");
+        throw eventNotFoundError();
       }
 
       return event;
@@ -56,7 +60,7 @@ export function createEventsService(events: EventRepository) {
       const deleted = await events.delete(id);
 
       if (!deleted) {
-        throw new AppError(404, "EVENT_NOT_FOUND", "El evento no existe.");
+        throw eventNotFoundError();
       }
     },
   };

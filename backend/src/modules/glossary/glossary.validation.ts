@@ -3,6 +3,7 @@ import type {
   CreateGlossaryTermInput,
   GlossaryProposalDecision,
   GlossaryTermSearch,
+  GlossaryTermStatus,
   UpdateGlossaryTermInput,
 } from "./glossary-term.js";
 import { slugifyGlossaryTerm } from "./glossary.slug.js";
@@ -12,6 +13,7 @@ const DEFINITION_MAX_LENGTH = 2000;
 const EXTERNAL_URL_MAX_LENGTH = 500;
 const SEARCH_MAX_LENGTH = 100;
 const PROPOSAL_DECISIONS: readonly GlossaryProposalDecision[] = ["APPROVED", "REJECTED"];
+const PROPOSAL_STATUSES: readonly GlossaryTermStatus[] = ["PENDING", "APPROVED", "REJECTED"];
 
 function parseExternalUrl(value: unknown): { value: string | null; error?: string } {
   if (value === undefined || value === null) {
@@ -204,6 +206,20 @@ export function parseProposalStatus(body: unknown): GlossaryProposalDecision {
   }
 
   return status as GlossaryProposalDecision;
+}
+
+export function parseProposalStatusQuery(value: unknown): GlossaryTermStatus {
+  if (value === undefined) {
+    return "PENDING";
+  }
+
+  if (typeof value === "string" && PROPOSAL_STATUSES.includes(value as GlossaryTermStatus)) {
+    return value as GlossaryTermStatus;
+  }
+
+  throwValidationError("Parámetro de búsqueda inválido.", {
+    status: `El estado debe ser uno de: ${PROPOSAL_STATUSES.join(", ")}.`,
+  });
 }
 
 function parseOptionalQueryString(value: unknown, field: string): string | undefined {
