@@ -35,10 +35,6 @@ export function getTotalPages(pagination: PaginationMeta): number {
   return Math.max(1, Math.ceil(pagination.total / pagination.limit));
 }
 
-/**
- * Carga una página y, si el backend informa que quedó fuera de rango,
- * vuelve a solicitar la última página válida.
- */
 export async function loadPaginatedPage<T>(
   requestedPage: number,
   load: (page: number) => Promise<PaginatedResponse<T>>,
