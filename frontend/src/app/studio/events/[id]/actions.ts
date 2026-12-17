@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { linkActivityRequest, unlinkActivityRequest } from "@/lib/activities";
-import { getApiError } from "@/lib/api-errors";
+import { getApiMessage, handleActionError, SESSION_REDIRECTS } from "@/lib/action-errors";
 import { getSessionToken } from "@/lib/session";
 
 export interface ActivityLinkState {
@@ -12,7 +12,7 @@ export interface ActivityLinkState {
   success?: boolean;
 }
 
-const EXPECTED_ERROR_STATUSES = new Set([400, 403, 404, 409]);
+const EXPECTED_ERROR_STATUSES = [400, 403, 404, 409];
 
 function readField(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -21,17 +21,13 @@ function readField(formData: FormData, name: string): string {
 }
 
 function toErrorState(error: unknown, fallback: string): ActivityLinkState {
-  const apiError = getApiError(error);
+  const apiError = handleActionError(error, SESSION_REDIRECTS);
 
-  if (apiError?.status === 401) {
-    redirect("/login");
-  }
-
-  if (apiError && EXPECTED_ERROR_STATUSES.has(apiError.status)) {
-    return { error: apiError.message ?? fallback };
-  }
-
-  return { error: `${fallback} Intentá de nuevo en unos minutos.` };
+  return {
+    error:
+      getApiMessage(apiError, EXPECTED_ERROR_STATUSES, fallback) ??
+      `${fallback} Intentá de nuevo en unos minutos.`,
+  };
 }
 
 function revalidateEventPaths(eventId: string): void {

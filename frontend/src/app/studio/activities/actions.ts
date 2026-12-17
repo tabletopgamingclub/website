@@ -9,6 +9,12 @@ import {
   updateActivityRequest,
 } from "@/lib/activities";
 import { getApiError } from "@/lib/api-errors";
+import {
+  getApiMessage,
+  handleActionError,
+  pickFieldErrors,
+  SESSION_REDIRECTS,
+} from "@/lib/action-errors";
 import { getSessionToken } from "@/lib/session";
 
 export interface ActivityFormState {
@@ -30,6 +36,8 @@ export interface DeleteActivityState {
   error?: string;
   success?: boolean;
 }
+
+const CREATE_ACTIVITY_FALLBACK = "No se pudo crear la actividad. Intentá de nuevo en unos minutos.";
 
 function readField(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -55,29 +63,16 @@ export async function createActivityAction(
   try {
     await createActivityRequest(token, values);
   } catch (error) {
-    const apiError = getApiError(error);
+    const apiError = handleActionError(error, SESSION_REDIRECTS);
+    const errors = pickFieldErrors(apiError, ["title", "description"]);
 
-    if (apiError?.status === 401) {
-      redirect("/login");
-    }
-
-    if (apiError?.status === 403 && apiError.message) {
-      return { values, message: apiError.message };
-    }
-
-    if (apiError?.status === 400 && apiError.fieldErrors) {
-      return {
-        values,
-        errors: {
-          title: apiError.fieldErrors.title,
-          description: apiError.fieldErrors.description,
-        },
-      };
+    if (errors) {
+      return { values, errors };
     }
 
     return {
       values,
-      message: "No se pudo crear la actividad. Intentá de nuevo en unos minutos.",
+      message: getApiMessage(apiError, [403], CREATE_ACTIVITY_FALLBACK) ?? CREATE_ACTIVITY_FALLBACK,
     };
   }
 
