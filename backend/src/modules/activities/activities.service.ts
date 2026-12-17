@@ -48,7 +48,11 @@ export function createActivitiesService(
     async deleteActivity(userId: string, activityId: string): Promise<void> {
       await assertOwner(userId, activityId);
 
-      await activities.delete(activityId);
+      const deleted = await activities.delete(activityId);
+
+      if (!deleted) {
+        throw new AppError(404, "ACTIVITY_NOT_FOUND", "La actividad no existe.");
+      }
     },
 
     async linkToEvent(userId: string, activityId: string, eventId: string): Promise<void> {

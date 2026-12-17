@@ -72,11 +72,12 @@ export class PrismaActivityRepository implements ActivityRepository {
     return toActivity(activity);
   }
 
-  async delete(activityId: string): Promise<void> {
-    await this.prisma.activity.delete({
+  async delete(activityId: string): Promise<boolean> {
+    const { count } = await this.prisma.activity.deleteMany({
       where: { id: activityId },
-      select: { id: true },
     });
+
+    return count > 0;
   }
 
   async linkToEvent(activityId: string, eventId: string): Promise<void> {
