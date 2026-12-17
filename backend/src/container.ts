@@ -1,6 +1,7 @@
 import { prisma } from "./lib/prisma.js";
 import { createEnsureDefaultAdmin } from "./bootstrap/ensure-default-admin.js";
 import { signAccessToken } from "./lib/token/index.js";
+import { createRequireAuth } from "./middlewares/require-auth.js";
 import { createRequireRole } from "./middlewares/require-role.js";
 import { createActivitiesService } from "./modules/activities/activities.service.js";
 import { createAdminService } from "./modules/admin/admin.service.js";
@@ -22,6 +23,7 @@ const penalties = new PrismaPenaltyRepository(prisma);
 const glossaryTerms = new PrismaGlossaryTermRepository(prisma);
 
 export const ensureDefaultAdmin = createEnsureDefaultAdmin(users);
+export const requireAuth = createRequireAuth(users);
 export const requireRole = createRequireRole(users);
 export const authService = createAuthService(users, { signAccessToken });
 export const penaltiesService = createPenaltiesService(penalties, users);

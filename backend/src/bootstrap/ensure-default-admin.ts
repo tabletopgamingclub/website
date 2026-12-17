@@ -2,6 +2,7 @@ import { env } from "../config/env.js";
 import { logger } from "../lib/logger.js";
 import { hashPassword } from "../lib/password/index.js";
 import { ROLES } from "../lib/roles.js";
+import { USER_STATUSES } from "../lib/user-status.js";
 import { validatePassword, validateUsername } from "../modules/auth/auth.validation.js";
 import { DuplicateUsernameError } from "../modules/users/user.errors.js";
 import type { UserRepository } from "../modules/users/user.repository.js";
@@ -32,7 +33,13 @@ export function createEnsureDefaultAdmin(users: UserRepository) {
     const passwordHash = await hashPassword(password);
 
     try {
-      await users.create({ username, name, passwordHash, role: ROLES.admin });
+      await users.create({
+        username,
+        name,
+        passwordHash,
+        role: ROLES.admin,
+        status: USER_STATUSES.approved,
+      });
     } catch (error) {
       if (error instanceof DuplicateUsernameError) {
         if (await users.existsAdmin()) {

@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 
-import { isUnauthorizedError } from "@/lib/api-errors";
+import { getApiError, isUnauthorizedError } from "@/lib/api-errors";
 import { loginRequest, type LoginFormState } from "@/lib/auth";
 import { getRoleHomePath } from "@/lib/role-redirect";
 import { setSession } from "@/lib/session";
@@ -52,6 +52,12 @@ export async function loginAction(
   } catch (error) {
     if (isUnauthorizedError(error)) {
       return { message: "Usuario o contraseña incorrectos." };
+    }
+
+    const apiError = getApiError(error);
+
+    if (apiError?.status === 403 && apiError.message) {
+      return { message: apiError.message };
     }
 
     return { message: "No se pudo iniciar sesión. Intentá de nuevo en unos minutos." };

@@ -5,12 +5,14 @@ import type { PaginatedResponse, PaginationMeta, PaginationParams } from "./pagi
 import type { AuthenticatedUser } from "./profile";
 import type { ActivePenalty } from "./types";
 import type { UserRole } from "./roles";
+import type { ApprovalStatus, UserStatus } from "./user-status";
 
 export interface AdminUser {
   id: string;
   username: string;
   name: string;
   role: UserRole;
+  status: UserStatus;
   createdAt: string;
   activePenalty?: ActivePenalty | null;
 }
@@ -20,9 +22,13 @@ export interface ApplyPenaltyInput {
   durationDays: number;
 }
 
+export interface AdminUsersParams extends PaginationParams {
+  status?: UserStatus;
+}
+
 export async function getAdminUsersRequest(
   token: string,
-  params: PaginationParams = {},
+  params: AdminUsersParams = {},
 ): Promise<PaginatedResponse<AdminUser>> {
   const response = await api.get<{ users: AdminUser[]; pagination: PaginationMeta }>(
     "/admin/users",
@@ -47,6 +53,18 @@ export async function updateUserRoleRequest(
   );
 
   return response.data;
+}
+
+export async function updateUserApprovalRequest(
+  token: string,
+  userId: string,
+  status: ApprovalStatus,
+): Promise<void> {
+  await api.patch(
+    `/admin/users/${encodeURIComponent(userId)}/approval`,
+    { status },
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
 }
 
 export async function applyPenaltyRequest(

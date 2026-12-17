@@ -20,3 +20,18 @@ export interface GlossaryTerm {
   term: string;
   definition: string;
 }
+
+export interface RegisterFormState {
+  values?: {
+    username: string;
+    name: string;
+  };
+  errors?: {
+    username?: string;
+    name?: string;
+    password?: string;
+    passwordConfirmation?: string;
+  };
+  message?: string;
+  success?: boolean;
+}

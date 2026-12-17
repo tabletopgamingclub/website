@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { requireAuth } from "../../middlewares/require-auth.js";
+import { requireAuth } from "../../container.js";
 import {
   createActivity,
   getOwnActivities,
