@@ -7,8 +7,12 @@ const clubDateFormatter = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
+export function getClubDate(now = new Date()): string {
+  return clubDateFormatter.format(now);
+}
+
 export function isPastEventDate(eventDate: string, now = new Date()): boolean {
-  return eventDate.slice(0, 10) < clubDateFormatter.format(now);
+  return eventDate.slice(0, 10) < getClubDate(now);
 }
 
 export function formatAttendeesCount(count: number): string {

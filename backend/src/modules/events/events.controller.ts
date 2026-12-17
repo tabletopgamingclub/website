@@ -6,6 +6,7 @@ import { parsePaginationQuery, toPaginationMeta } from "../../lib/pagination.js"
 import {
   parseCreateEventInput,
   parseEventListScope,
+  parseEventMonth,
   parseUpdateEventInput,
 } from "./events.validation.js";
 
@@ -23,9 +24,12 @@ export const postEvent: RequestHandler = async (req, res) => {
 };
 
 export const getEvents: RequestHandler = async (req, res) => {
+  const month = parseEventMonth(req.query.month);
   const scope = parseEventListScope(req.query.scope);
   const pagination = parsePaginationQuery(req.query);
-  const result = await eventsService.listEvents(scope, pagination);
+  const result = month
+    ? await eventsService.listEventsInRange(month, pagination)
+    : await eventsService.listEvents(scope, pagination);
 
   res.status(200).json({
     events: result.items,

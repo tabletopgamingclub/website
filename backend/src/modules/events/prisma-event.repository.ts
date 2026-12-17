@@ -62,7 +62,8 @@ export class PrismaEventRepository implements EventRepository {
     filter: EventListFilter,
     pagination: PaginationParams,
   ): Promise<PaginatedResult<EventDetail>> {
-    const where = filter.from ? { date: { gte: filter.from } } : undefined;
+    const where =
+      filter.from || filter.to ? { date: { gte: filter.from, lt: filter.to } } : undefined;
 
     const [events, total] = await Promise.all([
       this.prisma.event.findMany({

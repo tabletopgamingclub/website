@@ -61,6 +61,14 @@ export async function getUpcomingEventsRequest(
   return { items: response.data.events, pagination: response.data.pagination };
 }
 
+export async function getEventsByMonthRequest(month: string): Promise<EventDetail[]> {
+  const response = await api.get<{ events: EventDetail[] }>("/events", {
+    params: { month, limit: 100 },
+  });
+
+  return response.data.events;
+}
+
 export async function getEventRequest(eventId: string): Promise<EventDetail> {
   const response = await api.get<EventDetail>(`/events/${encodeURIComponent(eventId)}`);
 

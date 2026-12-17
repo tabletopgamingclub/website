@@ -30,4 +30,10 @@ export type EventListScope = "upcoming" | "all";
 
 export interface EventListFilter {
   from?: Date;
+  to?: Date;
+}
+
+export interface EventDateRange {
+  from: Date;
+  to: Date;
 }
