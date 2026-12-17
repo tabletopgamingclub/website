@@ -148,6 +148,10 @@ Las categorías se administran en `/api/glossary-categories`: `GET` es público 
 
 Una actividad puede vincular hasta 10 términos publicados del glosario con `glossaryTermIds` (lista de `id`); `GET /api/glossary/options` devuelve todos los términos publicados, sin paginar y solo con `id`, `slug` y `term`, para elegirlos al crearla con `POST /api/activities` o editarla con `PATCH /api/activities/:id`; al editar, la lista reemplaza a la anterior y, si se omite, no cambia. Las actividades (`/api/activities/mine`, `/api/activities` y las de cada evento en `/api/events`) incluyen `glossaryTerms` con `id`, `slug` y `term`. Al borrar un término, desaparece de las actividades que lo usaban.
 
+### Límite de intentos de inicio de sesión
+
+`POST /api/auth/login` permite hasta 10 intentos fallidos por IP cada 15 minutos. Los inicios de sesión exitosos no cuentan para el límite. Al superarlo responde `429 TOO_MANY_REQUESTS` con las cabeceras estándar `RateLimit-*` y `Retry-After`.
+
 ### Tiempo real
 
 El servidor acepta conexiones WebSocket en `ws://<host>/ws`, montadas sobre el mismo servidor HTTP que la API.

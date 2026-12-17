@@ -95,6 +95,14 @@ export async function loginAction(
       return { message: apiError.message };
     }
 
+    if (apiError?.status === 429) {
+      return {
+        message:
+          apiError.message ??
+          "Demasiados intentos de inicio de sesión. Probá de nuevo en unos minutos.",
+      };
+    }
+
     return { message: "No se pudo iniciar sesión. Intentá de nuevo en unos minutos." };
   }
 
