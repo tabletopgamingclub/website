@@ -51,7 +51,7 @@ const FIELDS: readonly FieldConfig[] = [
 const EMPTY_STATE: RegisterFormState = {};
 
 const inputClassName =
-  "rounded-md border border-black/15 bg-transparent px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/20 dark:focus:border-white/50";
+  "rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary";
 
 function getDefaultValue(state: RegisterFormState, name: FieldName): string | undefined {
   if (name === "username" || name === "name") {
@@ -69,7 +69,7 @@ export function RegisterForm({ action, initialState = EMPTY_STATE }: RegisterFor
     return (
       <div
         role="status"
-        className="rounded-md border border-green-600/25 bg-green-600/10 p-4 text-sm text-green-900 dark:text-green-200"
+        className="rounded-md border border-success/30 bg-success/10 p-4 text-sm text-success"
       >
         <p className="font-semibold">Tu solicitud fue enviada.</p>
         <p className="mt-1">
@@ -110,12 +110,12 @@ export function RegisterForm({ action, initialState = EMPTY_STATE }: RegisterFor
               className={inputClassName}
             />
             {field.hint ? (
-              <p id={hintId} className="text-xs opacity-60">
+              <p id={hintId} className="text-xs opacity-70">
                 {field.hint}
               </p>
             ) : null}
             {error ? (
-              <p id={errorId} className="text-sm text-red-600 dark:text-red-400">
+              <p id={errorId} className="text-sm text-danger">
                 {error}
               </p>
             ) : null}
@@ -124,7 +124,7 @@ export function RegisterForm({ action, initialState = EMPTY_STATE }: RegisterFor
       })}
 
       {state.message ? (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-danger">
           {state.message}
         </p>
       ) : null}
@@ -132,7 +132,7 @@ export function RegisterForm({ action, initialState = EMPTY_STATE }: RegisterFor
       <button
         type="submit"
         disabled={pending}
-        className="mt-2 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? "Enviando..." : "Enviar solicitud"}
       </button>

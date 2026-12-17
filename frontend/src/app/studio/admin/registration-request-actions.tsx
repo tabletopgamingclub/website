@@ -7,10 +7,10 @@ import { changeUserApprovalAction, type ApprovalState } from "./approval-actions
 const initialState: ApprovalState = {};
 
 const approveButtonClassName =
-  "rounded-md bg-foreground px-3 py-1 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-md bg-primary px-3 py-1 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60";
 
 const rejectButtonClassName =
-  "rounded-md border border-red-600/40 px-3 py-1 text-sm font-medium text-red-700 transition-colors hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-60 dark:text-red-300";
+  "rounded-md border border-danger/40 px-3 py-1 text-sm font-medium text-danger transition-colors hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-60";
 
 interface RegistrationRequestActionsProps {
   userId: string;
@@ -51,7 +51,7 @@ export function RegistrationRequestActions({ userId, userName }: RegistrationReq
         ) : null}
       </div>
       {state.error ? (
-        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="text-xs text-danger">
           {state.error}
         </p>
       ) : null}
