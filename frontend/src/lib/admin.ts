@@ -30,13 +30,10 @@ export async function getAdminUsersRequest(
   token: string,
   params: AdminUsersParams = {},
 ): Promise<PaginatedResponse<AdminUser>> {
-  const response = await api.get<{ users: AdminUser[]; pagination: PaginationMeta }>(
-    "/admin/users",
-    {
-      headers: { Authorization: `Bearer ${token}` },
-      params,
-    },
-  );
+  const response = await api.get<{ users: AdminUser[]; pagination: PaginationMeta }>("/users", {
+    headers: { Authorization: `Bearer ${token}` },
+    params,
+  });
 
   return { items: response.data.users, pagination: response.data.pagination };
 }
@@ -47,7 +44,7 @@ export async function updateUserRoleRequest(
   role: UserRole,
 ): Promise<AuthenticatedUser> {
   const response = await api.patch<AuthenticatedUser>(
-    `/admin/users/${encodeURIComponent(userId)}/role`,
+    `/users/${encodeURIComponent(userId)}/role`,
     { role },
     { headers: { Authorization: `Bearer ${token}` } },
   );
@@ -55,13 +52,13 @@ export async function updateUserRoleRequest(
   return response.data;
 }
 
-export async function updateUserApprovalRequest(
+export async function updateUserStatusRequest(
   token: string,
   userId: string,
   status: ApprovalStatus,
 ): Promise<void> {
   await api.patch(
-    `/admin/users/${encodeURIComponent(userId)}/approval`,
+    `/users/${encodeURIComponent(userId)}/status`,
     { status },
     { headers: { Authorization: `Bearer ${token}` } },
   );
@@ -72,15 +69,11 @@ export async function applyPenaltyRequest(
   userId: string,
   input: ApplyPenaltyInput,
 ): Promise<ActivePenalty> {
-  const response = await api.post<{ penalty: ActivePenalty }>(
-    `/admin/users/${userId}/penalties`,
-    input,
-    {
-      headers: { Authorization: `Bearer ${token}` },
-    },
-  );
+  const response = await api.post<ActivePenalty>(`/users/${userId}/penalties`, input, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
 
-  return response.data.penalty;
+  return response.data;
 }
 
 export async function revokePenaltyRequest(
@@ -88,7 +81,7 @@ export async function revokePenaltyRequest(
   userId: string,
   penaltyId: string,
 ): Promise<void> {
-  await api.delete(`/admin/users/${userId}/penalties/${penaltyId}`, {
+  await api.delete(`/users/${userId}/penalties/${penaltyId}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
 }

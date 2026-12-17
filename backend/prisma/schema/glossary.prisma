@@ -1,6 +1,7 @@
 enum GlossaryTermStatus {
   PENDING
   APPROVED
+  REJECTED
 }
 
 model GlossaryTerm {

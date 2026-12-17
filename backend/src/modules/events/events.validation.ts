@@ -1,4 +1,4 @@
-import { AppError } from "../../errors/app-error.js";
+import { parseJsonObject, throwValidationError } from "../../lib/validation.js";
 import type {
   CreateEventInput,
   EventDateRange,
@@ -45,22 +45,6 @@ function parseEventDate(value: unknown): Date | undefined {
   return date;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function parseEventBody(body: unknown): Record<string, unknown> {
-  if (!isRecord(body)) {
-    throw new AppError(
-      400,
-      "VALIDATION_ERROR",
-      "El cuerpo de la solicitud debe ser un objeto JSON.",
-    );
-  }
-
-  return body;
-}
-
 function parseTitleField(value: unknown): { value: string; error?: string } {
   const title = typeof value === "string" ? value.trim() : "";
 
@@ -85,7 +69,7 @@ function parseDescriptionField(value: unknown): { value: string | null; error?: 
 }
 
 export function parseCreateEventInput(body: unknown): CreateEventInput {
-  const record = parseEventBody(body);
+  const record = parseJsonObject(body);
   const fieldErrors: Record<string, string> = {};
   const title = parseTitleField(record.title);
   const description = parseDescriptionField(record.description);
@@ -104,18 +88,18 @@ export function parseCreateEventInput(body: unknown): CreateEventInput {
   }
 
   if (Object.keys(fieldErrors).length > 0) {
-    throw new AppError(400, "VALIDATION_ERROR", "Datos del evento inválidos.", fieldErrors);
+    throwValidationError("Datos del evento inválidos.", fieldErrors);
   }
 
   return { title: title.value, description: description.value, date: date as Date };
 }
 
 export function parseUpdateEventInput(body: unknown): UpdateEventInput {
-  const record = parseEventBody(body);
+  const record = parseJsonObject(body);
   const hasEditableField = ["title", "description", "date"].some((field) => field in record);
 
   if (!hasEditableField) {
-    throw new AppError(400, "VALIDATION_ERROR", "Debe indicar al menos un campo para actualizar.");
+    throwValidationError("Debe indicar al menos un campo para actualizar.", {});
   }
 
   const fieldErrors: Record<string, string> = {};
@@ -152,7 +136,7 @@ export function parseUpdateEventInput(body: unknown): UpdateEventInput {
   }
 
   if (Object.keys(fieldErrors).length > 0) {
-    throw new AppError(400, "VALIDATION_ERROR", "Datos del evento inválidos.", fieldErrors);
+    throwValidationError("Datos del evento inválidos.", fieldErrors);
   }
 
   return input;
@@ -169,7 +153,7 @@ export function parseEventListScope(value: unknown): EventListScope {
     return value as EventListScope;
   }
 
-  throw new AppError(400, "VALIDATION_ERROR", "Parámetro de búsqueda inválido.", {
+  throwValidationError("Parámetro de búsqueda inválido.", {
     scope: `El alcance debe ser uno de: ${EVENT_LIST_SCOPES.join(", ")}.`,
   });
 }
@@ -182,7 +166,7 @@ export function parseEventMonth(value: unknown): EventDateRange | undefined {
   const match = typeof value === "string" ? MONTH_PATTERN.exec(value) : null;
 
   if (!match) {
-    throw new AppError(400, "VALIDATION_ERROR", "Parámetro de búsqueda inválido.", {
+    throwValidationError("Parámetro de búsqueda inválido.", {
       month: "El mes debe tener el formato AAAA-MM.",
     });
   }

@@ -2,6 +2,7 @@ import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
 import {
   ActivityAlreadyLinkedError,
+  ActivityNotFoundError,
   ActivityNotLinkedError,
   LinkedEventNotFoundError,
 } from "./activity.errors.js";
@@ -115,19 +116,28 @@ export class PrismaActivityRepository implements ActivityRepository {
   }
 
   async update(activityId: string, data: UpdateActivityData): Promise<Activity> {
-    const activity = await this.prisma.activity.update({
-      where: { id: activityId },
-      data: {
-        title: data.title,
-        description: data.description,
-        glossaryTerms: data.glossaryTermIds
-          ? { deleteMany: {}, create: toTermLinks(data.glossaryTermIds) }
-          : undefined,
-      },
-      select: ACTIVITY_SELECT,
-    });
+    try {
+      const activity = await this.prisma.activity.update({
+        where: { id: activityId },
+        data: {
+          title: data.title,
+          description: data.description,
+          glossaryTerms:
+            data.glossaryTermIds === undefined
+              ? undefined
+              : { deleteMany: {}, create: toTermLinks(data.glossaryTermIds) },
+        },
+        select: ACTIVITY_SELECT,
+      });
 
-    return toActivity(activity);
+      return toActivity(activity);
+    } catch (error) {
+      if (hasPrismaCode(error, "P2025")) {
+        throw new ActivityNotFoundError();
+      }
+
+      throw error;
+    }
   }
 
   async delete(activityId: string): Promise<boolean> {

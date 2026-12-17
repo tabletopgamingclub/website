@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { updateUserApprovalRequest } from "@/lib/admin";
+import { updateUserStatusRequest } from "@/lib/admin";
 import { getApiError } from "@/lib/api-errors";
 import { requireAdmin } from "@/lib/guards";
 import { isApprovalStatus } from "@/lib/user-status";
@@ -33,7 +33,7 @@ export async function changeUserApprovalAction(
   }
 
   try {
-    await updateUserApprovalRequest(token, userId, status);
+    await updateUserStatusRequest(token, userId, status);
   } catch (error) {
     const apiError = getApiError(error);
 

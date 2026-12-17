@@ -17,13 +17,6 @@ function duplicateCategoryError(): AppError {
 export function createGlossaryCategoriesService(categories: GlossaryCategoryRepository) {
   async function toCategoryData(name: string, currentId?: string): Promise<GlossaryCategoryData> {
     const slug = slugifyGlossaryTerm(name);
-
-    if (slug.length === 0) {
-      throw new AppError(400, "VALIDATION_ERROR", "Datos de la categoría inválidos.", {
-        name: "El nombre debe contener al menos una letra o un número.",
-      });
-    }
-
     const existing = await categories.findBySlug(slug);
 
     if (existing && existing.id !== currentId) {

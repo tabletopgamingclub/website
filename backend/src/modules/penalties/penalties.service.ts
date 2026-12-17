@@ -27,6 +27,10 @@ export interface PenaltiesService {
   revokePenalty(targetUserId: string, penaltyId: string): Promise<void>;
 }
 
+function userNotFoundError(): AppError {
+  return new AppError(404, "USER_NOT_FOUND", "El usuario indicado no existe.");
+}
+
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 const dateTimeFormatter = new Intl.DateTimeFormat("es-AR", {
@@ -76,7 +80,7 @@ export function createPenaltiesService(
       const targetUser = await users.findById(input.targetUserId);
 
       if (!targetUser) {
-        throw new AppError(404, "USER_NOT_FOUND", "El usuario indicado no existe.");
+        throw userNotFoundError();
       }
 
       if (targetUser.role === ROLES.admin) {
@@ -110,7 +114,7 @@ export function createPenaltiesService(
         }
 
         if (error instanceof PenaltyUserNotFoundError) {
-          throw new AppError(404, "USER_NOT_FOUND", "El usuario indicado no existe.");
+          throw userNotFoundError();
         }
 
         throw error;

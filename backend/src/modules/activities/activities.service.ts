@@ -1,11 +1,12 @@
 import { AppError } from "../../errors/app-error.js";
+import type { AuthUser } from "../../lib/auth-user.js";
 import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
 import { ROLES } from "../../lib/roles.js";
 import type { GlossaryTermRepository } from "../glossary/glossary-term.repository.js";
 import type { PenaltiesService } from "../penalties/penalties.service.js";
-import type { UserRepository } from "../users/user.repository.js";
 import {
   ActivityAlreadyLinkedError,
+  ActivityNotFoundError,
   ActivityNotLinkedError,
   LinkedEventNotFoundError,
 } from "./activity.errors.js";
@@ -17,10 +18,17 @@ import type {
 } from "./activity.js";
 import type { ActivityRepository } from "./activity.repository.js";
 
+function activityNotFoundError(): AppError {
+  return new AppError(404, "ACTIVITY_NOT_FOUND", "La actividad no existe.");
+}
+
+function eventNotFoundError(): AppError {
+  return new AppError(404, "EVENT_NOT_FOUND", "El evento no existe.");
+}
+
 export function createActivitiesService(
   activities: ActivityRepository,
   penalties: Pick<PenaltiesService, "assertUserCanManageActivities">,
-  users: Pick<UserRepository, "findRoleById">,
   glossaryTerms: Pick<GlossaryTermRepository, "countApprovedByIds">,
 ) {
   async function assertGlossaryTermsExist(termIds: string[] | undefined): Promise<void> {
@@ -39,7 +47,7 @@ export function createActivitiesService(
     const ownerId = await activities.findOwnerId(activityId);
 
     if (!ownerId) {
-      throw new AppError(404, "ACTIVITY_NOT_FOUND", "La actividad no existe.");
+      throw activityNotFoundError();
     }
 
     return ownerId;
@@ -53,30 +61,26 @@ export function createActivitiesService(
     }
   }
 
-  async function assertOwnerOrAdmin(userId: string, activityId: string): Promise<void> {
+  async function assertOwnerOrAdmin(actor: AuthUser, activityId: string): Promise<void> {
     const ownerId = await findExistingOwnerId(activityId);
 
-    if (ownerId === userId) {
+    if (ownerId === actor.userId || actor.role === ROLES.admin) {
       return;
     }
 
-    const role = await users.findRoleById(userId);
-
-    if (role !== ROLES.admin) {
-      throw new AppError(
-        403,
-        "FORBIDDEN",
-        "Solo el dueño de la actividad o un administrador puede modificarla.",
-      );
-    }
+    throw new AppError(
+      403,
+      "FORBIDDEN",
+      "Solo el dueño de la actividad o un administrador puede modificarla.",
+    );
   }
 
   return {
-    async createActivity(ownerId: string, input: CreateActivityData): Promise<Activity> {
-      await penalties.assertUserCanManageActivities(ownerId);
+    async createActivity(actor: AuthUser, input: CreateActivityData): Promise<Activity> {
+      await penalties.assertUserCanManageActivities(actor.userId);
       await assertGlossaryTermsExist(input.glossaryTermIds);
 
-      return activities.create(ownerId, input);
+      return activities.create(actor.userId, input);
     },
 
     listOwnActivities(ownerId: string): Promise<Activity[]> {
@@ -88,51 +92,55 @@ export function createActivitiesService(
     },
 
     async updateActivity(
-      userId: string,
+      actor: AuthUser,
       activityId: string,
       input: UpdateActivityData,
     ): Promise<Activity> {
-      await assertOwnerOrAdmin(userId, activityId);
+      await assertOwnerOrAdmin(actor, activityId);
       await assertGlossaryTermsExist(input.glossaryTermIds);
 
-      return activities.update(activityId, input);
-    },
-
-    async deleteActivity(userId: string, activityId: string): Promise<void> {
-      await assertOwnerOrAdmin(userId, activityId);
-
-      const deleted = await activities.delete(activityId);
-
-      if (!deleted) {
-        throw new AppError(404, "ACTIVITY_NOT_FOUND", "La actividad no existe.");
-      }
-    },
-
-    async linkToEvent(userId: string, activityId: string, eventId: string): Promise<void> {
-      await assertOwner(userId, activityId);
-      await penalties.assertUserCanManageActivities(userId);
-
       try {
-        await activities.linkToEvent(activityId, eventId);
+        return await activities.update(activityId, input);
       } catch (error) {
-        if (error instanceof LinkedEventNotFoundError) {
-          throw new AppError(404, "EVENT_NOT_FOUND", "El evento no existe.");
-        }
-
-        if (error instanceof ActivityAlreadyLinkedError) {
-          throw new AppError(
-            409,
-            "ACTIVITY_ALREADY_LINKED",
-            "La actividad ya está vinculada a ese evento.",
-          );
+        if (error instanceof ActivityNotFoundError) {
+          throw activityNotFoundError();
         }
 
         throw error;
       }
     },
 
-    async unlinkFromEvent(userId: string, activityId: string, eventId: string): Promise<void> {
-      await assertOwnerOrAdmin(userId, activityId);
+    async deleteActivity(actor: AuthUser, activityId: string): Promise<void> {
+      await assertOwnerOrAdmin(actor, activityId);
+
+      const deleted = await activities.delete(activityId);
+
+      if (!deleted) {
+        throw activityNotFoundError();
+      }
+    },
+
+    async linkToEvent(actor: AuthUser, activityId: string, eventId: string): Promise<void> {
+      await assertOwner(actor.userId, activityId);
+      await penalties.assertUserCanManageActivities(actor.userId);
+
+      try {
+        await activities.linkToEvent(activityId, eventId);
+      } catch (error) {
+        if (error instanceof LinkedEventNotFoundError) {
+          throw eventNotFoundError();
+        }
+
+        if (error instanceof ActivityAlreadyLinkedError) {
+          return;
+        }
+
+        throw error;
+      }
+    },
+
+    async unlinkFromEvent(actor: AuthUser, activityId: string, eventId: string): Promise<void> {
+      await assertOwnerOrAdmin(actor, activityId);
 
       try {
         await activities.unlinkFromEvent(activityId, eventId);

@@ -1,6 +1,6 @@
 import type { GlossaryCategoryRef } from "../glossary-categories/glossary-category.js";
 
-export type GlossaryTermStatus = "PENDING" | "APPROVED";
+export type GlossaryTermStatus = "PENDING" | "APPROVED" | "REJECTED";
 
 export interface GlossaryTermProposer {
   id: string;

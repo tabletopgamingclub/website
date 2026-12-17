@@ -10,7 +10,7 @@ export interface CreateActivityInput {
   glossaryTermIds?: string[];
 }
 
-export type UpdateActivityInput = CreateActivityInput;
+export type UpdateActivityInput = Partial<CreateActivityInput>;
 
 export async function createActivityRequest(
   token: string,
@@ -73,9 +73,9 @@ export async function linkActivityRequest(
   activityId: string,
   eventId: string,
 ): Promise<void> {
-  await api.post(
-    `/activities/${encodeURIComponent(activityId)}/events`,
-    { eventId },
+  await api.put(
+    `/activities/${encodeURIComponent(activityId)}/events/${encodeURIComponent(eventId)}`,
+    undefined,
     { headers: { Authorization: `Bearer ${token}` } },
   );
 }

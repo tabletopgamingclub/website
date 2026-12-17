@@ -1,4 +1,7 @@
-import { AppError } from "../../errors/app-error.js";
+import { parseJsonObject, throwValidationError } from "../../lib/validation.js";
+
+const REASON_MAX_LENGTH = 500;
+const MAX_DURATION_DAYS = 365;
 
 export interface ApplyPenaltyInput {
   reason: string;
@@ -6,25 +9,34 @@ export interface ApplyPenaltyInput {
 }
 
 export function parseApplyPenaltyBody(body: unknown): ApplyPenaltyInput {
-  const data = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
+  const record = parseJsonObject(body);
   const fieldErrors: Record<string, string> = {};
 
-  const rawReason = typeof data.reason === "string" ? data.reason.trim() : "";
-  if (!rawReason) {
+  const reason = typeof record.reason === "string" ? record.reason.trim() : "";
+
+  if (!reason) {
     fieldErrors.reason = "El motivo de la sanción es obligatorio.";
+  } else if (reason.length > REASON_MAX_LENGTH) {
+    fieldErrors.reason = `El motivo puede tener hasta ${REASON_MAX_LENGTH} caracteres.`;
   }
 
-  const rawDays = Number(data.durationDays);
-  if (!Number.isInteger(rawDays) || rawDays < 1 || rawDays > 365) {
-    fieldErrors.durationDays = "La duración debe ser un número entero entre 1 y 365 días.";
+  const durationDays = record.durationDays;
+
+  if (
+    typeof durationDays !== "number" ||
+    !Number.isInteger(durationDays) ||
+    durationDays < 1 ||
+    durationDays > MAX_DURATION_DAYS
+  ) {
+    fieldErrors.durationDays = `La duración debe ser un número entero entre 1 y ${MAX_DURATION_DAYS} días.`;
   }
 
   if (Object.keys(fieldErrors).length > 0) {
-    throw new AppError(400, "VALIDATION_ERROR", "Datos de sanción inválidos.", fieldErrors);
+    throwValidationError("Datos de sanción inválidos.", fieldErrors);
   }
 
   return {
-    reason: rawReason,
-    durationDays: rawDays,
+    reason,
+    durationDays: durationDays as number,
   };
 }

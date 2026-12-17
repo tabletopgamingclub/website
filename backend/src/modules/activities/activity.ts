@@ -19,7 +19,11 @@ export interface CreateActivityData {
   glossaryTermIds?: string[];
 }
 
-export type UpdateActivityData = CreateActivityData;
+export interface UpdateActivityData {
+  title?: string;
+  description?: string;
+  glossaryTermIds?: string[];
+}
 
 export interface ActivityOwner {
   id: string;

@@ -15,7 +15,6 @@ export interface UserRepository {
   findById(id: string): Promise<User | null>;
   findByUsername(username: string): Promise<User | null>;
   findCredentialsByUsername(username: string): Promise<UserCredentials | null>;
-  findRoleById(id: string): Promise<UserRole | null>;
   findAccessById(id: string): Promise<UserAccess | null>;
   list(
     pagination: PaginationParams,

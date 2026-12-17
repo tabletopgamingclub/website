@@ -5,6 +5,10 @@ import type { EventAttendee } from "./event-attendance.js";
 import type { EventAttendanceRepository } from "./event-attendance.repository.js";
 import type { EventRepository } from "./event.repository.js";
 
+function eventNotFoundError(): AppError {
+  return new AppError(404, "EVENT_NOT_FOUND", "El evento no existe.");
+}
+
 export function createEventAttendanceService(
   attendances: EventAttendanceRepository,
   events: Pick<EventRepository, "findDate">,
@@ -13,7 +17,7 @@ export function createEventAttendanceService(
     const date = await events.findDate(eventId);
 
     if (!date) {
-      throw new AppError(404, "EVENT_NOT_FOUND", "El evento no existe.");
+      throw eventNotFoundError();
     }
 
     return date;
@@ -49,7 +53,7 @@ export function createEventAttendanceService(
         }
 
         if (error instanceof AttendanceEventNotFoundError) {
-          throw new AppError(404, "EVENT_NOT_FOUND", "El evento no existe.");
+          throw eventNotFoundError();
         }
 
         throw error;

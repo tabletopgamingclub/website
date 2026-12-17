@@ -1,7 +1,7 @@
 import { AppError } from "../../errors/app-error.js";
+import type { AuthUser } from "../../lib/auth-user.js";
 import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
 import { ROLES } from "../../lib/roles.js";
-import type { UserRepository } from "../users/user.repository.js";
 import {
   DuplicateGlossarySlugError,
   DuplicateGlossaryTermError,
@@ -23,6 +23,10 @@ import { normalizeGlossaryTerm, slugifyGlossaryTerm } from "./glossary.slug.js";
 
 function termNotFoundError(): AppError {
   return new AppError(404, "TERM_NOT_FOUND", "El término no existe en el glosario.");
+}
+
+function proposalNotFoundError(): AppError {
+  return new AppError(404, "PROPOSAL_NOT_FOUND", "La propuesta no existe.");
 }
 
 function slugConflictError(slug: string, owner: GlossaryTerm | null): AppError {
@@ -59,10 +63,7 @@ function duplicateTermError(existing: GlossaryTerm): AppError {
   });
 }
 
-export function createGlossaryService(
-  terms: GlossaryTermRepository,
-  users: Pick<UserRepository, "findRoleById">,
-) {
+export function createGlossaryService(terms: GlossaryTermRepository) {
   async function insertTerm(
     input: CreateGlossaryTermInput,
     status: GlossaryTermStatus,
@@ -72,14 +73,6 @@ export function createGlossaryService(
     const definition = input.definition.trim();
     const normalizedTerm = normalizeGlossaryTerm(term);
     const slug = slugifyGlossaryTerm(term);
-
-    if (normalizedTerm.length === 0 || slug.length === 0) {
-      throw new AppError(
-        400,
-        "INVALID_TERM",
-        "El término debe contener al menos una letra o un número.",
-      );
-    }
 
     const existing = await terms.findByNormalizedTerm(normalizedTerm);
 
@@ -158,42 +151,35 @@ export function createGlossaryService(
     },
 
     async listProposals(
-      userId: string,
+      actor: AuthUser,
+      status: GlossaryTermStatus,
       pagination: PaginationParams,
     ): Promise<PaginatedResult<GlossaryTerm>> {
-      const role = await users.findRoleById(userId);
-
       return terms.list(
-        { status: "PENDING", proposedById: role === ROLES.admin ? undefined : userId },
+        {
+          status,
+          proposedById: actor.role === ROLES.admin ? undefined : actor.userId,
+        },
         pagination,
       );
     },
 
-    async reviewProposal(
-      id: string,
-      decision: GlossaryProposalDecision,
-    ): Promise<GlossaryTerm | null> {
+    async reviewProposal(id: string, status: GlossaryProposalDecision): Promise<GlossaryTerm> {
       const existing = await terms.findById(id);
 
-      if (!existing) {
-        throw termNotFoundError();
+      if (!existing || existing.proposedBy === null) {
+        throw proposalNotFoundError();
       }
 
-      if (existing.status !== "PENDING") {
-        throw new AppError(409, "TERM_NOT_PENDING", "El término ya forma parte del glosario.");
+      if (existing.status === status) {
+        return existing;
       }
 
       try {
-        if (decision === "REJECTED") {
-          await terms.delete(id);
-
-          return null;
-        }
-
-        return await terms.update(id, { status: "APPROVED" });
+        return await terms.update(id, { status });
       } catch (error) {
         if (error instanceof GlossaryTermNotFoundError) {
-          throw termNotFoundError();
+          throw proposalNotFoundError();
         }
 
         throw error;
@@ -213,14 +199,6 @@ export function createGlossaryService(
         const term = input.term.trim().replace(/\s+/g, " ");
         const normalizedTerm = normalizeGlossaryTerm(term);
         const slug = slugifyGlossaryTerm(term);
-
-        if (normalizedTerm.length === 0 || slug.length === 0) {
-          throw new AppError(
-            400,
-            "INVALID_TERM",
-            "El término debe contener al menos una letra o un número.",
-          );
-        }
 
         const duplicate = await terms.findByNormalizedTerm(normalizedTerm);
 
