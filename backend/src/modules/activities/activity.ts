@@ -10,3 +10,5 @@ export interface CreateActivityData {
   title: string;
   description: string;
 }
+
+export type UpdateActivityData = CreateActivityData;

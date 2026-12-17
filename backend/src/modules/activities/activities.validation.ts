@@ -1,5 +1,5 @@
 import { AppError } from "../../errors/app-error.js";
-import type { CreateActivityData } from "./activity.js";
+import type { CreateActivityData, UpdateActivityData } from "./activity.js";
 
 const TITLE_MIN_LENGTH = 3;
 const TITLE_MAX_LENGTH = 100;
@@ -33,7 +33,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function parseCreateActivityInput(body: unknown): CreateActivityData {
+function parseActivityInput(body: unknown): CreateActivityData {
   if (!isRecord(body)) {
     throw new AppError(
       400,
@@ -62,6 +62,14 @@ export function parseCreateActivityInput(body: unknown): CreateActivityData {
   }
 
   return { title, description };
+}
+
+export function parseCreateActivityInput(body: unknown): CreateActivityData {
+  return parseActivityInput(body);
+}
+
+export function parseUpdateActivityInput(body: unknown): UpdateActivityData {
+  return parseActivityInput(body);
 }
 
 export function parseLinkEventInput(body: unknown): string {
