@@ -26,7 +26,13 @@ export default async function LoginPage() {
           Ingresá con tu usuario y contraseña del club.
         </p>
         <LoginForm action={loginAction} />
-        <p className="mt-6 text-center text-sm opacity-70">
+        <p className="mt-6 text-center text-sm">
+          ¿Todavía no sos miembro?{" "}
+          <Link href="/register" className="font-medium underline underline-offset-4">
+            Solicitá tu alta
+          </Link>
+        </p>
+        <p className="mt-3 text-center text-sm opacity-70">
           <Link href="/" className="underline underline-offset-4 hover:opacity-100">
             Volver al inicio
           </Link>
