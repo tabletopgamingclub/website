@@ -35,4 +35,4 @@ export const adminService = createAdminService(users, penaltiesService);
 export const eventsService = createEventsService(events);
 export const eventAttendanceService = createEventAttendanceService(eventAttendances, events);
 export const activitiesService = createActivitiesService(activities, penaltiesService, users);
-export const glossaryService = createGlossaryService(glossaryTerms);
+export const glossaryService = createGlossaryService(glossaryTerms, users);

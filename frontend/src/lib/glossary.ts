@@ -9,6 +9,8 @@ export interface CreateGlossaryTermInput {
   definition: string;
 }
 
+export type GlossaryProposalDecision = "APPROVED" | "REJECTED";
+
 export interface UpdateGlossaryTermInput {
   term?: string;
   definition?: string;
@@ -58,4 +60,44 @@ export async function deleteGlossaryTermRequest(token: string, id: string): Prom
   await api.delete(`/glossary/${encodeURIComponent(id)}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
+}
+
+export async function proposeGlossaryTermRequest(
+  token: string,
+  input: CreateGlossaryTermInput,
+): Promise<GlossaryTerm> {
+  const response = await api.post<{ term: GlossaryTerm }>("/glossary/proposals", input, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data.term;
+}
+
+export async function getGlossaryProposalsRequest(
+  token: string,
+  params: PaginationParams = {},
+): Promise<PaginatedResponse<GlossaryTerm>> {
+  const response = await api.get<{ terms: GlossaryTerm[]; pagination: PaginationMeta }>(
+    "/glossary/proposals",
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      params,
+    },
+  );
+
+  return { items: response.data.terms, pagination: response.data.pagination };
+}
+
+export async function reviewGlossaryProposalRequest(
+  token: string,
+  id: string,
+  status: GlossaryProposalDecision,
+): Promise<void> {
+  await api.patch(
+    `/glossary/${encodeURIComponent(id)}/approval`,
+    { status },
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
 }

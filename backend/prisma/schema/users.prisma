@@ -21,6 +21,7 @@ model User {
   events       Event[]
 
   eventAttendances  EventAttendance[]
+  glossaryProposals GlossaryTerm[]
   penaltiesReceived Penalty[]         @relation("PenaltiesReceived")
   penaltiesApplied  Penalty[]         @relation("PenaltiesApplied")
 

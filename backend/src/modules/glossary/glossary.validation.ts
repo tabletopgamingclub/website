@@ -1,8 +1,13 @@
 import { AppError } from "../../errors/app-error.js";
-import type { CreateGlossaryTermInput, UpdateGlossaryTermInput } from "./glossary-term.js";
+import type {
+  CreateGlossaryTermInput,
+  GlossaryProposalDecision,
+  UpdateGlossaryTermInput,
+} from "./glossary-term.js";
 
 const TERM_MAX_LENGTH = 100;
 const DEFINITION_MAX_LENGTH = 2000;
+const PROPOSAL_DECISIONS: readonly GlossaryProposalDecision[] = ["APPROVED", "REJECTED"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -89,4 +94,19 @@ export function parseUpdateGlossaryTermInput(body: unknown): UpdateGlossaryTermI
   }
 
   return input;
+}
+
+export function parseProposalDecision(body: unknown): GlossaryProposalDecision {
+  const status = isRecord(body) ? body.status : undefined;
+
+  if (
+    typeof status !== "string" ||
+    !PROPOSAL_DECISIONS.includes(status as GlossaryProposalDecision)
+  ) {
+    throw new AppError(400, "VALIDATION_ERROR", "Estado inválido.", {
+      status: `El estado debe ser uno de: ${PROPOSAL_DECISIONS.join(", ")}.`,
+    });
+  }
+
+  return status as GlossaryProposalDecision;
 }

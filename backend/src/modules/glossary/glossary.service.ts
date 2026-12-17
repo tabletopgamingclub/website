@@ -1,5 +1,7 @@
 import { AppError } from "../../errors/app-error.js";
 import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
+import { ROLES } from "../../lib/roles.js";
+import type { UserRepository } from "../users/user.repository.js";
 import {
   DuplicateGlossarySlugError,
   DuplicateGlossaryTermError,
@@ -7,7 +9,9 @@ import {
 } from "./glossary-term.errors.js";
 import type {
   CreateGlossaryTermInput,
+  GlossaryProposalDecision,
   GlossaryTerm,
+  GlossaryTermStatus,
   UpdateGlossaryTermData,
   UpdateGlossaryTermInput,
 } from "./glossary-term.js";
@@ -31,49 +35,133 @@ function slugConflictError(slug: string, owner: GlossaryTerm | null): AppError {
   );
 }
 
-export function createGlossaryService(terms: GlossaryTermRepository) {
+function duplicateTermError(existing: GlossaryTerm): AppError {
+  if (existing.status === "PENDING") {
+    return new AppError(
+      409,
+      "TERM_ALREADY_PROPOSED",
+      "Ese término ya fue propuesto y está esperando revisión.",
+      { term: "Ese término ya fue propuesto y está esperando revisión." },
+    );
+  }
+
+  return new AppError(409, "TERM_ALREADY_EXISTS", "Ese término ya existe en el glosario.", {
+    term: "Ese término ya existe en el glosario.",
+  });
+}
+
+export function createGlossaryService(
+  terms: GlossaryTermRepository,
+  users: Pick<UserRepository, "findRoleById">,
+) {
+  async function insertTerm(
+    input: CreateGlossaryTermInput,
+    status: GlossaryTermStatus,
+    proposedById?: string,
+  ): Promise<GlossaryTerm> {
+    const term = input.term.trim().replace(/\s+/g, " ");
+    const definition = input.definition.trim();
+    const normalizedTerm = normalizeGlossaryTerm(term);
+    const slug = slugifyGlossaryTerm(term);
+
+    if (normalizedTerm.length === 0 || slug.length === 0) {
+      throw new AppError(
+        400,
+        "INVALID_TERM",
+        "El término debe contener al menos una letra o un número.",
+      );
+    }
+
+    const existing = await terms.findByNormalizedTerm(normalizedTerm);
+
+    if (existing) {
+      throw duplicateTermError(existing);
+    }
+
+    const slugOwner = await terms.findBySlug(slug);
+
+    if (slugOwner) {
+      throw slugConflictError(slug, slugOwner);
+    }
+
+    try {
+      return await terms.create({
+        slug,
+        term,
+        normalizedTerm,
+        definition,
+        status,
+        proposedById,
+      });
+    } catch (error) {
+      if (error instanceof DuplicateGlossaryTermError) {
+        const duplicate = await terms.findByNormalizedTerm(normalizedTerm);
+
+        throw duplicate
+          ? duplicateTermError(duplicate)
+          : new AppError(409, "TERM_ALREADY_EXISTS", "Ese término ya existe en el glosario.", {
+              term: "Ese término ya existe en el glosario.",
+            });
+      }
+
+      if (error instanceof DuplicateGlossarySlugError) {
+        throw slugConflictError(error.slug, await terms.findBySlug(error.slug));
+      }
+
+      throw error;
+    }
+  }
+
   return {
     listTerms(pagination: PaginationParams): Promise<PaginatedResult<GlossaryTerm>> {
-      return terms.list(pagination);
+      return terms.list({ status: "APPROVED" }, pagination);
     },
 
-    async createTerm(input: CreateGlossaryTermInput): Promise<GlossaryTerm> {
-      const term = input.term.trim().replace(/\s+/g, " ");
-      const definition = input.definition.trim();
-      const normalizedTerm = normalizeGlossaryTerm(term);
-      const slug = slugifyGlossaryTerm(term);
+    createTerm(input: CreateGlossaryTermInput): Promise<GlossaryTerm> {
+      return insertTerm(input, "APPROVED");
+    },
 
-      if (normalizedTerm.length === 0 || slug.length === 0) {
-        throw new AppError(
-          400,
-          "INVALID_TERM",
-          "El término debe contener al menos una letra o un número.",
-        );
+    proposeTerm(userId: string, input: CreateGlossaryTermInput): Promise<GlossaryTerm> {
+      return insertTerm(input, "PENDING", userId);
+    },
+
+    async listProposals(
+      userId: string,
+      pagination: PaginationParams,
+    ): Promise<PaginatedResult<GlossaryTerm>> {
+      const role = await users.findRoleById(userId);
+
+      return terms.list(
+        { status: "PENDING", proposedById: role === ROLES.admin ? undefined : userId },
+        pagination,
+      );
+    },
+
+    async reviewProposal(
+      id: string,
+      decision: GlossaryProposalDecision,
+    ): Promise<GlossaryTerm | null> {
+      const existing = await terms.findById(id);
+
+      if (!existing) {
+        throw termNotFoundError();
       }
 
-      if (await terms.findByNormalizedTerm(normalizedTerm)) {
-        throw new AppError(409, "TERM_ALREADY_EXISTS", "Ese término ya existe en el glosario.", {
-          term: "Ese término ya existe en el glosario.",
-        });
-      }
-
-      const slugOwner = await terms.findBySlug(slug);
-
-      if (slugOwner) {
-        throw slugConflictError(slug, slugOwner);
+      if (existing.status !== "PENDING") {
+        throw new AppError(409, "TERM_NOT_PENDING", "El término ya forma parte del glosario.");
       }
 
       try {
-        return await terms.create({ slug, term, normalizedTerm, definition });
-      } catch (error) {
-        if (error instanceof DuplicateGlossaryTermError) {
-          throw new AppError(409, "TERM_ALREADY_EXISTS", "Ese término ya existe en el glosario.", {
-            term: "Ese término ya existe en el glosario.",
-          });
+        if (decision === "REJECTED") {
+          await terms.delete(id);
+
+          return null;
         }
 
-        if (error instanceof DuplicateGlossarySlugError) {
-          throw slugConflictError(error.slug, await terms.findBySlug(error.slug));
+        return await terms.update(id, { status: "APPROVED" });
+      } catch (error) {
+        if (error instanceof GlossaryTermNotFoundError) {
+          throw termNotFoundError();
         }
 
         throw error;
@@ -105,9 +193,7 @@ export function createGlossaryService(terms: GlossaryTermRepository) {
         const duplicate = await terms.findByNormalizedTerm(normalizedTerm);
 
         if (duplicate && duplicate.id !== id) {
-          throw new AppError(409, "TERM_ALREADY_EXISTS", "Ese término ya existe en el glosario.", {
-            term: "Ese término ya existe en el glosario.",
-          });
+          throw duplicateTermError(duplicate);
         }
 
         if (slug !== existing.slug) {
