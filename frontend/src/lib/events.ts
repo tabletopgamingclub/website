@@ -2,6 +2,7 @@ import "server-only";
 
 import { api } from "./api";
 import type { PaginatedResponse, PaginationMeta, PaginationParams } from "./pagination";
+import type { GlossaryTermLink } from "./types";
 
 export interface EventSummary {
   id: string;
@@ -24,6 +25,7 @@ export interface LinkedActivity {
   id: string;
   title: string;
   description: string;
+  glossaryTerms: GlossaryTermLink[];
   owner: { name: string };
 }
 

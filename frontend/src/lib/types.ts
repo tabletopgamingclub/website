@@ -6,10 +6,17 @@ export interface ActivePenalty {
   appliedById: string;
 }
 
+export interface GlossaryTermLink {
+  id: string;
+  slug: string;
+  term: string;
+}
+
 export interface Activity {
   id: string;
   title: string;
   description: string;
+  glossaryTerms: GlossaryTermLink[];
   createdAt: string;
   updatedAt: string;
 }

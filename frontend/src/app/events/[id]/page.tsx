@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
+import { GlossaryTermChips } from "@/components/glossary-term-chips";
 import { getApiError } from "@/lib/api-errors";
 import { formatAttendeesCount, isPastEventDate } from "@/lib/event-attendance";
 import { getEventAttendanceRequest, getEventRequest, type EventDetail } from "@/lib/events";
@@ -110,6 +111,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
                     <p className="mt-1 text-sm whitespace-pre-line opacity-80">
                       {activity.description}
                     </p>
+                    <GlossaryTermChips terms={activity.glossaryTerms} className="mt-2" />
                     <p className="mt-2 text-xs opacity-70">Propuesta por {activity.owner.name}</p>
                   </div>
                 </li>

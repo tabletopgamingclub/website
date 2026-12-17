@@ -12,6 +12,7 @@ import type {
   CreateGlossaryTermInput,
   GlossaryProposalDecision,
   GlossaryTerm,
+  GlossaryTermOption,
   GlossaryTermSearch,
   GlossaryTermStatus,
   UpdateGlossaryTermData,
@@ -132,6 +133,10 @@ export function createGlossaryService(
       search: GlossaryTermSearch = {},
     ): Promise<PaginatedResult<GlossaryTerm>> {
       return terms.list({ ...search, status: "APPROVED" }, pagination);
+    },
+
+    listTermOptions(): Promise<GlossaryTermOption[]> {
+      return terms.listApprovedOptions();
     },
 
     async getTermBySlug(slug: string): Promise<GlossaryTerm> {

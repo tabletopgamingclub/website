@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
+import { GlossaryTermChips } from "@/components/glossary-term-chips";
 import { getOwnActivitiesRequest } from "@/lib/activities";
 import { getApiError, isUnauthorizedError } from "@/lib/api-errors";
 import {
@@ -116,6 +117,7 @@ export default async function StudioEventPage({ params }: PageProps<"/studio/eve
                     <p className="mt-1 text-sm whitespace-pre-line opacity-80">
                       {activity.description}
                     </p>
+                    <GlossaryTermChips terms={activity.glossaryTerms} className="mt-2" />
                     <p className="mt-2 text-xs opacity-70">Propuesta por {activity.owner.name}</p>
                   </div>
                   {isAdmin || ownActivityIds.has(activity.id) ? (

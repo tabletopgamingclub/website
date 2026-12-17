@@ -26,7 +26,16 @@ const EVENT_DETAIL_SELECT = {
   activities: {
     select: {
       activity: {
-        select: { id: true, title: true, description: true, ownerId: true },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          ownerId: true,
+          glossaryTerms: {
+            select: { term: { select: { id: true, slug: true, term: true } } },
+            orderBy: { term: { slug: "asc" } },
+          },
+        },
       },
     },
     orderBy: { createdAt: "asc" },
@@ -35,7 +44,13 @@ const EVENT_DETAIL_SELECT = {
 } as const;
 
 interface ActivityLinkRow {
-  activity: { id: string; title: string; description: string; ownerId: string };
+  activity: {
+    id: string;
+    title: string;
+    description: string;
+    ownerId: string;
+    glossaryTerms: { term: { id: string; slug: string; term: string } }[];
+  };
 }
 
 type EventDetailRow = EventSummary & {
@@ -150,6 +165,7 @@ function toEventDetail(event: EventDetailRow, ownerNames: Map<string, string>): 
     id: activity.id,
     title: activity.title,
     description: activity.description,
+    glossaryTerms: activity.glossaryTerms.map((link) => link.term),
     owner: { name: ownerNames.get(activity.ownerId) ?? "Miembro del club" },
   }));
 

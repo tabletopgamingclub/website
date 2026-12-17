@@ -3,6 +3,7 @@ import type {
   CreateGlossaryTermData,
   GlossaryTerm,
   GlossaryTermFilter,
+  GlossaryTermOption,
   UpdateGlossaryTermData,
 } from "./glossary-term.js";
 
@@ -15,6 +16,8 @@ export interface GlossaryTermRepository {
   findByNormalizedTerm(normalizedTerm: string): Promise<GlossaryTerm | null>;
   findBySlug(slug: string): Promise<GlossaryTerm | null>;
   findApprovedBySlug(slug: string): Promise<GlossaryTerm | null>;
+  countApprovedByIds(ids: string[]): Promise<number>;
+  listApprovedOptions(): Promise<GlossaryTermOption[]>;
   create(data: CreateGlossaryTermData): Promise<GlossaryTerm>;
   update(id: string, data: UpdateGlossaryTermData): Promise<GlossaryTerm>;
   delete(id: string): Promise<void>;
