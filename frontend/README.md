@@ -37,9 +37,10 @@ La aplicación queda disponible en `http://localhost:3001`. Las peticiones a la 
 
 ## Variables de entorno
 
-| Variable              | Descripción                                                     | Por defecto                 |
-| --------------------- | --------------------------------------------------------------- | --------------------------- |
-| `NEXT_PUBLIC_API_URL` | URL base del backend para las peticiones HTTP desde el frontend | `http://localhost:3000/api` |
+| Variable              | Descripción                                                                                                                                | Por defecto                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| `NEXT_PUBLIC_API_URL` | URL base del backend para las peticiones HTTP desde el frontend                                                                            | `http://localhost:3000/api` |
+| `NEXT_PUBLIC_WS_URL`  | URL del servidor de tiempo real (WebSocket), por ejemplo `ws://localhost:3000/ws`. Si falta, el sitio funciona sin actualizaciones en vivo | —                           |
 
 Copiar `.env.example` a `.env` y ajustar la variable si el backend corre en otra URL.
 

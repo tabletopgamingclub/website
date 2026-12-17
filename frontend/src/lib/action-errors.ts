@@ -2,8 +2,8 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 
-import { getApiError, type ApiError } from "./api-errors";
-import { USER_PANEL_ENTRY_PATH } from "./user-paths";
+import { getApiError, type ApiError } from "./api/errors";
+import { STUDIO_PATH } from "./user-paths";
 
 export interface ActionErrorRedirects {
   unauthorized?: string;
@@ -16,7 +16,7 @@ export const SESSION_REDIRECTS: ActionErrorRedirects = {
 
 export const ADMIN_REDIRECTS: ActionErrorRedirects = {
   unauthorized: "/login",
-  forbidden: USER_PANEL_ENTRY_PATH,
+  forbidden: STUDIO_PATH,
 };
 
 export type StatusMessages = Partial<Record<number, string>>;

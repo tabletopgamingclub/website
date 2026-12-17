@@ -1,30 +1,16 @@
-import type { RequestHandler } from "express";
-
+import type { AuthedHandler } from "../../lib/auth-route.js";
 import { profileService } from "../../container.js";
-import { AppError } from "../../errors/app-error.js";
 import { parseUpdateProfileInput } from "./profile.validation.js";
 
-export const getProfile: RequestHandler = async (req, res) => {
-  const userId = req.user?.userId;
-
-  if (!userId) {
-    throw new AppError(401, "UNAUTHORIZED", "Se requiere autenticación.");
-  }
-
-  const profile = await profileService.getProfile(userId);
+export const getProfile: AuthedHandler = async (req, res) => {
+  const profile = await profileService.getProfile(req.user.userId);
 
   res.status(200).json(profile);
 };
 
-export const updateProfile: RequestHandler = async (req, res) => {
-  const userId = req.user?.userId;
-
-  if (!userId) {
-    throw new AppError(401, "UNAUTHORIZED", "Se requiere autenticación.");
-  }
-
+export const updateProfile: AuthedHandler = async (req, res) => {
   const input = parseUpdateProfileInput(req.body);
-  const profile = await profileService.updateProfile(userId, input);
+  const profile = await profileService.updateProfile(req.user.userId, input);
 
   res.status(200).json(profile);
 };

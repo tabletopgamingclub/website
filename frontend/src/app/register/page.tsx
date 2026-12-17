@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { RegisterForm } from "@/components/register-form";
-import { getRoleHomePath } from "@/lib/role-redirect";
-import { getCurrentUser } from "@/lib/session";
-import { registerAction } from "./actions";
+import { BackLink } from "@/components/back-link";
+import { RegisterForm } from "@/features/auth/components/register-form";
+import { getRoleHomePath } from "@/lib/roles";
+import { getCurrentUser } from "@/features/auth/session";
+import { registerAction } from "@/features/auth/actions";
 
 export const metadata: Metadata = {
   title: "Solicitar alta | Club Lúdico",
@@ -19,26 +20,24 @@ export default async function RegisterPage() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center px-6 py-16">
-      <section className="w-full max-w-sm rounded-xl border border-black/10 p-6 shadow-sm dark:border-white/15">
-        <h1 className="text-2xl font-semibold">Solicitar alta</h1>
-        <p className="mt-1 mb-6 text-sm opacity-70">
-          Completá tus datos. Un administrador va a revisar tu solicitud antes de que puedas
-          ingresar.
-        </p>
-        <RegisterForm action={registerAction} />
-        <p className="mt-6 text-center text-sm">
-          ¿Ya sos miembro?{" "}
-          <Link href="/login" className="font-medium underline underline-offset-4">
-            Iniciá sesión
-          </Link>
-        </p>
-        <p className="mt-3 text-center text-sm opacity-70">
-          <Link href="/" className="underline underline-offset-4 hover:opacity-100">
-            Volver al inicio
-          </Link>
-        </p>
-      </section>
+    <main id="contenido" className="flex flex-1 items-center justify-center px-6 py-16">
+      <div className="w-full max-w-sm">
+        <BackLink href="/" label="Volver al inicio" className="mb-4" />
+        <section className="w-full max-w-sm rounded-xl border border-border p-6 shadow-sm">
+          <h1 className="text-2xl font-semibold">Solicitar alta</h1>
+          <p className="mt-1 mb-6 text-sm opacity-70">
+            Completá tus datos. Un administrador va a revisar tu solicitud antes de que puedas
+            ingresar.
+          </p>
+          <RegisterForm action={registerAction} />
+          <p className="mt-6 text-center text-sm">
+            ¿Ya sos miembro?{" "}
+            <Link href="/login" className="font-medium underline underline-offset-4">
+              Iniciá sesión
+            </Link>
+          </p>
+        </section>
+      </div>
     </main>
   );
 }

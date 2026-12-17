@@ -3,7 +3,8 @@ import { logger } from "../lib/logger.js";
 import { hashPassword } from "../lib/password/index.js";
 import { ROLES } from "../lib/roles.js";
 import { USER_STATUSES } from "../lib/user-status.js";
-import { validatePassword, validateUsername } from "../modules/auth/auth.validation.js";
+import { validatePassword } from "../modules/auth/auth.validation.js";
+import { validateUsername } from "../modules/users/user.validation.js";
 import { DuplicateUsernameError } from "../modules/users/user.errors.js";
 import type { UserRepository } from "../modules/users/user.repository.js";
 

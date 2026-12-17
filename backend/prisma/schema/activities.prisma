@@ -7,6 +7,8 @@ model Activity {
   updatedAt   DateTime        @updatedAt @map("updated_at")
   events      EventActivity[]
 
+  glossaryTerms ActivityGlossaryTerm[]
+
   @@index([ownerId])
   @@map("activities")
 }

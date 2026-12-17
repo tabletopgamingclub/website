@@ -16,5 +16,5 @@ export const register: RequestHandler = async (req, res) => {
   const input = parseRegisterInput(body);
   const user = await authService.register(input);
 
-  res.status(201).json({ user });
+  res.status(201).json(user);
 };

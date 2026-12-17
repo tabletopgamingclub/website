@@ -1,16 +1,22 @@
 import { createServer } from "node:http";
 
 import { app } from "./app.js";
-import { ensureDefaultAdmin } from "./container.js";
+import { ensureDefaultAdmin, realtimeHub, realtimeTickets } from "./container.js";
 import { env } from "./config/env.js";
 import { logger } from "./lib/logger.js";
 import { prisma } from "./lib/prisma.js";
+import { attachRealtimeServer } from "./modules/realtime/realtime-server.js";
 
 const FORCE_EXIT_TIMEOUT_MS = 10_000;
 
 type ServerState = "starting" | "running" | "stopping";
 
 const server = createServer(app);
+const realtime = attachRealtimeServer(server, {
+  hub: realtimeHub,
+  tickets: realtimeTickets,
+  allowedOrigins: env.corsOrigins,
+});
 
 let state: ServerState = "starting";
 let bootstrap: Promise<void> = Promise.resolve();
@@ -88,6 +94,7 @@ async function shutdown(reason: string, exitCode = 0): Promise<void> {
 
   if (wasRunning) {
     try {
+      await realtime.close();
       await closeServer();
     } catch (error) {
       logger.error({ err: error }, "Error durante el cierre del servidor");

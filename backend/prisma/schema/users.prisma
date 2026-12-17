@@ -20,8 +20,10 @@ model User {
   updatedAt    DateTime   @updatedAt @map("updated_at")
   events       Event[]
 
-  penaltiesReceived Penalty[] @relation("PenaltiesReceived")
-  penaltiesApplied  Penalty[] @relation("PenaltiesApplied")
+  eventAttendances  EventAttendance[]
+  glossaryProposals GlossaryTerm[]
+  penaltiesReceived Penalty[]         @relation("PenaltiesReceived")
+  penaltiesApplied  Penalty[]         @relation("PenaltiesApplied")
 
   @@map("users")
 }

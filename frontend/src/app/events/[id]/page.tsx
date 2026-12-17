@@ -1,9 +1,20 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { getApiError } from "@/lib/api-errors";
-import { getEventRequest, type EventDetail } from "@/lib/events";
+import { BackLink } from "@/components/back-link";
+import { ButtonLink } from "@/components/ui/button";
+import { GlossaryTermChips } from "@/features/glossary/components/glossary-term-chips";
+import { getApiError } from "@/lib/api/errors";
+import { isPastEventDate } from "@/features/events/event-attendance";
+import { LiveAttendeesCount } from "@/features/realtime/components/live-attendees-count";
+import {
+  getEventAttendanceRequest,
+  getEventRequest,
+  type EventDetail,
+} from "@/features/events/api";
+import { getCurrentUser, getSessionToken } from "@/features/auth/session";
+import { getStudioEventPath } from "@/lib/user-paths";
+import { AttendanceButton } from "@/features/events/components/attendance-button";
 
 export const metadata: Metadata = {
   title: "Evento | Club Lúdico",
@@ -13,6 +24,20 @@ const eventDateFormatter = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "full",
   timeZone: "UTC",
 });
+
+async function loadIsAttending(eventId: string): Promise<boolean> {
+  const token = await getSessionToken();
+
+  if (!token) {
+    return false;
+  }
+
+  try {
+    return await getEventAttendanceRequest(token, eventId);
+  } catch {
+    return false;
+  }
+}
 
 async function loadEvent(eventId: string): Promise<EventDetail> {
   try {
@@ -26,21 +51,19 @@ async function loadEvent(eventId: string): Promise<EventDetail> {
   }
 }
 
-export default async function EventPage({ params }: PageProps<"/events/[id]">) {
+export default async function EventDetailPage({ params }: PageProps<"/events/[id]">) {
   const { id } = await params;
-  const event = await loadEvent(id);
+  const [event, user] = await Promise.all([loadEvent(id), getCurrentUser()]);
+  const isAdmin = user?.role === "ADMIN";
+  const isPast = isPastEventDate(event.date);
+  const isAttending = user ? await loadIsAttending(event.id) : false;
 
   return (
-    <main className="flex flex-1 justify-center px-6 py-16">
+    <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
       <div className="flex w-full max-w-2xl flex-col gap-10">
         <div>
-          <Link
-            href="/events"
-            className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
-          >
-            Ver todos los eventos
-          </Link>
-          <p className="mt-6 text-sm uppercase tracking-wide opacity-70">
+          <BackLink href="/events" label="Volver a eventos" />
+          <p className="mt-4 text-sm uppercase tracking-wide opacity-70">
             {eventDateFormatter.format(new Date(event.date))}
           </p>
           <h1 className="mt-2 text-3xl font-semibold">{event.title}</h1>
@@ -48,6 +71,30 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
             <p className="mt-4 whitespace-pre-line opacity-80">{event.description}</p>
           ) : null}
           <p className="mt-4 text-sm opacity-70">Organiza: {event.author.name}</p>
+          <section aria-label="Asistencia" className="mt-6 rounded-xl border border-border p-4">
+            <p className="text-sm font-medium">
+              <LiveAttendeesCount eventId={event.id} initialCount={event.attendeesCount} />
+            </p>
+            {isPast ? (
+              <p className="mt-2 text-sm opacity-70">Este evento ya pasó.</p>
+            ) : user ? (
+              <div className="mt-3">
+                <AttendanceButton eventId={event.id} isAttending={isAttending} />
+              </div>
+            ) : null}
+          </section>
+          {user ? (
+            <nav aria-label="Gestionar este evento" className="mt-6 flex flex-wrap gap-3">
+              {isAdmin ? (
+                <ButtonLink href="/studio/admin/events" variant="secondary">
+                  Administrar eventos
+                </ButtonLink>
+              ) : null}
+              <ButtonLink href={getStudioEventPath(event.id)} variant="secondary">
+                {isAdmin ? "Gestionar actividades" : "Vincular mis actividades"}
+              </ButtonLink>
+            </nav>
+          ) : null}
         </div>
 
         <section>
@@ -65,6 +112,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
                     <p className="mt-1 text-sm whitespace-pre-line opacity-80">
                       {activity.description}
                     </p>
+                    <GlossaryTermChips terms={activity.glossaryTerms} className="mt-2" />
                     <p className="mt-2 text-xs opacity-70">Propuesta por {activity.owner.name}</p>
                   </div>
                 </li>

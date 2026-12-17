@@ -4,7 +4,6 @@ const NODE_ENVS = ["development", "production", "test"] as const;
 const LOG_LEVELS = ["fatal", "error", "warn", "info", "debug", "trace", "silent"] as const;
 const DEFAULT_CORS_ORIGIN = "http://localhost:3001";
 const DEFAULT_ACCESS_TOKEN_TTL = "7d";
-const DEFAULT_REFRESH_TOKEN_TTL = "7d";
 const DURATION_PATTERN = /^\d+[smhd]$/;
 
 type NodeEnv = (typeof NODE_ENVS)[number];
@@ -155,12 +154,6 @@ export const env = {
       "JWT_ACCESS_EXPIRES_IN",
       process.env.JWT_ACCESS_EXPIRES_IN,
       DEFAULT_ACCESS_TOKEN_TTL,
-    ),
-    refreshSecret: requireJwtSecret("JWT_REFRESH_SECRET", process.env.JWT_REFRESH_SECRET),
-    refreshExpiresIn: parseTokenTtl(
-      "JWT_REFRESH_EXPIRES_IN",
-      process.env.JWT_REFRESH_EXPIRES_IN,
-      DEFAULT_REFRESH_TOKEN_TTL,
     ),
   },
   defaultAdmin: {

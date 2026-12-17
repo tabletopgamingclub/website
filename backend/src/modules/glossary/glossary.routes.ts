@@ -1,17 +1,26 @@
 import { Router } from "express";
 
-import { ROLES } from "../../lib/roles.js";
-import { requireAuth, requireRole } from "../../container.js";
+import { adminRoute, memberRoute } from "../../lib/auth-route.js";
 import {
   createGlossaryTerm,
   deleteGlossaryTerm,
+  getGlossaryTerm,
+  listGlossaryProposals,
+  listGlossaryTermOptions,
   listGlossaryTerms,
+  proposeGlossaryTerm,
+  reviewGlossaryProposal,
   updateGlossaryTerm,
 } from "./glossary.controller.js";
 
 export const glossaryRouter = Router();
 
 glossaryRouter.get("/", listGlossaryTerms);
-glossaryRouter.post("/", requireAuth, requireRole(ROLES.admin), createGlossaryTerm);
-glossaryRouter.patch("/:id", requireAuth, requireRole(ROLES.admin), updateGlossaryTerm);
-glossaryRouter.delete("/:id", requireAuth, requireRole(ROLES.admin), deleteGlossaryTerm);
+glossaryRouter.get("/options", listGlossaryTermOptions);
+glossaryRouter.get("/proposals", ...memberRoute(listGlossaryProposals));
+glossaryRouter.post("/proposals", ...memberRoute(proposeGlossaryTerm));
+glossaryRouter.patch("/proposals/:id", ...adminRoute(reviewGlossaryProposal));
+glossaryRouter.get("/:slug", getGlossaryTerm);
+glossaryRouter.post("/", ...adminRoute(createGlossaryTerm));
+glossaryRouter.patch("/:id", ...adminRoute(updateGlossaryTerm));
+glossaryRouter.delete("/:id", ...adminRoute(deleteGlossaryTerm));

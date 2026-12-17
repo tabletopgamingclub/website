@@ -34,7 +34,7 @@ export function createRequireAuth(users: Pick<UserRepository, "findAccessById">)
     if (access.status !== USER_STATUSES.approved) {
       next(
         new AppError(
-          401,
+          403,
           "ACCOUNT_NOT_APPROVED",
           "Tu cuenta no está aprobada. Iniciá sesión de nuevo para ver el estado de tu solicitud.",
         ),
@@ -42,7 +42,7 @@ export function createRequireAuth(users: Pick<UserRepository, "findAccessById">)
       return;
     }
 
-    req.user = payload;
+    req.user = { userId: payload.userId, role: access.role };
     next();
   };
 }

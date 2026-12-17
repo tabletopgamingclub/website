@@ -14,6 +14,14 @@ export class DuplicateGlossarySlugError extends Error {
   }
 }
 
+export class GlossaryCategoryNotFoundError extends Error {
+  constructor(readonly categoryId: string) {
+    super(`No existe la categoría con identificador "${categoryId}".`);
+
+    this.name = "GlossaryCategoryNotFoundError";
+  }
+}
+
 export class GlossaryTermNotFoundError extends Error {
   constructor(readonly id: string) {
     super(`No existe el término con identificador "${id}".`);

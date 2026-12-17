@@ -1,0 +1,12 @@
+model ActivityGlossaryTerm {
+  activityId String   @map("activity_id")
+  termId     String   @map("term_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  activity Activity     @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  term     GlossaryTerm @relation(fields: [termId], references: [id], onDelete: Cascade)
+
+  @@id([activityId, termId])
+  @@index([termId])
+  @@map("activity_glossary_terms")
+}

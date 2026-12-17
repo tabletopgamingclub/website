@@ -1,9 +1,10 @@
 import { Router } from "express";
 
-import { requireAuth } from "../../container.js";
+import { adminRoute, memberRoute } from "../../lib/auth-route.js";
 import {
   createActivity,
   deleteActivity,
+  getAllActivities,
   getOwnActivities,
   linkActivityToEvent,
   unlinkActivityFromEvent,
@@ -12,11 +13,10 @@ import {
 
 export const activitiesRouter = Router();
 
-activitiesRouter.use(requireAuth);
-
-activitiesRouter.post("/", createActivity);
-activitiesRouter.get("/mine", getOwnActivities);
-activitiesRouter.patch("/:id", updateActivity);
-activitiesRouter.delete("/:id", deleteActivity);
-activitiesRouter.post("/:activityId/events", linkActivityToEvent);
-activitiesRouter.delete("/:activityId/events/:eventId", unlinkActivityFromEvent);
+activitiesRouter.get("/", ...adminRoute(getAllActivities));
+activitiesRouter.post("/", ...memberRoute(createActivity));
+activitiesRouter.get("/mine", ...memberRoute(getOwnActivities));
+activitiesRouter.patch("/:id", ...memberRoute(updateActivity));
+activitiesRouter.delete("/:id", ...memberRoute(deleteActivity));
+activitiesRouter.put("/:activityId/events/:eventId", ...memberRoute(linkActivityToEvent));
+activitiesRouter.delete("/:activityId/events/:eventId", ...memberRoute(unlinkActivityFromEvent));
