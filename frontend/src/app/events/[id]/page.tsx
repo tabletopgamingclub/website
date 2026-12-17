@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
 import { getApiError } from "@/lib/api-errors";
 import { getEventRequest, type EventDetail } from "@/lib/events";
 
@@ -31,16 +31,11 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
   const event = await loadEvent(id);
 
   return (
-    <main className="flex flex-1 justify-center px-6 py-16">
+    <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
       <div className="flex w-full max-w-2xl flex-col gap-10">
         <div>
-          <Link
-            href="/events"
-            className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
-          >
-            Ver todos los eventos
-          </Link>
-          <p className="mt-6 text-sm uppercase tracking-wide opacity-70">
+          <BackLink href="/events" label="Volver a eventos" />
+          <p className="mt-4 text-sm uppercase tracking-wide opacity-70">
             {eventDateFormatter.format(new Date(event.date))}
           </p>
           <h1 className="mt-2 text-3xl font-semibold">{event.title}</h1>

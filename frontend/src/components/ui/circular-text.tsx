@@ -1,6 +1,12 @@
 const RADIUS = 80;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
+function getTextLength(text: string): number {
+  const characters = Array.from(text).length;
+
+  return (CIRCUMFERENCE * characters) / (characters + 1);
+}
+
 interface CircularTextProps {
   text: string;
   pathId: string;
@@ -14,12 +20,14 @@ export function CircularText({
   durationSeconds = 24,
   className = "",
 }: CircularTextProps) {
+  const content = text.trim();
+
   return (
     <svg
       viewBox="0 0 200 200"
       aria-hidden="true"
       className={`animate-spin motion-reduce:animate-none ${className}`}
-      style={{ animationDuration: `${durationSeconds}s` }}
+      style={{ animationDuration: `${durationSeconds}s`, animationDirection: "reverse" }}
     >
       <defs>
         <path
@@ -28,8 +36,8 @@ export function CircularText({
         />
       </defs>
       <text className="fill-current text-[13px] font-semibold tracking-[0.2em] uppercase">
-        <textPath href={`#${pathId}`} textLength={CIRCUMFERENCE} lengthAdjust="spacing">
-          {text}
+        <textPath href={`#${pathId}`} textLength={getTextLength(content)} lengthAdjust="spacing">
+          {content}
         </textPath>
       </text>
     </svg>
