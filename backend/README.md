@@ -10,6 +10,7 @@ API REST del Tabletop Gaming Club.
 - Prisma 7 con PostgreSQL y `@prisma/adapter-pg`
 - Autenticación con JWT (HS256) y contraseñas con Argon2id
 - Pino para logging
+- `ws` para WebSockets
 
 ## Requisitos
 
@@ -113,6 +114,7 @@ Al arrancar, si no existe ningún usuario con rol `ADMIN`, el backend crea uno c
 | `DELETE` | `/api/activities/:id`                         | Elimina una actividad y sus vínculos (su dueño o un `ADMIN`)                                |
 | `PUT`    | `/api/activities/:activityId/events/:eventId` | Vincula una actividad propia a un evento, idempotente (`403` si tiene sanción)              |
 | `DELETE` | `/api/activities/:activityId/events/:eventId` | Desvincula una actividad de un evento (su dueño o un `ADMIN`)                               |
+| `POST`   | `/api/realtime/tickets`                       | Pase de un solo uso para abrir la conexión de tiempo real (con sesión)                      |
 | `GET`    | `/api/events`                                 | Próximos eventos con sus actividades (`?scope=all` incluye los pasados)                     |
 | `POST`   | `/api/events`                                 | Crea un evento (solo `ADMIN`)                                                               |
 | `GET`    | `/api/events/:id`                             | Detalle de un evento con sus actividades vinculadas                                         |
@@ -144,6 +146,19 @@ Los términos aceptan `externalUrl` opcional (un enlace `http` o `https` de hast
 Las categorías se administran en `/api/glossary-categories`: `GET` es público y devuelve todas con `termsCount` (términos publicados), y `POST`, `PATCH /:id` (`{ "name" }`) y `DELETE /:id` son solo para `ADMIN`. Borrar una categoría no borra sus términos: quedan sin categoría.
 
 Una actividad puede vincular hasta 10 términos publicados del glosario con `glossaryTermIds` (lista de `id`); `GET /api/glossary/options` devuelve todos los términos publicados, sin paginar y solo con `id`, `slug` y `term`, para elegirlos al crearla con `POST /api/activities` o editarla con `PATCH /api/activities/:id`; al editar, la lista reemplaza a la anterior y, si se omite, no cambia. Las actividades (`/api/activities/mine`, `/api/activities` y las de cada evento en `/api/events`) incluyen `glossaryTerms` con `id`, `slug` y `term`. Al borrar un término, desaparece de las actividades que lo usaban.
+
+### Tiempo real
+
+El servidor acepta conexiones WebSocket en `ws://<host>/ws`, montadas sobre el mismo servidor HTTP que la API.
+
+- **Autenticación:** el navegador no tiene el token de sesión, así que primero se pide un pase con `POST /api/realtime/tickets` (con `Authorization: Bearer`). La respuesta es `201 { "ticket", "expiresIn" }`: el pase vale 30 segundos y sirve una sola vez. Después se abre la conexión con `/ws?ticket=<pase>`.
+- **Conexión anónima:** sin `ticket`, la conexión se acepta igual pero solo recibe mensajes públicos. Un pase inválido, vencido o ya usado se rechaza con `401`.
+- **Origen:** si el navegador envía `Origin`, tiene que estar en `CORS_ORIGIN`; si no, se rechaza con `403`.
+- **Mensajes:** JSON con la forma `{ "type": "...", ... }`. Al conectarse, el servidor envía `{ "type": "ready", "authenticated": true | false }`. El cliente no necesita enviar mensajes; los que superen 1 KB cierran la conexión.
+- **Heartbeat:** el servidor envía `ping` cada 30 segundos y cierra las conexiones que no respondieron al anterior.
+- **Cambio de rol:** al cambiar el rol de un usuario se cierran sus conexiones con el código `4001`, para que el cliente se reconecte con un pase nuevo.
+
+Las conexiones se guardan en memoria, así que esto funciona con una sola instancia del backend.
 
 ## Scripts
 

@@ -12,6 +12,8 @@ import { createGlossaryCategoriesService } from "./modules/glossary-categories/g
 import { createGlossaryService } from "./modules/glossary/glossary.service.js";
 import { createPenaltiesService } from "./modules/penalties/penalties.service.js";
 import { createProfileService } from "./modules/profile/profile.service.js";
+import { createRealtimeHub } from "./modules/realtime/realtime-hub.js";
+import { RealtimeTicketStore } from "./modules/realtime/realtime-ticket.store.js";
 import { PrismaUserRepository } from "./modules/users/prisma-user.repository.js";
 import { PrismaEventRepository } from "./modules/events/prisma-event.repository.js";
 import { PrismaEventAttendanceRepository } from "./modules/events/prisma-event-attendance.repository.js";
@@ -28,13 +30,15 @@ const penalties = new PrismaPenaltyRepository(prisma);
 const glossaryTerms = new PrismaGlossaryTermRepository(prisma);
 const glossaryCategories = new PrismaGlossaryCategoryRepository(prisma);
 
+export const realtimeHub = createRealtimeHub();
+export const realtimeTickets = new RealtimeTicketStore();
 export const ensureDefaultAdmin = createEnsureDefaultAdmin(users);
 export const requireAuth = createRequireAuth(users);
 export const requireAdmin = createRequireAdmin();
 export const authService = createAuthService(users, { signAccessToken });
 export const penaltiesService = createPenaltiesService(penalties, users);
 export const profileService = createProfileService(users, penaltiesService);
-export const usersService = createUsersService(users, penaltiesService);
+export const usersService = createUsersService(users, penaltiesService, realtimeHub);
 export const eventsService = createEventsService(events);
 export const eventAttendanceService = createEventAttendanceService(eventAttendances, events);
 export const activitiesService = createActivitiesService(
