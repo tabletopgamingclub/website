@@ -27,6 +27,13 @@ export const listGlossaryTerms: RequestHandler = async (req, res) => {
   });
 };
 
+export const getGlossaryTerm: RequestHandler = async (req, res) => {
+  const slug = requireStringParam(req.params.slug, "slug");
+  const term = await glossaryService.getTermBySlug(slug);
+
+  res.status(200).json({ term });
+};
+
 export const createGlossaryTerm: RequestHandler = async (req, res) => {
   const input = parseCreateGlossaryTermInput(req.body);
   const term = await glossaryService.createTerm(input);

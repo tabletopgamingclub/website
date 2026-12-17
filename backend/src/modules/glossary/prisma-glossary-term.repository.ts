@@ -21,6 +21,7 @@ interface GlossaryTermRow {
   slug: string;
   term: string;
   definition: string;
+  externalUrl: string | null;
   status: GlossaryTermStatus;
   createdAt: Date;
   updatedAt: Date;
@@ -32,6 +33,7 @@ const GLOSSARY_TERM_SELECT = {
   slug: true,
   term: true,
   definition: true,
+  externalUrl: true,
   status: true,
   createdAt: true,
   updatedAt: true,
@@ -44,6 +46,7 @@ function toGlossaryTerm(row: GlossaryTermRow): GlossaryTerm {
     slug: row.slug,
     term: row.term,
     definition: row.definition,
+    externalUrl: row.externalUrl,
     status: row.status,
     proposedBy: row.proposedBy,
     createdAt: row.createdAt,
@@ -111,6 +114,15 @@ export class PrismaGlossaryTermRepository implements GlossaryTermRepository {
     return term ? toGlossaryTerm(term) : null;
   }
 
+  async findApprovedBySlug(slug: string): Promise<GlossaryTerm | null> {
+    const term = await this.prisma.glossaryTerm.findFirst({
+      where: { slug, status: "APPROVED" },
+      select: GLOSSARY_TERM_SELECT,
+    });
+
+    return term ? toGlossaryTerm(term) : null;
+  }
+
   async create(data: CreateGlossaryTermData): Promise<GlossaryTerm> {
     try {
       const term = await this.prisma.glossaryTerm.create({
@@ -119,6 +131,7 @@ export class PrismaGlossaryTermRepository implements GlossaryTermRepository {
           term: data.term,
           normalizedTerm: data.normalizedTerm,
           definition: data.definition,
+          externalUrl: data.externalUrl,
           status: data.status,
           proposedById: data.proposedById,
         },

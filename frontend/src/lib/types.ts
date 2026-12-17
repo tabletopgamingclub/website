@@ -31,6 +31,7 @@ export interface GlossaryTerm {
   slug: string;
   term: string;
   definition: string;
+  externalUrl: string | null;
   status: GlossaryTermStatus;
   proposedBy: { id: string; name: string; username: string } | null;
   createdAt: string;

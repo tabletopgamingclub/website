@@ -9,6 +9,7 @@ model GlossaryTerm {
   term           String             @unique
   normalizedTerm String             @unique @map("normalized_term")
   definition     String
+  externalUrl    String?            @map("external_url")
   status         GlossaryTermStatus @default(APPROVED)
   proposedById   String?            @map("proposed_by_id")
   createdAt      DateTime           @default(now()) @map("created_at")

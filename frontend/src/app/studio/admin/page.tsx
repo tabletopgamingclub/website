@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
+import { ExternalLink } from "@/components/external-link";
 import { PaginationNav } from "@/components/pagination-nav";
 import { getAdminUsersRequest, type AdminUser } from "@/lib/admin";
 import { isForbiddenError, isUnauthorizedError } from "@/lib/api-errors";
@@ -349,6 +350,9 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                     <p className="mt-2 text-sm leading-relaxed whitespace-pre-line opacity-80">
                       {proposal.definition}
                     </p>
+                    {proposal.externalUrl ? (
+                      <ExternalLink href={proposal.externalUrl} className="mt-2" />
+                    ) : null}
                     <p className="mt-3 text-xs opacity-60">
                       Propuesto
                       {proposal.proposedBy

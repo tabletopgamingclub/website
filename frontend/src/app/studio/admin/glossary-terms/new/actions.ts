@@ -15,12 +15,14 @@ export interface GlossaryFormState {
   errors?: {
     term?: string;
     definition?: string;
+    externalUrl?: string;
   };
   message?: string;
   success?: boolean;
   values?: {
     term: string;
     definition: string;
+    externalUrl: string;
   };
 }
 
@@ -38,13 +40,14 @@ export async function createGlossaryTermAction(
   const values = {
     term: readField(formData, "term").trim(),
     definition: readField(formData, "definition").trim(),
+    externalUrl: readField(formData, "externalUrl").trim(),
   };
 
   try {
     await createGlossaryTermRequest(token, values);
   } catch (error) {
     const apiError = handleActionError(error);
-    const errors = pickFieldErrors(apiError, ["term", "definition"]);
+    const errors = pickFieldErrors(apiError, ["term", "definition", "externalUrl"]);
 
     if (errors) {
       return { values, errors };

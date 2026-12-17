@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { ExternalLink } from "@/components/external-link";
+import { getGlossaryTermPath, isLongDefinition } from "@/lib/glossary-display";
 import type { GlossaryTerm } from "@/lib/types";
 
 interface GlossaryListProps {
@@ -55,6 +58,7 @@ export function GlossaryList({ terms }: GlossaryListProps) {
     <ol className="mt-4 space-y-4">
       {terms.map((term) => {
         const isHighlighted = highlightedId === term.slug;
+        const isLong = isLongDefinition(term.definition);
 
         return (
           <li key={term.id} className="reveal">
@@ -66,12 +70,12 @@ export function GlossaryList({ terms }: GlossaryListProps) {
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-lg font-semibold">
-                  <a
-                    href={`/glossary#${term.slug}`}
+                  <Link
+                    href={getGlossaryTermPath(term.slug)}
                     className="rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     {term.term}
-                  </a>
+                  </Link>
                 </h3>
                 <a
                   href={`/glossary#${term.slug}`}
@@ -82,9 +86,28 @@ export function GlossaryList({ terms }: GlossaryListProps) {
                 </a>
               </div>
 
-              <p className="mt-2 text-sm leading-relaxed whitespace-pre-line opacity-80">
+              <p
+                className={`mt-2 text-sm leading-relaxed whitespace-pre-line opacity-80 ${
+                  isLong ? "line-clamp-4" : ""
+                }`}
+              >
                 {term.definition}
               </p>
+
+              {isLong || term.externalUrl ? (
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                  {isLong ? (
+                    <Link
+                      href={getGlossaryTermPath(term.slug)}
+                      aria-label={`Leer la definición completa de ${term.term}`}
+                      className="rounded-md text-sm font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      Leer completo <span aria-hidden="true">→</span>
+                    </Link>
+                  ) : null}
+                  {term.externalUrl ? <ExternalLink href={term.externalUrl} /> : null}
+                </div>
+              ) : null}
             </article>
           </li>
         );

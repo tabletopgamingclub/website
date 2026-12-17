@@ -7,10 +7,46 @@ import type {
 
 const TERM_MAX_LENGTH = 100;
 const DEFINITION_MAX_LENGTH = 2000;
+const EXTERNAL_URL_MAX_LENGTH = 500;
 const PROPOSAL_DECISIONS: readonly GlossaryProposalDecision[] = ["APPROVED", "REJECTED"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseExternalUrl(value: unknown): { value: string | null; error?: string } {
+  if (value === undefined || value === null) {
+    return { value: null };
+  }
+
+  if (typeof value !== "string") {
+    return { value: null, error: "El enlace debe ser un texto." };
+  }
+
+  const trimmed = value.trim();
+
+  if (trimmed.length === 0) {
+    return { value: null };
+  }
+
+  if (trimmed.length > EXTERNAL_URL_MAX_LENGTH) {
+    return {
+      value: null,
+      error: `El enlace puede tener hasta ${EXTERNAL_URL_MAX_LENGTH} caracteres.`,
+    };
+  }
+
+  try {
+    const url = new URL(trimmed);
+
+    if (url.protocol === "http:" || url.protocol === "https:") {
+      return { value: url.toString() };
+    }
+  } catch {
+    return { value: null, error: "Ingresá un enlace válido que empiece con http:// o https://." };
+  }
+
+  return { value: null, error: "Ingresá un enlace válido que empiece con http:// o https://." };
 }
 
 export function parseCreateGlossaryTermInput(body: unknown): CreateGlossaryTermInput {
@@ -25,6 +61,7 @@ export function parseCreateGlossaryTermInput(body: unknown): CreateGlossaryTermI
   const fieldErrors: Record<string, string> = {};
   const term = typeof body.term === "string" ? body.term.trim() : "";
   const definition = typeof body.definition === "string" ? body.definition.trim() : "";
+  const externalUrl = parseExternalUrl(body.externalUrl);
 
   if (term.length === 0) {
     fieldErrors.term = "El término es obligatorio.";
@@ -38,11 +75,15 @@ export function parseCreateGlossaryTermInput(body: unknown): CreateGlossaryTermI
     fieldErrors.definition = `La definición puede tener hasta ${DEFINITION_MAX_LENGTH} caracteres.`;
   }
 
+  if (externalUrl.error) {
+    fieldErrors.externalUrl = externalUrl.error;
+  }
+
   if (Object.keys(fieldErrors).length > 0) {
     throw new AppError(400, "VALIDATION_ERROR", "Datos del término inválidos.", fieldErrors);
   }
 
-  return { term, definition };
+  return { term, definition, externalUrl: externalUrl.value };
 }
 
 export function parseUpdateGlossaryTermInput(body: unknown): UpdateGlossaryTermInput {
@@ -81,15 +122,29 @@ export function parseUpdateGlossaryTermInput(body: unknown): UpdateGlossaryTermI
     }
   }
 
+  if (body.externalUrl !== undefined) {
+    const externalUrl = parseExternalUrl(body.externalUrl);
+
+    if (externalUrl.error) {
+      fieldErrors.externalUrl = externalUrl.error;
+    } else {
+      input.externalUrl = externalUrl.value;
+    }
+  }
+
   if (Object.keys(fieldErrors).length > 0) {
     throw new AppError(400, "VALIDATION_ERROR", "Datos del término inválidos.", fieldErrors);
   }
 
-  if (input.term === undefined && input.definition === undefined) {
+  if (
+    input.term === undefined &&
+    input.definition === undefined &&
+    input.externalUrl === undefined
+  ) {
     throw new AppError(
       400,
       "VALIDATION_ERROR",
-      "Debe indicar el término o la definición a actualizar.",
+      "Debe indicar el término, la definición o el enlace a actualizar.",
     );
   }
 

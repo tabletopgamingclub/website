@@ -90,6 +90,7 @@ export function createGlossaryService(
         term,
         normalizedTerm,
         definition,
+        externalUrl: input.externalUrl,
         status,
         proposedById,
       });
@@ -115,6 +116,16 @@ export function createGlossaryService(
   return {
     listTerms(pagination: PaginationParams): Promise<PaginatedResult<GlossaryTerm>> {
       return terms.list({ status: "APPROVED" }, pagination);
+    },
+
+    async getTermBySlug(slug: string): Promise<GlossaryTerm> {
+      const term = await terms.findApprovedBySlug(slug);
+
+      if (!term) {
+        throw termNotFoundError();
+      }
+
+      return term;
     },
 
     createTerm(input: CreateGlossaryTermInput): Promise<GlossaryTerm> {
@@ -211,6 +222,10 @@ export function createGlossaryService(
 
       if (input.definition !== undefined) {
         data.definition = input.definition.trim();
+      }
+
+      if (input.externalUrl !== undefined) {
+        data.externalUrl = input.externalUrl;
       }
 
       try {

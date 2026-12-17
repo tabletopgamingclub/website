@@ -66,6 +66,30 @@ export function ProposalForm() {
         ) : null}
       </div>
 
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="externalUrl" className="text-sm font-medium">
+          Enlace externo <span className="font-normal opacity-70">(opcional)</span>
+        </label>
+        <input
+          id="externalUrl"
+          name="externalUrl"
+          type="url"
+          inputMode="url"
+          autoComplete="off"
+          maxLength={500}
+          placeholder="https://"
+          defaultValue={state.values?.externalUrl ?? ""}
+          aria-invalid={state.errors?.externalUrl ? true : undefined}
+          aria-describedby={state.errors?.externalUrl ? "externalUrl-error" : undefined}
+          className={inputClassName}
+        />
+        {state.errors?.externalUrl ? (
+          <p id="externalUrl-error" className="text-sm text-danger">
+            {state.errors.externalUrl}
+          </p>
+        ) : null}
+      </div>
+
       {state.message ? (
         <p role="alert" className="text-sm text-danger">
           {state.message}

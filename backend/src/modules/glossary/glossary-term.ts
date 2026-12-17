@@ -11,6 +11,7 @@ export interface GlossaryTerm {
   slug: string;
   term: string;
   definition: string;
+  externalUrl: string | null;
   status: GlossaryTermStatus;
   proposedBy: GlossaryTermProposer | null;
   createdAt: Date;
@@ -20,6 +21,7 @@ export interface GlossaryTerm {
 export interface CreateGlossaryTermInput {
   term: string;
   definition: string;
+  externalUrl: string | null;
 }
 
 export interface CreateGlossaryTermData {
@@ -27,6 +29,7 @@ export interface CreateGlossaryTermData {
   term: string;
   normalizedTerm: string;
   definition: string;
+  externalUrl: string | null;
   status: GlossaryTermStatus;
   proposedById?: string;
 }
@@ -34,6 +37,7 @@ export interface CreateGlossaryTermData {
 export interface UpdateGlossaryTermInput {
   term?: string;
   definition?: string;
+  externalUrl?: string | null;
 }
 
 export interface UpdateGlossaryTermData {
@@ -41,6 +45,7 @@ export interface UpdateGlossaryTermData {
   term?: string;
   normalizedTerm?: string;
   definition?: string;
+  externalUrl?: string | null;
   status?: GlossaryTermStatus;
 }
 
