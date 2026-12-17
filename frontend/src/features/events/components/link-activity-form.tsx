@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import type { Activity } from "@/lib/types";
-import { linkActivityAction, type ActivityLinkState } from "../admin-actions";
+import { linkActivityAction, type ActivityLinkState } from "../actions";
 
 const initialState: ActivityLinkState = {};
 

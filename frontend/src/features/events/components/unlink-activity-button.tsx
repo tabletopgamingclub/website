@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { unlinkActivityAction, type ActivityLinkState } from "../admin-actions";
+import { unlinkActivityAction, type ActivityLinkState } from "../actions";
 
 const initialState: ActivityLinkState = {};
 
