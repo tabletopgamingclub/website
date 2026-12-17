@@ -88,6 +88,10 @@ Al arrancar, si no existe ningún usuario con rol `ADMIN`, el backend crea uno c
 - Si no hay `ADMIN` y falta alguna variable, o el usuario indicado ya existe como `MEMBER`, el arranque falla con un mensaje que indica qué corregir.
 - Cambiar `DEFAULT_ADMIN_PASSWORD` después de creado el administrador no cambia su contraseña.
 
+### Datos de ejemplo
+
+`npm run db:seed` carga datos de todos los dominios de forma idempotente: 14 usuarios (incluido el administrador `admin` y cuentas aprobadas, pendientes y rechazadas), 4 categorías y 15 términos del glosario (aprobados, pendientes y rechazados), 6 actividades con términos vinculados, 5 eventos con actividades y asistencias, y 3 sanciones (activa, vencida y levantada). Todos los usuarios usan la contraseña `Club1234!`.
+
 ## Endpoints
 
 | Método   | Ruta                                          | Descripción                                                                                 |
