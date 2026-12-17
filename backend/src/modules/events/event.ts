@@ -7,6 +7,8 @@ export interface Event {
 
 export type CreateEventInput = Pick<Event, "title" | "description" | "date">;
 
+export type UpdateEventInput = Partial<CreateEventInput>;
+
 export interface EventSummary extends Event {
   createdAt: Date;
   author: { id: string; name: string };

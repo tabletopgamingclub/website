@@ -3,7 +3,11 @@ import type { RequestHandler } from "express";
 import { eventsService } from "../../container.js";
 import { AppError } from "../../errors/app-error.js";
 import { parsePaginationQuery, toPaginationMeta } from "../../lib/pagination.js";
-import { parseCreateEventInput, parseEventListScope } from "./events.validation.js";
+import {
+  parseCreateEventInput,
+  parseEventListScope,
+  parseUpdateEventInput,
+} from "./events.validation.js";
 
 export const postEvent: RequestHandler = async (req, res) => {
   const userId = req.user?.userId;
@@ -33,4 +37,17 @@ export const getEvent: RequestHandler<{ id: string }> = async (req, res) => {
   const event = await eventsService.getEventDetail(req.params.id);
 
   res.status(200).json(event);
+};
+
+export const updateEvent: RequestHandler<{ id: string }> = async (req, res) => {
+  const input = parseUpdateEventInput(req.body);
+  const event = await eventsService.updateEvent(req.params.id, input);
+
+  res.status(200).json(event);
+};
+
+export const deleteEvent: RequestHandler<{ id: string }> = async (req, res) => {
+  await eventsService.deleteEvent(req.params.id);
+
+  res.status(204).end();
 };

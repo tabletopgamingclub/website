@@ -18,6 +18,8 @@ export interface CreateEventInput {
   date: string;
 }
 
+export type UpdateEventInput = Partial<CreateEventInput>;
+
 export interface LinkedActivity {
   id: string;
   title: string;
@@ -69,4 +71,22 @@ export async function createEventRequest(
   });
 
   return response.data;
+}
+
+export async function updateEventRequest(
+  token: string,
+  eventId: string,
+  input: UpdateEventInput,
+): Promise<EventDetail> {
+  const response = await api.patch<EventDetail>(`/events/${encodeURIComponent(eventId)}`, input, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  return response.data;
+}
+
+export async function deleteEventRequest(token: string, eventId: string): Promise<void> {
+  await api.delete(`/events/${encodeURIComponent(eventId)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
 }

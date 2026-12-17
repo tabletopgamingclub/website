@@ -3,18 +3,42 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
-import { createEventAction, type EventFormState } from "./actions";
+import type { EventFormState } from "./event-form-state";
 
-const initialState: EventFormState = {};
+export type EventFormAction = (
+  previousState: EventFormState,
+  formData: FormData,
+) => Promise<EventFormState>;
+
+interface EventFormProps {
+  action: EventFormAction;
+  initialValues?: EventFormState["values"];
+  hiddenValues?: Record<string, string>;
+  submitLabel: string;
+  pendingLabel: string;
+  cancelHref: string;
+}
 
 const inputClassName =
   "rounded-md border border-black/15 bg-transparent px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/20 dark:focus:border-white/50";
 
-export function EventForm() {
-  const [state, formAction, pending] = useActionState(createEventAction, initialState);
+export function EventForm({
+  action,
+  initialValues,
+  hiddenValues,
+  submitLabel,
+  pendingLabel,
+  cancelHref,
+}: EventFormProps) {
+  const initialState: EventFormState = { values: initialValues };
+  const [state, formAction, pending] = useActionState(action, initialState);
 
   return (
     <form action={formAction} className="flex flex-col gap-4" noValidate>
+      {Object.entries(hiddenValues ?? {}).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
+
       <div className="flex flex-col gap-1.5">
         <label htmlFor="title" className="text-sm font-medium">
           Título
@@ -24,7 +48,7 @@ export function EventForm() {
           name="title"
           type="text"
           required
-          defaultValue={state.values?.title}
+          defaultValue={state.values?.title ?? initialValues?.title ?? ""}
           aria-invalid={state.errors?.title ? true : undefined}
           aria-describedby={state.errors?.title ? "title-error" : undefined}
           className={inputClassName}
@@ -44,7 +68,7 @@ export function EventForm() {
           id="description"
           name="description"
           rows={4}
-          defaultValue={state.values?.description}
+          defaultValue={state.values?.description ?? initialValues?.description ?? ""}
           aria-invalid={state.errors?.description ? true : undefined}
           aria-describedby={state.errors?.description ? "description-error" : undefined}
           className={inputClassName}
@@ -65,7 +89,7 @@ export function EventForm() {
           name="date"
           type="date"
           required
-          defaultValue={state.values?.date}
+          defaultValue={state.values?.date ?? initialValues?.date ?? ""}
           aria-invalid={state.errors?.date ? true : undefined}
           aria-describedby={state.errors?.date ? "date-error" : undefined}
           className={inputClassName}
@@ -89,10 +113,10 @@ export function EventForm() {
           disabled={pending}
           className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {pending ? "Creando..." : "Crear evento"}
+          {pending ? pendingLabel : submitLabel}
         </button>
         <Link
-          href="/studio/admin/events"
+          href={cancelHref}
           className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
         >
           Cancelar
