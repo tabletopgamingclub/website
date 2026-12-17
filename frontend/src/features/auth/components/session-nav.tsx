@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { ButtonLink } from "@/components/ui/button";
-import { LogoutButton } from "@/features/auth/components/logout-button";
+import { LogoutButton } from "./logout-button";
 
 export interface SessionNavUser {
   name: string;

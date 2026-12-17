@@ -5,7 +5,7 @@ import { logoutAction } from "@/features/auth/actions";
 import { getCurrentUser } from "@/features/auth/session";
 import { STUDIO_PATH } from "@/lib/user-paths";
 import { SessionNav } from "./session-nav";
-import { ThemeToggle } from "./theme-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const navLinkClassName =
   "inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
