@@ -8,6 +8,7 @@ import { getUpcomingEventsRequest, type EventDetail } from "@/lib/events";
 import { requireSession } from "@/lib/guards";
 import type { Activity } from "@/lib/types";
 import { getStudioEventPath, getUserPanelPath } from "@/lib/user-paths";
+import { ActivityItem } from "./activity-item";
 import { CreateActivityForm } from "./create-activity-form";
 
 export const metadata: Metadata = {
@@ -85,20 +86,11 @@ export default async function ActivitiesPage() {
           ) : (
             <ul className="mt-4 flex flex-col gap-3">
               {activities.map((activity) => (
-                <li
+                <ActivityItem
                   key={activity.id}
-                  className="rounded-xl border border-black/10 p-4 dark:border-white/15"
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-medium">{activity.title}</h3>
-                    <p className="text-xs opacity-60">
-                      {dateFormatter.format(new Date(activity.createdAt))}
-                    </p>
-                  </div>
-                  <p className="mt-2 text-sm whitespace-pre-line opacity-80">
-                    {activity.description}
-                  </p>
-                </li>
+                  activity={activity}
+                  formattedDate={dateFormatter.format(new Date(activity.createdAt))}
+                />
               ))}
             </ul>
           )}

@@ -1,10 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { applyPenaltyRequest, revokePenaltyRequest } from "@/lib/admin";
-import { getApiError, isForbiddenError, isUnauthorizedError } from "@/lib/api-errors";
+import { ADMIN_REDIRECTS, handleActionError } from "@/lib/action-errors";
 import { requireAdmin } from "@/lib/guards";
 
 export interface PenaltyActionState {
@@ -38,10 +37,8 @@ export async function applyPenaltyAction(
   try {
     await applyPenaltyRequest(token, userId, { reason, durationDays });
   } catch (error) {
-    if (isUnauthorizedError(error)) redirect("/login");
-    if (isForbiddenError(error)) redirect("/studio");
+    const apiError = handleActionError(error, ADMIN_REDIRECTS);
 
-    const apiError = getApiError(error);
     return {
       error:
         apiError?.fieldErrors?.reason ??
@@ -67,10 +64,8 @@ export async function revokePenaltyAction(
   try {
     await revokePenaltyRequest(token, userId, penaltyId);
   } catch (error) {
-    if (isUnauthorizedError(error)) redirect("/login");
-    if (isForbiddenError(error)) redirect("/studio");
+    const apiError = handleActionError(error, ADMIN_REDIRECTS);
 
-    const apiError = getApiError(error);
     return {
       error: apiError?.message ?? "No se pudo levantar la sanción.",
     };
