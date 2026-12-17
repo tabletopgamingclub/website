@@ -2,7 +2,11 @@ import type { RequestHandler } from "express";
 
 import { activitiesService } from "../../container.js";
 import { AppError } from "../../errors/app-error.js";
-import { parseCreateActivityInput, parseLinkEventInput } from "./activities.validation.js";
+import {
+  parseCreateActivityInput,
+  parseLinkEventInput,
+  parseUpdateActivityInput,
+} from "./activities.validation.js";
 
 export const createActivity: RequestHandler = async (req, res) => {
   const userId = req.user?.userId;
@@ -54,6 +58,31 @@ export const unlinkActivityFromEvent: RequestHandler<{
   }
 
   await activitiesService.unlinkFromEvent(userId, req.params.activityId, req.params.eventId);
+
+  res.status(204).end();
+};
+
+export const updateActivity: RequestHandler<{ id: string }> = async (req, res) => {
+  const userId = req.user?.userId;
+
+  if (!userId) {
+    throw new AppError(401, "UNAUTHORIZED", "Se requiere autenticación.");
+  }
+
+  const input = parseUpdateActivityInput(req.body);
+  const activity = await activitiesService.updateActivity(userId, req.params.id, input);
+
+  res.status(200).json(activity);
+};
+
+export const deleteActivity: RequestHandler<{ id: string }> = async (req, res) => {
+  const userId = req.user?.userId;
+
+  if (!userId) {
+    throw new AppError(401, "UNAUTHORIZED", "Se requiere autenticación.");
+  }
+
+  await activitiesService.deleteActivity(userId, req.params.id);
 
   res.status(204).end();
 };

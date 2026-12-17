@@ -102,9 +102,9 @@ Al arrancar, si no existe ningún usuario con rol `ADMIN`, el backend crea uno c
 | `GET`    | `/api/admin/users`                            | Listado de usuarios, filtrable con `?status=` (solo `ADMIN`)            |
 | `PATCH`  | `/api/admin/users/:id/approval`               | Aprueba o rechaza una cuenta (solo `ADMIN`)                             |
 | `PATCH`  | `/api/admin/users/:id/role`                   | Cambia el rol de un usuario (solo `ADMIN`)                              |
-| `POST`   | `/api/activities`                             | Crea una actividad del usuario autenticado                              |
+| `POST`   | `/api/activities`                             | Crea una actividad del usuario autenticado (`403` si tiene sanción)     |
 | `GET`    | `/api/activities/mine`                        | Actividades del usuario autenticado                                     |
-| `POST`   | `/api/activities/:activityId/events`          | Vincula una actividad propia a un evento                                |
+| `POST`   | `/api/activities/:activityId/events`          | Vincula una actividad propia a un evento (`403` si tiene sanción)       |
 | `DELETE` | `/api/activities/:activityId/events/:eventId` | Desvincula una actividad propia de un evento                            |
 | `GET`    | `/api/events`                                 | Próximos eventos con sus actividades (`?scope=all` incluye los pasados) |
 | `GET`    | `/api/events/:id`                             | Detalle de un evento con sus actividades vinculadas                     |

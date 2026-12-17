@@ -8,6 +8,8 @@ export interface CreateActivityInput {
   description: string;
 }
 
+export type UpdateActivityInput = CreateActivityInput;
+
 export async function createActivityRequest(
   token: string,
   input: CreateActivityInput,
@@ -17,6 +19,28 @@ export async function createActivityRequest(
   });
 
   return response.data;
+}
+
+export async function updateActivityRequest(
+  token: string,
+  activityId: string,
+  input: UpdateActivityInput,
+): Promise<Activity> {
+  const response = await api.patch<Activity>(
+    `/activities/${encodeURIComponent(activityId)}`,
+    input,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+
+  return response.data;
+}
+
+export async function deleteActivityRequest(token: string, activityId: string): Promise<void> {
+  await api.delete(`/activities/${encodeURIComponent(activityId)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
 }
 
 export async function getOwnActivitiesRequest(token: string): Promise<Activity[]> {

@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 
-import { getApiError } from "@/lib/api-errors";
+import {
+  getApiMessage,
+  getStatusMessage,
+  handleActionError,
+  pickFieldErrors,
+} from "@/lib/action-errors";
 import { requireAdmin } from "@/lib/guards";
 import { deleteGlossaryTermRequest, updateGlossaryTermRequest } from "@/lib/glossary";
 
@@ -23,6 +28,10 @@ export interface GlossaryDeleteState {
   error?: string;
   success?: boolean;
 }
+
+const GLOSSARY_FIELDS = ["term", "definition"] as const;
+const INVALID_TERM_MESSAGE = "El término no es válido.";
+const TERM_NOT_FOUND_MESSAGE = "El término ya no existe en el glosario.";
 
 function readField(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -53,30 +62,11 @@ export async function updateGlossaryTermAction(
   try {
     await updateGlossaryTermRequest(token, id, values);
   } catch (error) {
-    const apiError = getApiError(error);
+    const apiError = handleActionError(error);
+    const errors = pickFieldErrors(apiError, GLOSSARY_FIELDS);
 
-    if (apiError?.status === 400) {
-      if (apiError.fieldErrors) {
-        return {
-          values,
-          errors: {
-            term: apiError.fieldErrors.term,
-            definition: apiError.fieldErrors.definition,
-          },
-        };
-      }
-
-      return {
-        values,
-        message: apiError.message ?? "El término no es válido.",
-      };
-    }
-
-    if (apiError?.status === 404) {
-      return {
-        values,
-        message: apiError.message ?? "El término ya no existe en el glosario.",
-      };
+    if (errors) {
+      return { values, errors };
     }
 
     if (apiError?.status === 409) {
@@ -91,23 +81,16 @@ export async function updateGlossaryTermAction(
       };
     }
 
-    if (apiError?.status === 401) {
-      return {
-        values,
-        message: "Tu sesión venció. Volvé a iniciar sesión para editar términos.",
-      };
-    }
-
-    if (apiError?.status === 403) {
-      return {
-        values,
-        message: "No tenés permisos para editar términos del glosario.",
-      };
-    }
-
     return {
       values,
-      message: "No se pudo guardar el término. Intentá de nuevo en unos minutos.",
+      message:
+        getApiMessage(apiError, [400], INVALID_TERM_MESSAGE) ??
+        getApiMessage(apiError, [404], TERM_NOT_FOUND_MESSAGE) ??
+        getStatusMessage(apiError, {
+          401: "Tu sesión venció. Volvé a iniciar sesión para editar términos.",
+          403: "No tenés permisos para editar términos del glosario.",
+        }) ??
+        "No se pudo guardar el término. Intentá de nuevo en unos minutos.",
     };
   }
 
@@ -130,21 +113,17 @@ export async function deleteGlossaryTermAction(
   try {
     await deleteGlossaryTermRequest(token, id);
   } catch (error) {
-    const apiError = getApiError(error);
+    const apiError = handleActionError(error);
 
-    if (apiError?.status === 404) {
-      return { error: apiError.message ?? "El término ya no existe en el glosario." };
-    }
-
-    if (apiError?.status === 401) {
-      return { error: "Tu sesión venció. Volvé a iniciar sesión para eliminar términos." };
-    }
-
-    if (apiError?.status === 403) {
-      return { error: "No tenés permisos para eliminar términos del glosario." };
-    }
-
-    return { error: "No se pudo eliminar el término. Intentá de nuevo en unos minutos." };
+    return {
+      error:
+        getApiMessage(apiError, [404], TERM_NOT_FOUND_MESSAGE) ??
+        getStatusMessage(apiError, {
+          401: "Tu sesión venció. Volvé a iniciar sesión para eliminar términos.",
+          403: "No tenés permisos para eliminar términos del glosario.",
+        }) ??
+        "No se pudo eliminar el término. Intentá de nuevo en unos minutos.",
+    };
   }
 
   revalidateGlossaryViews();
