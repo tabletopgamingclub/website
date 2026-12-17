@@ -5,12 +5,12 @@ import { useEffect } from "react";
 import { Button } from "./button";
 
 interface RouteErrorProps {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: unknown;
+  retry: () => void;
   title?: string;
 }
 
-export function RouteError({ error, reset, title = "Algo salió mal" }: RouteErrorProps) {
+export function RouteError({ error, retry, title = "Algo salió mal" }: RouteErrorProps) {
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -22,7 +22,7 @@ export function RouteError({ error, reset, title = "Algo salió mal" }: RouteErr
         <p className="mt-2 text-sm opacity-70">
           No pudimos mostrar esta sección. Podés intentar de nuevo o volver a la página anterior.
         </p>
-        <Button type="button" onClick={reset} className="mt-4">
+        <Button type="button" onClick={retry} className="mt-4">
           Reintentar
         </Button>
       </div>
