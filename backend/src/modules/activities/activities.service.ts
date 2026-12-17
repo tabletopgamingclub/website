@@ -1,4 +1,5 @@
 import { AppError } from "../../errors/app-error.js";
+import type { PenaltiesService } from "../penalties/penalties.service.js";
 import {
   ActivityAlreadyLinkedError,
   ActivityNotLinkedError,
@@ -7,7 +8,10 @@ import {
 import type { Activity, CreateActivityData } from "./activity.js";
 import type { ActivityRepository } from "./activity.repository.js";
 
-export function createActivitiesService(activities: ActivityRepository) {
+export function createActivitiesService(
+  activities: ActivityRepository,
+  penalties: Pick<PenaltiesService, "assertUserCanManageActivities">,
+) {
   async function assertOwner(userId: string, activityId: string): Promise<void> {
     const ownerId = await activities.findOwnerId(activityId);
 
@@ -25,7 +29,9 @@ export function createActivitiesService(activities: ActivityRepository) {
   }
 
   return {
-    createActivity(ownerId: string, input: CreateActivityData): Promise<Activity> {
+    async createActivity(ownerId: string, input: CreateActivityData): Promise<Activity> {
+      await penalties.assertUserCanManageActivities(ownerId);
+
       return activities.create(ownerId, input);
     },
 
@@ -35,6 +41,7 @@ export function createActivitiesService(activities: ActivityRepository) {
 
     async linkToEvent(userId: string, activityId: string, eventId: string): Promise<void> {
       await assertOwner(userId, activityId);
+      await penalties.assertUserCanManageActivities(userId);
 
       try {
         await activities.linkToEvent(activityId, eventId);
