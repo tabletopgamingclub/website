@@ -137,6 +137,8 @@ Los términos aceptan `externalUrl` opcional (un enlace `http` o `https` de hast
 
 Las categorías se administran en `/api/glossary-categories`: `GET` es público y devuelve todas con `termsCount` (términos publicados), y `POST`, `PATCH /:id` (`{ "name" }`) y `DELETE /:id` son solo para `ADMIN`. Borrar una categoría no borra sus términos: quedan sin categoría.
 
+Una actividad puede vincular hasta 10 términos publicados del glosario con `glossaryTermIds` (lista de `id`); `GET /api/glossary/options` devuelve todos los términos publicados, sin paginar y solo con `id`, `slug` y `term`, para elegirlos al crearla con `POST /api/activities` o editarla con `PATCH /api/activities/:id`; al editar, la lista reemplaza a la anterior y, si se omite, no cambia. Las actividades (`/api/activities/mine`, `/api/activities` y las de cada evento en `/api/events`) incluyen `glossaryTerms` con `id`, `slug` y `term`. Al borrar un término, desaparece de las actividades que lo usaban.
+
 ## Scripts
 
 | Comando                | Acción                                     |

@@ -2,7 +2,9 @@
 
 import { useActionState, useEffect, useState } from "react";
 
-import type { Activity } from "@/lib/types";
+import { GlossaryTermChips } from "@/components/glossary-term-chips";
+import { GlossaryTermPicker } from "@/components/glossary-term-picker";
+import type { Activity, GlossaryTermLink } from "@/lib/types";
 import {
   deleteActivityAction,
   updateActivityAction,
@@ -21,11 +23,12 @@ const secondaryButtonClassName =
 
 interface EditActivityFormProps {
   activity: Activity;
+  glossaryTerms: GlossaryTermLink[];
   onSaved: () => void;
   onCancel: () => void;
 }
 
-function EditActivityForm({ activity, onSaved, onCancel }: EditActivityFormProps) {
+function EditActivityForm({ activity, glossaryTerms, onSaved, onCancel }: EditActivityFormProps) {
   const [state, formAction, pending] = useActionState(updateActivityAction, initialEditState);
 
   useEffect(() => {
@@ -82,6 +85,13 @@ function EditActivityForm({ activity, onSaved, onCancel }: EditActivityFormProps
         ) : null}
       </div>
 
+      <GlossaryTermPicker
+        idPrefix={`activity-${activity.id}`}
+        terms={glossaryTerms}
+        selectedIds={state.values?.glossaryTermIds ?? activity.glossaryTerms.map((term) => term.id)}
+        error={state.errors?.glossaryTermIds}
+      />
+
       {state.message ? (
         <p role="alert" className="text-sm text-danger">
           {state.message}
@@ -106,11 +116,17 @@ function EditActivityForm({ activity, onSaved, onCancel }: EditActivityFormProps
 
 interface ActivityItemProps {
   activity: Activity;
+  glossaryTerms: GlossaryTermLink[];
   formattedDate: string;
   ownerName?: string;
 }
 
-export function ActivityItem({ activity, formattedDate, ownerName }: ActivityItemProps) {
+export function ActivityItem({
+  activity,
+  glossaryTerms,
+  formattedDate,
+  ownerName,
+}: ActivityItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [deleteState, deleteAction, deletePending] = useActionState(
@@ -128,7 +144,10 @@ export function ActivityItem({ activity, formattedDate, ownerName }: ActivityIte
           </div>
           {ownerName ? <p className="mt-1 text-xs opacity-70">Propuesta por {ownerName}</p> : null}
           {!isEditing ? (
-            <p className="mt-2 text-sm whitespace-pre-line opacity-80">{activity.description}</p>
+            <>
+              <p className="mt-2 text-sm whitespace-pre-line opacity-80">{activity.description}</p>
+              <GlossaryTermChips terms={activity.glossaryTerms} className="mt-3" />
+            </>
           ) : null}
         </div>
 
@@ -161,6 +180,7 @@ export function ActivityItem({ activity, formattedDate, ownerName }: ActivityIte
       {isEditing ? (
         <EditActivityForm
           activity={activity}
+          glossaryTerms={glossaryTerms}
           onSaved={() => setIsEditing(false)}
           onCancel={() => setIsEditing(false)}
         />

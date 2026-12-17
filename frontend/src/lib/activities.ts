@@ -7,6 +7,7 @@ import type { Activity, ActivityWithOwner } from "./types";
 export interface CreateActivityInput {
   title: string;
   description: string;
+  glossaryTermIds?: string[];
 }
 
 export type UpdateActivityInput = CreateActivityInput;

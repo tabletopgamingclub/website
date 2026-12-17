@@ -2,7 +2,7 @@ import "server-only";
 
 import { api } from "./api";
 import type { PaginatedResponse, PaginationMeta, PaginationParams } from "./pagination";
-import type { GlossaryTerm } from "./types";
+import type { GlossaryTerm, GlossaryTermLink } from "./types";
 
 export interface CreateGlossaryTermInput {
   term: string;
@@ -115,4 +115,14 @@ export async function reviewGlossaryProposalRequest(
       headers: { Authorization: `Bearer ${token}` },
     },
   );
+}
+
+export async function getGlossaryTermOptions(): Promise<GlossaryTermLink[]> {
+  try {
+    const response = await api.get<{ terms: GlossaryTermLink[] }>("/glossary/options");
+
+    return response.data.terms;
+  } catch {
+    return [];
+  }
 }

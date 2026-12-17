@@ -8,6 +8,12 @@ export interface GlossaryTermProposer {
   username: string;
 }
 
+export interface GlossaryTermOption {
+  id: string;
+  slug: string;
+  term: string;
+}
+
 export interface GlossaryTerm {
   id: string;
   slug: string;

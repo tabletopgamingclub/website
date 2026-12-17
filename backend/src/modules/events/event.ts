@@ -18,6 +18,7 @@ export interface LinkedActivity {
   id: string;
   title: string;
   description: string;
+  glossaryTerms: { id: string; slug: string; term: string }[];
   owner: { name: string };
 }
 

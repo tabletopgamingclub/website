@@ -7,6 +7,7 @@ import {
   deleteGlossaryTerm,
   getGlossaryTerm,
   listGlossaryProposals,
+  listGlossaryTermOptions,
   listGlossaryTerms,
   proposeGlossaryTerm,
   reviewGlossaryProposal,
@@ -16,6 +17,7 @@ import {
 export const glossaryRouter = Router();
 
 glossaryRouter.get("/", listGlossaryTerms);
+glossaryRouter.get("/options", listGlossaryTermOptions);
 glossaryRouter.get("/proposals", requireAuth, listGlossaryProposals);
 glossaryRouter.post("/proposals", requireAuth, proposeGlossaryTerm);
 glossaryRouter.get("/:slug", getGlossaryTerm);

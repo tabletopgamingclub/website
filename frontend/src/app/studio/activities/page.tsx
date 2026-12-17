@@ -6,6 +6,7 @@ import { BackLink } from "@/components/back-link";
 import { getOwnActivitiesRequest } from "@/lib/activities";
 import { isUnauthorizedError } from "@/lib/api-errors";
 import { getUpcomingEventsRequest, type EventDetail } from "@/lib/events";
+import { getGlossaryTermOptions } from "@/lib/glossary";
 import { requireSession } from "@/lib/guards";
 import type { Activity } from "@/lib/types";
 import { getStudioEventPath, getUserPanelPath } from "@/lib/user-paths";
@@ -46,9 +47,10 @@ async function loadUpcomingEvents(): Promise<EventDetail[]> {
 
 export default async function ActivitiesPage() {
   const { token } = await requireSession();
-  const [activities, upcomingEvents] = await Promise.all([
+  const [activities, upcomingEvents, glossaryTerms] = await Promise.all([
     loadActivities(token),
     loadUpcomingEvents(),
+    getGlossaryTermOptions(),
   ]);
 
   return (
@@ -70,7 +72,7 @@ export default async function ActivitiesPage() {
 
         <section className="rounded-xl border border-border p-6 shadow-sm">
           <h2 className="mb-4 text-lg font-semibold">Crear una actividad</h2>
-          <CreateActivityForm />
+          <CreateActivityForm glossaryTerms={glossaryTerms} />
         </section>
 
         <section>
@@ -83,6 +85,7 @@ export default async function ActivitiesPage() {
                 <ActivityItem
                   key={activity.id}
                   activity={activity}
+                  glossaryTerms={glossaryTerms}
                   formattedDate={dateFormatter.format(new Date(activity.createdAt))}
                 />
               ))}

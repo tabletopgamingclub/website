@@ -21,12 +21,14 @@ export interface ActivityFormState {
   errors?: {
     title?: string;
     description?: string;
+    glossaryTermIds?: string;
   };
   message?: string;
   success?: boolean;
   values?: {
     title: string;
     description: string;
+    glossaryTermIds?: string[];
   };
 }
 
@@ -38,6 +40,16 @@ export interface DeleteActivityState {
 }
 
 const CREATE_ACTIVITY_FALLBACK = "No se pudo crear la actividad. Intentá de nuevo en unos minutos.";
+
+function readGlossaryTermIds(formData: FormData): string[] | undefined {
+  if (!formData.has("glossaryTermsIncluded")) {
+    return undefined;
+  }
+
+  return formData
+    .getAll("glossaryTermIds")
+    .filter((value): value is string => typeof value === "string");
+}
 
 function readField(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -58,13 +70,14 @@ export async function createActivityAction(
   const values = {
     title: readField(formData, "title").trim(),
     description: readField(formData, "description").trim(),
+    glossaryTermIds: readGlossaryTermIds(formData),
   };
 
   try {
     await createActivityRequest(token, values);
   } catch (error) {
     const apiError = handleActionError(error, SESSION_REDIRECTS);
-    const errors = pickFieldErrors(apiError, ["title", "description"]);
+    const errors = pickFieldErrors(apiError, ["title", "description", "glossaryTermIds"]);
 
     if (errors) {
       return { values, errors };
@@ -95,6 +108,7 @@ export async function updateActivityAction(
   const values = {
     title: readField(formData, "title").trim(),
     description: readField(formData, "description").trim(),
+    glossaryTermIds: readGlossaryTermIds(formData),
   };
 
   try {
@@ -112,6 +126,7 @@ export async function updateActivityAction(
         errors: {
           title: apiError.fieldErrors.title,
           description: apiError.fieldErrors.description,
+          glossaryTermIds: apiError.fieldErrors.glossaryTermIds,
         },
       };
     }

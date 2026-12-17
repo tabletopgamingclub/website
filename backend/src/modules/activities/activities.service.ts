@@ -1,6 +1,7 @@
 import { AppError } from "../../errors/app-error.js";
 import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
 import { ROLES } from "../../lib/roles.js";
+import type { GlossaryTermRepository } from "../glossary/glossary-term.repository.js";
 import type { PenaltiesService } from "../penalties/penalties.service.js";
 import type { UserRepository } from "../users/user.repository.js";
 import {
@@ -20,7 +21,20 @@ export function createActivitiesService(
   activities: ActivityRepository,
   penalties: Pick<PenaltiesService, "assertUserCanManageActivities">,
   users: Pick<UserRepository, "findRoleById">,
+  glossaryTerms: Pick<GlossaryTermRepository, "countApprovedByIds">,
 ) {
+  async function assertGlossaryTermsExist(termIds: string[] | undefined): Promise<void> {
+    if (!termIds || termIds.length === 0) {
+      return;
+    }
+
+    if ((await glossaryTerms.countApprovedByIds(termIds)) !== termIds.length) {
+      throw new AppError(400, "VALIDATION_ERROR", "Datos de la actividad inválidos.", {
+        glossaryTermIds: "Alguno de los términos elegidos ya no está en el glosario.",
+      });
+    }
+  }
+
   async function findExistingOwnerId(activityId: string): Promise<string> {
     const ownerId = await activities.findOwnerId(activityId);
 
@@ -60,6 +74,7 @@ export function createActivitiesService(
   return {
     async createActivity(ownerId: string, input: CreateActivityData): Promise<Activity> {
       await penalties.assertUserCanManageActivities(ownerId);
+      await assertGlossaryTermsExist(input.glossaryTermIds);
 
       return activities.create(ownerId, input);
     },
@@ -78,6 +93,7 @@ export function createActivitiesService(
       input: UpdateActivityData,
     ): Promise<Activity> {
       await assertOwnerOrAdmin(userId, activityId);
+      await assertGlossaryTermsExist(input.glossaryTermIds);
 
       return activities.update(activityId, input);
     },

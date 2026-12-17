@@ -10,6 +10,7 @@ import type {
   CreateGlossaryTermData,
   GlossaryTerm,
   GlossaryTermFilter,
+  GlossaryTermOption,
   GlossaryTermStatus,
   UpdateGlossaryTermData,
 } from "./glossary-term.js";
@@ -146,6 +147,18 @@ export class PrismaGlossaryTermRepository implements GlossaryTermRepository {
     });
 
     return term ? toGlossaryTerm(term) : null;
+  }
+
+  listApprovedOptions(): Promise<GlossaryTermOption[]> {
+    return this.prisma.glossaryTerm.findMany({
+      where: { status: "APPROVED" },
+      select: { id: true, slug: true, term: true },
+      orderBy: [{ slug: "asc" }, { id: "asc" }],
+    });
+  }
+
+  countApprovedByIds(ids: string[]): Promise<number> {
+    return this.prisma.glossaryTerm.count({ where: { id: { in: ids }, status: "APPROVED" } });
   }
 
   async create(data: CreateGlossaryTermData): Promise<GlossaryTerm> {

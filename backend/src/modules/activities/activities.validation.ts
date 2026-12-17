@@ -4,6 +4,7 @@ import type { CreateActivityData, UpdateActivityData } from "./activity.js";
 const TITLE_MIN_LENGTH = 3;
 const TITLE_MAX_LENGTH = 100;
 const DESCRIPTION_MAX_LENGTH = 1000;
+const GLOSSARY_TERMS_MAX = 10;
 
 export function validateActivityTitle(title: string): string | undefined {
   if (title.length === 0) {
@@ -33,6 +34,24 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function parseGlossaryTermIds(value: unknown): { value?: string[]; error?: string } {
+  if (value === undefined) {
+    return {};
+  }
+
+  if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
+    return { error: "Los términos del glosario deben ser una lista de identificadores." };
+  }
+
+  const ids = [...new Set(value.map((item) => item.trim()).filter((item) => item.length > 0))];
+
+  if (ids.length > GLOSSARY_TERMS_MAX) {
+    return { error: `Podés vincular hasta ${GLOSSARY_TERMS_MAX} términos del glosario.` };
+  }
+
+  return { value: ids };
+}
+
 function parseActivityInput(body: unknown): CreateActivityData {
   if (!isRecord(body)) {
     throw new AppError(
@@ -57,11 +76,17 @@ function parseActivityInput(body: unknown): CreateActivityData {
     fieldErrors.description = descriptionError;
   }
 
+  const glossaryTermIds = parseGlossaryTermIds(body.glossaryTermIds);
+
+  if (glossaryTermIds.error) {
+    fieldErrors.glossaryTermIds = glossaryTermIds.error;
+  }
+
   if (Object.keys(fieldErrors).length > 0) {
     throw new AppError(400, "VALIDATION_ERROR", "Datos de la actividad inválidos.", fieldErrors);
   }
 
-  return { title, description };
+  return { title, description, glossaryTermIds: glossaryTermIds.value };
 }
 
 export function parseCreateActivityInput(body: unknown): CreateActivityData {

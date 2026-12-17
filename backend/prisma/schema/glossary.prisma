@@ -18,6 +18,7 @@ model GlossaryTerm {
 
   proposedBy User?             @relation(fields: [proposedById], references: [id], onDelete: SetNull)
   category   GlossaryCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  activities ActivityGlossaryTerm[]
 
   @@index([status])
   @@index([proposedById])

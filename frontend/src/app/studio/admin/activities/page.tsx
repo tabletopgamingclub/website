@@ -5,6 +5,7 @@ import { BackLink } from "@/components/back-link";
 import { PaginationNav } from "@/components/pagination-nav";
 import { getAllActivitiesRequest } from "@/lib/activities";
 import { isForbiddenError, isUnauthorizedError } from "@/lib/api-errors";
+import { getGlossaryTermOptions } from "@/lib/glossary";
 import { requireAdmin } from "@/lib/guards";
 import {
   getOffset,
@@ -59,7 +60,10 @@ export default async function AdminActivitiesPage({ searchParams }: AdminActivit
   const { page: rawPage } = await searchParams;
   const requestedPage = parsePageNumber(rawPage);
   const { token } = await requireAdmin();
-  const result = await loadActivities(token, requestedPage);
+  const [result, glossaryTerms] = await Promise.all([
+    loadActivities(token, requestedPage),
+    getGlossaryTermOptions(),
+  ]);
   const totalPages = getTotalPages(result.pagination);
   const page = Math.min(requestedPage, totalPages);
 
@@ -82,6 +86,7 @@ export default async function AdminActivitiesPage({ searchParams }: AdminActivit
                 <ActivityItem
                   key={activity.id}
                   activity={activity}
+                  glossaryTerms={glossaryTerms}
                   formattedDate={dateFormatter.format(new Date(activity.createdAt))}
                   ownerName={activity.owner.name || activity.owner.username}
                 />

@@ -2,6 +2,9 @@
 
 import { useActionState } from "react";
 
+import { GlossaryTermPicker } from "@/components/glossary-term-picker";
+import type { GlossaryTermLink } from "@/lib/types";
+
 import { createActivityAction, type CreateActivityFormState } from "./actions";
 
 const initialState: CreateActivityFormState = {};
@@ -9,7 +12,11 @@ const initialState: CreateActivityFormState = {};
 const inputClassName =
   "rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:border-primary";
 
-export function CreateActivityForm() {
+interface CreateActivityFormProps {
+  glossaryTerms: GlossaryTermLink[];
+}
+
+export function CreateActivityForm({ glossaryTerms }: CreateActivityFormProps) {
   const [state, formAction, pending] = useActionState(createActivityAction, initialState);
 
   return (
@@ -55,6 +62,13 @@ export function CreateActivityForm() {
           </p>
         ) : null}
       </div>
+
+      <GlossaryTermPicker
+        idPrefix="new-activity"
+        terms={glossaryTerms}
+        selectedIds={state.values?.glossaryTermIds ?? []}
+        error={state.errors?.glossaryTermIds}
+      />
 
       {state.message ? (
         <p role="alert" className="text-sm text-danger">
