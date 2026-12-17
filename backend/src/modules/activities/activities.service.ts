@@ -6,6 +6,7 @@ import type { GlossaryTermRepository } from "../glossary/glossary-term.repositor
 import type { PenaltiesService } from "../penalties/penalties.service.js";
 import {
   ActivityAlreadyLinkedError,
+  ActivityNotFoundError,
   ActivityNotLinkedError,
   LinkedEventNotFoundError,
 } from "./activity.errors.js";
@@ -90,7 +91,15 @@ export function createActivitiesService(
       await assertOwnerOrAdmin(actor, activityId);
       await assertGlossaryTermsExist(input.glossaryTermIds);
 
-      return activities.update(activityId, input);
+      try {
+        return await activities.update(activityId, input);
+      } catch (error) {
+        if (error instanceof ActivityNotFoundError) {
+          throw new AppError(404, "ACTIVITY_NOT_FOUND", "La actividad no existe.");
+        }
+
+        throw error;
+      }
     },
 
     async deleteActivity(actor: AuthUser, activityId: string): Promise<void> {

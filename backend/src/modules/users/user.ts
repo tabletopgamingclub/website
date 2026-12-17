@@ -27,8 +27,8 @@ export interface CreateUserData {
 }
 
 export interface UpdateUserData {
-  username: string;
-  name: string;
+  username?: string;
+  name?: string;
 }
 
 export interface UserAccess {

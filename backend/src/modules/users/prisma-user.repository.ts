@@ -157,7 +157,11 @@ export class PrismaUserRepository implements UserRepository {
       return toUser(user);
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw new DuplicateUsernameError(data.username);
+        throw new DuplicateUsernameError(data.username ?? "");
+      }
+
+      if (isRecordNotFound(error)) {
+        throw new UserNotFoundError(id);
       }
 
       throw error;

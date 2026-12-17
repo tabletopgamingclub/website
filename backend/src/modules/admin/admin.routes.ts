@@ -10,7 +10,4 @@ adminRouter.get("/users", ...adminRoute(getUsers));
 adminRouter.patch("/users/:id/role", ...adminRoute(changeUserRole));
 adminRouter.patch("/users/:id/approval", ...adminRoute(changeUserApproval));
 adminRouter.post("/users/:id/penalties", ...adminRoute(postUserPenalty));
-adminRouter.delete(
-  "/users/:id/penalties/:penaltyId",
-  ...adminRoute(deleteUserPenalty),
-);
+adminRouter.delete("/users/:id/penalties/:penaltyId", ...adminRoute(deleteUserPenalty));

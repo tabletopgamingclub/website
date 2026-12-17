@@ -2,22 +2,14 @@ import type { RequestHandler } from "express";
 
 import type { AuthedHandler } from "../../lib/auth-route.js";
 import { glossaryService } from "../../container.js";
-import { AppError } from "../../errors/app-error.js";
 import { parsePaginationQuery, toPaginationMeta } from "../../lib/pagination.js";
+import { parseNonEmptyStringParam } from "../../lib/validation.js";
 import {
   parseCreateGlossaryTermInput,
   parseGlossaryTermSearch,
-  parseProposalDecision,
+  parseProposalStatus,
   parseUpdateGlossaryTermInput,
 } from "./glossary.validation.js";
-
-function requireStringParam(value: string | string[] | undefined, name: string): string {
-  if (typeof value !== "string" || !value.trim()) {
-    throw new AppError(400, "VALIDATION_ERROR", `El parámetro ${name} es inválido.`);
-  }
-
-  return value;
-}
 
 export const listGlossaryTerms: RequestHandler = async (req, res) => {
   const pagination = parsePaginationQuery(req.query);
@@ -37,7 +29,7 @@ export const listGlossaryTermOptions: RequestHandler = async (_req, res) => {
 };
 
 export const getGlossaryTerm: RequestHandler = async (req, res) => {
-  const slug = requireStringParam(req.params.slug, "slug");
+  const slug = parseNonEmptyStringParam(req.params.slug, "slug");
   const term = await glossaryService.getTermBySlug(slug);
 
   res.status(200).json({ term });
@@ -68,8 +60,8 @@ export const listGlossaryProposals: AuthedHandler = async (req, res) => {
 };
 
 export const reviewGlossaryProposal: AuthedHandler<{ id: string }> = async (req, res) => {
-  const id = requireStringParam(req.params.id, "id");
-  const decision = parseProposalDecision(req.body);
+  const id = parseNonEmptyStringParam(req.params.id, "id");
+  const decision = parseProposalStatus(req.body);
   const term = await glossaryService.reviewProposal(id, decision);
 
   if (!term) {
@@ -81,7 +73,7 @@ export const reviewGlossaryProposal: AuthedHandler<{ id: string }> = async (req,
 };
 
 export const updateGlossaryTerm: AuthedHandler<{ id: string }> = async (req, res) => {
-  const id = requireStringParam(req.params.id, "id");
+  const id = parseNonEmptyStringParam(req.params.id, "id");
   const input = parseUpdateGlossaryTermInput(req.body);
   const term = await glossaryService.updateTerm(id, input);
 
@@ -89,7 +81,7 @@ export const updateGlossaryTerm: AuthedHandler<{ id: string }> = async (req, res
 };
 
 export const deleteGlossaryTerm: AuthedHandler<{ id: string }> = async (req, res) => {
-  const id = requireStringParam(req.params.id, "id");
+  const id = parseNonEmptyStringParam(req.params.id, "id");
 
   await glossaryService.deleteTerm(id);
   res.status(204).send();

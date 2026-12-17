@@ -70,14 +70,6 @@ export function createGlossaryService(terms: GlossaryTermRepository) {
     const normalizedTerm = normalizeGlossaryTerm(term);
     const slug = slugifyGlossaryTerm(term);
 
-    if (normalizedTerm.length === 0 || slug.length === 0) {
-      throw new AppError(
-        400,
-        "INVALID_TERM",
-        "El término debe contener al menos una letra o un número.",
-      );
-    }
-
     const existing = await terms.findByNormalizedTerm(normalizedTerm);
 
     if (existing) {
@@ -211,14 +203,6 @@ export function createGlossaryService(terms: GlossaryTermRepository) {
         const term = input.term.trim().replace(/\s+/g, " ");
         const normalizedTerm = normalizeGlossaryTerm(term);
         const slug = slugifyGlossaryTerm(term);
-
-        if (normalizedTerm.length === 0 || slug.length === 0) {
-          throw new AppError(
-            400,
-            "INVALID_TERM",
-            "El término debe contener al menos una letra o un número.",
-          );
-        }
 
         const duplicate = await terms.findByNormalizedTerm(normalizedTerm);
 
