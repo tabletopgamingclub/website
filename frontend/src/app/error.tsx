@@ -2,9 +2,6 @@
 
 import { RouteError } from "@/components/ui/route-error";
 
-export default function ErrorPage(props: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function ErrorPage(props: { error: unknown; retry: () => void }) {
   return <RouteError {...props} />;
 }
