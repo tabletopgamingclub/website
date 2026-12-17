@@ -5,20 +5,7 @@ import { redirect } from "next/navigation";
 import { ADMIN_REDIRECTS, handleActionError, pickFieldErrors } from "@/lib/action-errors";
 import { requireAdmin } from "@/lib/guards";
 import { createEventRequest } from "@/lib/events";
-
-export interface EventFormState {
-  errors?: {
-    title?: string;
-    description?: string;
-    date?: string;
-  };
-  message?: string;
-  values?: {
-    title: string;
-    description: string;
-    date: string;
-  };
-}
+import type { EventFormState } from "../event-form-state";
 
 function readField(formData: FormData, name: string): string {
   const value = formData.get(name);

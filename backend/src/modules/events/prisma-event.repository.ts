@@ -6,6 +6,7 @@ import type {
   EventListFilter,
   EventSummary,
   LinkedActivity,
+  UpdateEventInput,
 } from "./event.js";
 import type { EventRepository } from "./event.repository.js";
 
@@ -91,6 +92,28 @@ export class PrismaEventRepository implements EventRepository {
     const ownerNames = await this.findOwnerNames(event.activities);
 
     return toEventDetail(event, ownerNames);
+  }
+
+  async update(id: string, input: UpdateEventInput): Promise<EventDetail | null> {
+    const data = {
+      ...(input.title !== undefined ? { title: input.title } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.date !== undefined ? { date: input.date } : {}),
+    };
+
+    const { count } = await this.prisma.event.updateMany({ where: { id }, data });
+
+    if (count === 0) {
+      return null;
+    }
+
+    return this.findDetail(id);
+  }
+
+  async delete(id: string): Promise<boolean> {
+    const { count } = await this.prisma.event.deleteMany({ where: { id } });
+
+    return count > 0;
   }
 
   private async findOwnerNames(links: ActivityLinkRow[]): Promise<Map<string, string>> {

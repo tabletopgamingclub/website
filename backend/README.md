@@ -92,22 +92,25 @@ Al arrancar, si no existe ningún usuario con rol `ADMIN`, el backend crea uno c
 
 ## Endpoints
 
-| Método   | Ruta                                          | Descripción                                                             |
-| -------- | --------------------------------------------- | ----------------------------------------------------------------------- |
-| `GET`    | `/api/health`                                 | Estado del servicio                                                     |
-| `GET`    | `/api/health/ready`                           | Estado de la conexión con la base de datos                              |
-| `POST`   | `/api/auth/login`                             | Inicia sesión y devuelve un JWT                                         |
-| `POST`   | `/api/auth/register`                          | Solicita el alta como miembro (queda `PENDING`)                         |
-| `GET`    | `/api/profile`                                | Perfil del usuario autenticado                                          |
-| `GET`    | `/api/admin/users`                            | Listado de usuarios, filtrable con `?status=` (solo `ADMIN`)            |
-| `PATCH`  | `/api/admin/users/:id/approval`               | Aprueba o rechaza una cuenta (solo `ADMIN`)                             |
-| `PATCH`  | `/api/admin/users/:id/role`                   | Cambia el rol de un usuario (solo `ADMIN`)                              |
-| `POST`   | `/api/activities`                             | Crea una actividad del usuario autenticado (`403` si tiene sanción)     |
-| `GET`    | `/api/activities/mine`                        | Actividades del usuario autenticado                                     |
-| `POST`   | `/api/activities/:activityId/events`          | Vincula una actividad propia a un evento (`403` si tiene sanción)       |
-| `DELETE` | `/api/activities/:activityId/events/:eventId` | Desvincula una actividad propia de un evento                            |
-| `GET`    | `/api/events`                                 | Próximos eventos con sus actividades (`?scope=all` incluye los pasados) |
-| `GET`    | `/api/events/:id`                             | Detalle de un evento con sus actividades vinculadas                     |
+| Método   | Ruta                                          | Descripción                                                                                 |
+| -------- | --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/health`                                 | Estado del servicio                                                                         |
+| `GET`    | `/api/health/ready`                           | Estado de la conexión con la base de datos                                                  |
+| `POST`   | `/api/auth/login`                             | Inicia sesión y devuelve un JWT                                                             |
+| `POST`   | `/api/auth/register`                          | Solicita el alta como miembro (queda `PENDING`)                                             |
+| `GET`    | `/api/profile`                                | Perfil del usuario autenticado                                                              |
+| `GET`    | `/api/admin/users`                            | Listado de usuarios, filtrable con `?status=` (solo `ADMIN`)                                |
+| `PATCH`  | `/api/admin/users/:id/approval`               | Aprueba o rechaza una cuenta (solo `ADMIN`)                                                 |
+| `PATCH`  | `/api/admin/users/:id/role`                   | Cambia el rol de un usuario (solo `ADMIN`)                                                  |
+| `POST`   | `/api/activities`                             | Crea una actividad del usuario autenticado (`403` si tiene sanción)                         |
+| `GET`    | `/api/activities/mine`                        | Actividades del usuario autenticado                                                         |
+| `POST`   | `/api/activities/:activityId/events`          | Vincula una actividad propia a un evento (`403` si tiene sanción)                           |
+| `DELETE` | `/api/activities/:activityId/events/:eventId` | Desvincula una actividad propia de un evento                                                |
+| `GET`    | `/api/events`                                 | Próximos eventos con sus actividades (`?scope=all` incluye los pasados)                     |
+| `POST`   | `/api/events`                                 | Crea un evento (solo `ADMIN`)                                                               |
+| `GET`    | `/api/events/:id`                             | Detalle de un evento con sus actividades vinculadas                                         |
+| `PATCH`  | `/api/events/:id`                             | Actualiza parcialmente título, descripción o fecha de un evento (solo `ADMIN`)              |
+| `DELETE` | `/api/events/:id`                             | Elimina un evento y sus vínculos con actividades, sin borrar las actividades (solo `ADMIN`) |
 
 Los listados (`/api/admin/users`, `/api/events` y `/api/glossary`) aceptan `limit` (entero entre 1 y 100, por defecto 20) y `offset` (entero mayor o igual a 0, por defecto 0). La respuesta incluye `pagination` con `limit`, `offset`, `total` y `hasMore`.
 

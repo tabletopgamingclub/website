@@ -13,6 +13,7 @@ import {
   parsePageNumber,
   type PaginatedResponse,
 } from "@/lib/pagination";
+import { DeleteEventButton } from "./delete-event-button";
 
 export const metadata: Metadata = {
   title: "Eventos | Club Lúdico",
@@ -107,6 +108,9 @@ export default async function AdminEventsPage({ searchParams }: AdminEventsPageP
                     <th scope="col" className="px-4 py-3 font-medium">
                       Creado el
                     </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Acciones
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -127,6 +131,17 @@ export default async function AdminEventsPage({ searchParams }: AdminEventsPageP
                       <td className="px-4 py-3">{event.author.name}</td>
                       <td className="px-4 py-3">
                         {createdAtFormatter.format(new Date(event.createdAt))}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <Link
+                            href={`/studio/admin/events/${event.id}/edit`}
+                            className="text-sm underline underline-offset-4 opacity-80 hover:opacity-100"
+                          >
+                            Editar
+                          </Link>
+                          <DeleteEventButton eventId={event.id} eventTitle={event.title} />
+                        </div>
                       </td>
                     </tr>
                   ))}

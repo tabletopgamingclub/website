@@ -1,6 +1,12 @@
 import { AppError } from "../../errors/app-error.js";
 import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
-import type { CreateEventInput, EventDetail, EventListScope, EventSummary } from "./event.js";
+import type {
+  CreateEventInput,
+  EventDetail,
+  EventListScope,
+  EventSummary,
+  UpdateEventInput,
+} from "./event.js";
 import type { EventRepository } from "./event.repository.js";
 
 const CLUB_TIME_ZONE = "America/Argentina/San_Luis";
@@ -38,6 +44,24 @@ export function createEventsService(events: EventRepository) {
       }
 
       return event;
+    },
+
+    async updateEvent(id: string, input: UpdateEventInput): Promise<EventDetail> {
+      const event = await events.update(id, input);
+
+      if (!event) {
+        throw new AppError(404, "EVENT_NOT_FOUND", "El evento no existe.");
+      }
+
+      return event;
+    },
+
+    async deleteEvent(id: string): Promise<void> {
+      const deleted = await events.delete(id);
+
+      if (!deleted) {
+        throw new AppError(404, "EVENT_NOT_FOUND", "El evento no existe.");
+      }
     },
   };
 }

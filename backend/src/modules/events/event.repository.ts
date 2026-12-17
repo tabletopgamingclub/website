@@ -1,5 +1,11 @@
 import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
-import type { CreateEventInput, EventDetail, EventListFilter, EventSummary } from "./event.js";
+import type {
+  CreateEventInput,
+  EventDetail,
+  EventListFilter,
+  EventSummary,
+  UpdateEventInput,
+} from "./event.js";
 
 export interface EventRepository {
   create(authorId: string, input: CreateEventInput): Promise<EventSummary>;
@@ -8,4 +14,6 @@ export interface EventRepository {
     pagination: PaginationParams,
   ): Promise<PaginatedResult<EventDetail>>;
   findDetail(id: string): Promise<EventDetail | null>;
+  update(id: string, input: UpdateEventInput): Promise<EventDetail | null>;
+  delete(id: string): Promise<boolean>;
 }

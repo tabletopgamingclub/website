@@ -1,5 +1,5 @@
 import { AppError } from "../../errors/app-error.js";
-import type { CreateEventInput, EventListScope } from "./event.js";
+import type { CreateEventInput, EventListScope, UpdateEventInput } from "./event.js";
 
 const TITLE_MAX_LENGTH = 120;
 const DESCRIPTION_MAX_LENGTH = 1000;
@@ -43,7 +43,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function parseCreateEventInput(body: unknown): CreateEventInput {
+function parseEventBody(body: unknown): Record<string, unknown> {
   if (!isRecord(body)) {
     throw new AppError(
       400,
@@ -52,31 +52,104 @@ export function parseCreateEventInput(body: unknown): CreateEventInput {
     );
   }
 
-  const fieldErrors: Record<string, string> = {};
-  const title = typeof body.title === "string" ? body.title.trim() : "";
-  const description = typeof body.description === "string" ? body.description.trim() : "";
-  const date = parseEventDate(body.date);
+  return body;
+}
 
-  const titleError = validateTitle(title);
-  const descriptionError = validateDescription(description);
+function parseTitleField(value: unknown): { value: string; error?: string } {
+  const title = typeof value === "string" ? value.trim() : "";
 
-  if (titleError) {
-    fieldErrors.title = titleError;
+  return { value: title, error: validateTitle(title) };
+}
+
+function parseDescriptionField(value: unknown): { value: string | null; error?: string } {
+  if (value === undefined || value === null) {
+    return { value: null };
   }
 
-  if (descriptionError) {
-    fieldErrors.description = descriptionError;
+  if (typeof value !== "string") {
+    return { value: null, error: "La descripción debe ser un texto." };
+  }
+
+  const description = value.trim();
+
+  return {
+    value: description.length > 0 ? description : null,
+    error: validateDescription(description),
+  };
+}
+
+export function parseCreateEventInput(body: unknown): CreateEventInput {
+  const record = parseEventBody(body);
+  const fieldErrors: Record<string, string> = {};
+  const title = parseTitleField(record.title);
+  const description = parseDescriptionField(record.description);
+  const date = parseEventDate(record.date);
+
+  if (title.error) {
+    fieldErrors.title = title.error;
+  }
+
+  if (description.error) {
+    fieldErrors.description = description.error;
   }
 
   if (!date) {
     fieldErrors.date = "La fecha es obligatoria y debe ser válida.";
   }
 
-  if (Object.keys(fieldErrors).length > 0 || !date) {
+  if (Object.keys(fieldErrors).length > 0) {
     throw new AppError(400, "VALIDATION_ERROR", "Datos del evento inválidos.", fieldErrors);
   }
 
-  return { title, description: description.length > 0 ? description : null, date };
+  return { title: title.value, description: description.value, date: date as Date };
+}
+
+export function parseUpdateEventInput(body: unknown): UpdateEventInput {
+  const record = parseEventBody(body);
+  const hasEditableField = ["title", "description", "date"].some((field) => field in record);
+
+  if (!hasEditableField) {
+    throw new AppError(400, "VALIDATION_ERROR", "Debe indicar al menos un campo para actualizar.");
+  }
+
+  const fieldErrors: Record<string, string> = {};
+  const input: UpdateEventInput = {};
+
+  if ("title" in record) {
+    const title = parseTitleField(record.title);
+
+    if (title.error) {
+      fieldErrors.title = title.error;
+    } else {
+      input.title = title.value;
+    }
+  }
+
+  if ("description" in record) {
+    const description = parseDescriptionField(record.description);
+
+    if (description.error) {
+      fieldErrors.description = description.error;
+    } else {
+      input.description = description.value;
+    }
+  }
+
+  if ("date" in record) {
+    const date = parseEventDate(record.date);
+
+    if (!date) {
+      fieldErrors.date = "La fecha debe ser válida.";
+    } else {
+      input.date = date;
+    }
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    throw new AppError(400, "VALIDATION_ERROR", "Datos del evento inválidos.", fieldErrors);
+  }
+
+  return input;
 }
 
 const EVENT_LIST_SCOPES: readonly EventListScope[] = ["upcoming", "all"];

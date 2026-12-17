@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
 import { requireAdmin } from "@/lib/guards";
-import { EventForm } from "./event-form";
+import { createEventAction } from "./actions";
+import { EventForm } from "../event-form";
 
 export const metadata: Metadata = {
   title: "Nuevo evento | Club Lúdico",
@@ -20,7 +21,12 @@ export default async function NewEventPage() {
         </p>
 
         <div className="mt-8">
-          <EventForm />
+          <EventForm
+            action={createEventAction}
+            submitLabel="Crear evento"
+            pendingLabel="Creando..."
+            cancelHref="/studio/admin/events"
+          />
         </div>
       </section>
     </main>
