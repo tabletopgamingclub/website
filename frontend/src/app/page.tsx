@@ -8,7 +8,7 @@ export default function Home() {
     <>
       <a
         href="#contenido"
-        className="sr-only rounded-md bg-foreground px-4 py-2 text-background focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-10"
+        className="sr-only rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-10"
       >
         Saltar al contenido
       </a>
@@ -32,7 +32,7 @@ export default function Home() {
             </p>
             <Link
               href="/events"
-              className="mt-6 inline-flex min-h-11 w-fit items-center rounded-md bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              className="mt-6 inline-flex min-h-11 w-fit items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Ver eventos
             </Link>

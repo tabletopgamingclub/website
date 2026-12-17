@@ -1,6 +1,9 @@
-import { cookies } from "next/headers";
+import "server-only";
 
-import { getProfileRequest, type AuthenticatedUser } from "./backend";
+import { cookies } from "next/headers";
+import { cache } from "react";
+
+import { getProfileRequest, type AuthenticatedUser } from "./profile";
 
 export const SESSION_COOKIE = "tgc_session";
 
@@ -22,13 +25,13 @@ export async function clearSession(): Promise<void> {
   cookieStore.delete(SESSION_COOKIE);
 }
 
-export async function getSessionToken(): Promise<string | undefined> {
+export const getSessionToken = cache(async (): Promise<string | undefined> => {
   const cookieStore = await cookies();
 
   return cookieStore.get(SESSION_COOKIE)?.value;
-}
+});
 
-export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
+export const getCurrentUser = cache(async (): Promise<AuthenticatedUser | null> => {
   const token = await getSessionToken();
 
   if (!token) {
@@ -40,4 +43,4 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
   } catch {
     return null;
   }
-}
+});

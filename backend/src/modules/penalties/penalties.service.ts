@@ -22,7 +22,7 @@ export interface ApplyPenaltyCommand {
 
 export interface PenaltiesService {
   getActivePenaltyForUser(userId: string): Promise<ActivePenaltySummary | null>;
-  assertUserCanCreateActivity(userId: string): Promise<void>;
+  assertUserCanManageActivities(userId: string): Promise<void>;
   applyPenalty(input: ApplyPenaltyCommand): Promise<ActivePenaltySummary>;
   revokePenalty(targetUserId: string, penaltyId: string): Promise<void>;
 }
@@ -30,6 +30,7 @@ export interface PenaltiesService {
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 const dateTimeFormatter = new Intl.DateTimeFormat("es-AR", {
+  timeZone: "America/Argentina/San_Luis",
   dateStyle: "long",
   timeStyle: "short",
 });
@@ -57,7 +58,7 @@ export function createPenaltiesService(
   return {
     getActivePenaltyForUser,
 
-    async assertUserCanCreateActivity(userId: string): Promise<void> {
+    async assertUserCanManageActivities(userId: string): Promise<void> {
       const active = await getActivePenaltyForUser(userId);
 
       if (active) {
@@ -66,7 +67,7 @@ export function createPenaltiesService(
         throw new AppError(
           403,
           "USER_PENALIZED",
-          `No podés crear actividades porque tenés una sanción activa hasta el ${until}. Motivo: ${active.reason}`,
+          `No podés crear ni vincular actividades porque tenés una sanción activa hasta el ${until}. Motivo: ${active.reason}`,
         );
       }
     },

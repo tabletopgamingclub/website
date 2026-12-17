@@ -18,3 +18,15 @@ export interface CreateGlossaryTermData {
   normalizedTerm: string;
   definition: string;
 }
+
+export interface UpdateGlossaryTermInput {
+  term?: string;
+  definition?: string;
+}
+
+export interface UpdateGlossaryTermData {
+  slug?: string;
+  term?: string;
+  normalizedTerm?: string;
+  definition?: string;
+}

@@ -1,15 +1,20 @@
+import "server-only";
+
 import { redirect } from "next/navigation";
 
-import type { AuthenticatedUser } from "./backend";
+import type { AuthenticatedUser } from "./profile";
 import { isAdmin } from "./roles";
 import { getCurrentUser, getSessionToken } from "./session";
+import { USER_PANEL_ENTRY_PATH } from "./user-paths";
 
 export interface AdminSession {
   token: string;
   user: AuthenticatedUser;
 }
 
-export async function requireAdmin(): Promise<AdminSession> {
+export type UserSession = AdminSession;
+
+export async function requireSession(): Promise<UserSession> {
   const token = await getSessionToken();
   const user = await getCurrentUser();
 
@@ -17,9 +22,15 @@ export async function requireAdmin(): Promise<AdminSession> {
     redirect("/login");
   }
 
-  if (!isAdmin(user)) {
-    redirect("/profile");
+  return { token, user };
+}
+
+export async function requireAdmin(): Promise<AdminSession> {
+  const session = await requireSession();
+
+  if (!isAdmin(session.user)) {
+    redirect(USER_PANEL_ENTRY_PATH);
   }
 
-  return { token, user };
+  return session;
 }

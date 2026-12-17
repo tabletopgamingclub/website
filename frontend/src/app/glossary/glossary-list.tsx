@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import type { GlossaryTerm } from "@/lib/glossary";
+import type { GlossaryTerm } from "@/lib/types";
 
 interface GlossaryListProps {
   terms: GlossaryTerm[];
@@ -61,16 +61,14 @@ export function GlossaryList({ terms }: GlossaryListProps) {
             <article
               id={term.slug}
               className={`scroll-mt-24 rounded-xl border p-4 transition-colors sm:p-5 ${
-                isHighlighted
-                  ? "border-amber-400 bg-amber-50 dark:border-amber-400/70 dark:bg-amber-400/10"
-                  : "border-black/10 dark:border-white/15"
+                isHighlighted ? "border-warning bg-warning/25" : "border-border"
               }`}
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-lg font-semibold">
                   <a
                     href={`/glossary#${term.slug}`}
-                    className="rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                    className="rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     {term.term}
                   </a>
@@ -78,11 +76,12 @@ export function GlossaryList({ terms }: GlossaryListProps) {
                 <a
                   href={`/glossary#${term.slug}`}
                   aria-label={`Enlace directo a ${term.term}`}
-                  className="rounded-md px-1 text-sm opacity-50 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                  className="rounded-md px-1 text-sm opacity-50 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   #
                 </a>
               </div>
+
               <p className="mt-2 text-sm leading-relaxed whitespace-pre-line opacity-80">
                 {term.definition}
               </p>

@@ -1,8 +1,15 @@
 import type { PrismaClient } from "../../generated/prisma/client.js";
-import type { CreateEventInput, EventSummary } from "./event.js";
+import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js";
+import type {
+  CreateEventInput,
+  EventDetail,
+  EventListFilter,
+  EventSummary,
+  LinkedActivity,
+} from "./event.js";
 import type { EventRepository } from "./event.repository.js";
 
-type EventClient = Pick<PrismaClient, "event">;
+type EventClient = Pick<PrismaClient, "event" | "user">;
 
 const EVENT_SELECT = {
   id: true,
@@ -12,6 +19,24 @@ const EVENT_SELECT = {
   createdAt: true,
   author: { select: { id: true, name: true } },
 } as const;
+
+const EVENT_DETAIL_SELECT = {
+  ...EVENT_SELECT,
+  activities: {
+    select: {
+      activity: {
+        select: { id: true, title: true, description: true, ownerId: true },
+      },
+    },
+    orderBy: { createdAt: "asc" },
+  },
+} as const;
+
+interface ActivityLinkRow {
+  activity: { id: string; title: string; description: string; ownerId: string };
+}
+
+type EventDetailRow = EventSummary & { activities: ActivityLinkRow[] };
 
 export class PrismaEventRepository implements EventRepository {
   constructor(private readonly prisma: EventClient) {}
@@ -28,10 +53,71 @@ export class PrismaEventRepository implements EventRepository {
     });
   }
 
-  async listAll(): Promise<EventSummary[]> {
-    return this.prisma.event.findMany({
-      select: EVENT_SELECT,
-      orderBy: { date: "asc" },
-    });
+  async list(
+    filter: EventListFilter,
+    pagination: PaginationParams,
+  ): Promise<PaginatedResult<EventDetail>> {
+    const where = filter.from ? { date: { gte: filter.from } } : undefined;
+
+    const [events, total] = await Promise.all([
+      this.prisma.event.findMany({
+        where,
+        select: EVENT_DETAIL_SELECT,
+        orderBy: [{ date: "asc" }, { id: "asc" }],
+        take: pagination.limit,
+        skip: pagination.offset,
+      }),
+      this.prisma.event.count({ where }),
+    ]);
+
+    const ownerNames = await this.findOwnerNames(events.flatMap((event) => event.activities));
+
+    return {
+      items: events.map((event) => toEventDetail(event, ownerNames)),
+      total,
+    };
   }
+
+  async findDetail(id: string): Promise<EventDetail | null> {
+    const event = await this.prisma.event.findUnique({
+      where: { id },
+      select: EVENT_DETAIL_SELECT,
+    });
+
+    if (!event) {
+      return null;
+    }
+
+    const ownerNames = await this.findOwnerNames(event.activities);
+
+    return toEventDetail(event, ownerNames);
+  }
+
+  private async findOwnerNames(links: ActivityLinkRow[]): Promise<Map<string, string>> {
+    const ownerIds = [...new Set(links.map(({ activity }) => activity.ownerId))];
+
+    if (ownerIds.length === 0) {
+      return new Map();
+    }
+
+    const owners = await this.prisma.user.findMany({
+      where: { id: { in: ownerIds } },
+      select: { id: true, name: true },
+    });
+
+    return new Map(owners.map((owner) => [owner.id, owner.name]));
+  }
+}
+
+function toEventDetail(event: EventDetailRow, ownerNames: Map<string, string>): EventDetail {
+  const { activities: links, ...summary } = event;
+
+  const activities: LinkedActivity[] = links.map(({ activity }) => ({
+    id: activity.id,
+    title: activity.title,
+    description: activity.description,
+    owner: { name: ownerNames.get(activity.ownerId) ?? "Miembro del club" },
+  }));
+
+  return { ...summary, activities };
 }

@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 
-import { isUnauthorizedError, loginRequest } from "@/lib/backend";
+import { handleActionError } from "@/lib/action-errors";
+import { loginRequest, type LoginFormState } from "@/lib/auth";
 import { getRoleHomePath } from "@/lib/role-redirect";
 import { setSession } from "@/lib/session";
 
@@ -12,14 +13,6 @@ const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 128;
 const USERNAME_PATTERN = /^[a-zA-Z0-9._-]+$/;
 
-export interface LoginState {
-  errors?: {
-    username?: string;
-    password?: string;
-  };
-  message?: string;
-}
-
 function readField(formData: FormData, name: string): string {
   const value = formData.get(name);
 
@@ -27,12 +20,12 @@ function readField(formData: FormData, name: string): string {
 }
 
 export async function loginAction(
-  _previousState: LoginState,
+  _previousState: LoginFormState,
   formData: FormData,
-): Promise<LoginState> {
+): Promise<LoginFormState> {
   const username = readField(formData, "username").trim();
   const password = readField(formData, "password");
-  const errors: NonNullable<LoginState["errors"]> = {};
+  const errors: NonNullable<LoginFormState["errors"]> = {};
 
   if (username.length === 0) {
     errors.username = "El usuario es obligatorio.";
@@ -57,8 +50,14 @@ export async function loginAction(
   try {
     session = await loginRequest(username, password);
   } catch (error) {
-    if (isUnauthorizedError(error)) {
+    const apiError = handleActionError(error);
+
+    if (apiError?.status === 401) {
       return { message: "Usuario o contraseña incorrectos." };
+    }
+
+    if (apiError?.status === 403 && apiError.message) {
+      return { message: apiError.message };
     }
 
     return { message: "No se pudo iniciar sesión. Intentá de nuevo en unos minutos." };

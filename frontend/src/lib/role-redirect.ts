@@ -1,8 +1,8 @@
 import type { UserRole } from "./roles";
 
 export const ROLE_HOME_PATHS = {
-  ADMIN: "/admin",
-  MEMBER: "/profile",
+  ADMIN: "/studio/admin",
+  MEMBER: "/studio",
 } as const satisfies Record<UserRole, `/${string}`>;
 
 export type RoleHomePath = (typeof ROLE_HOME_PATHS)[keyof typeof ROLE_HOME_PATHS];
