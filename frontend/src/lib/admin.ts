@@ -1,6 +1,9 @@
+import "server-only";
+
 import { api } from "./api";
 import type { PaginatedResponse, PaginationMeta, PaginationParams } from "./pagination";
-import type { ActivePenalty, AuthenticatedUser } from "./profile";
+import type { AuthenticatedUser } from "./profile";
+import type { ActivePenalty } from "./types";
 import type { UserRole } from "./roles";
 
 export interface AdminUser {

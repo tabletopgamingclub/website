@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { PaginationNav } from "@/components/pagination-nav";
 import { getAdminUsersRequest, type AdminUser } from "@/lib/admin";
 import { isForbiddenError, isUnauthorizedError } from "@/lib/api-errors";
-import { getGlossaryTermsRequest, type GlossaryTerm } from "@/lib/glossary";
+import { getGlossaryTermsRequest } from "@/lib/glossary";
 import { requireAdmin } from "@/lib/guards";
 import {
   getOffset,
@@ -14,6 +14,7 @@ import {
   parsePageNumber,
   type PaginatedResponse,
 } from "@/lib/pagination";
+import type { GlossaryTerm } from "@/lib/types";
 import { getUserActivitiesPath, getUserPanelPath } from "@/lib/user-paths";
 import { GlossaryList } from "./glossary-terms/glossary-list";
 import { UserPenaltyControls } from "./user-penalty-controls";

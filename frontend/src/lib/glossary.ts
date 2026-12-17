@@ -1,12 +1,8 @@
+import "server-only";
+
 import { api } from "./api";
 import type { PaginatedResponse, PaginationMeta, PaginationParams } from "./pagination";
-
-export interface GlossaryTerm {
-  id: string;
-  slug: string;
-  term: string;
-  definition: string;
-}
+import type { GlossaryTerm } from "./types";
 
 export interface CreateGlossaryTermInput {
   term: string;

@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 
-import type { GlossaryTerm } from "@/lib/glossary";
+import type { GlossaryTerm } from "@/lib/types";
 import { deleteGlossaryTermAction, type GlossaryDeleteState } from "./actions";
 import { GlossaryEditForm } from "./glossary-edit-form";
 
