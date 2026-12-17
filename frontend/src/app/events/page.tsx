@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PaginationNav } from "@/components/pagination-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { getUpcomingEventsRequest, type EventDetail } from "@/lib/events";
 import {
   getOffset,
@@ -88,8 +89,8 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
             <>
               <ol className="mt-10 flex flex-col gap-6">
                 {events.items.map((event) => (
-                  <li key={event.id}>
-                    <article className="rounded-xl border border-border p-5">
+                  <li key={event.id} className="reveal">
+                    <SpotlightCard className="rounded-xl border border-border p-5 transition-colors hover:border-border-strong">
                       <p className="text-sm uppercase tracking-wide opacity-70">
                         {eventDateFormatter.format(new Date(event.date))}
                       </p>
@@ -130,7 +131,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
                       >
                         Ver detalle
                       </Link>
-                    </article>
+                    </SpotlightCard>
                   </li>
                 ))}
               </ol>
