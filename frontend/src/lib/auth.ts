@@ -22,3 +22,14 @@ export interface LoginFormState {
   };
   message?: string;
 }
+
+export interface RegisterInput {
+  username: string;
+  name: string;
+  password: string;
+  passwordConfirmation: string;
+}
+
+export async function registerRequest(input: RegisterInput): Promise<void> {
+  await api.post("/auth/register", input);
+}

@@ -16,6 +16,9 @@ interface SessionNavProps {
 const ctaLinkClassName =
   "inline-flex min-h-11 items-center rounded-md bg-foreground px-4 text-sm font-medium whitespace-nowrap text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
 
+const registerLinkClassName =
+  "hidden min-h-11 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:inline-flex";
+
 const logoutButtonClassName =
   "inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-60";
 
@@ -32,9 +35,14 @@ function LogoutButton() {
 export function SessionNav({ user, panelHref, logoutAction }: SessionNavProps) {
   if (!user) {
     return (
-      <Link href="/login" className={ctaLinkClassName}>
-        Iniciar sesión
-      </Link>
+      <div className="flex items-center gap-2">
+        <Link href="/register" className={registerLinkClassName}>
+          Registrarse
+        </Link>
+        <Link href="/login" className={ctaLinkClassName}>
+          Iniciar sesión
+        </Link>
+      </div>
     );
   }
 
