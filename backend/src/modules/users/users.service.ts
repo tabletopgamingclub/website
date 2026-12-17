@@ -11,7 +11,7 @@ import {
 import type { User, UserListFilter, UserSummary } from "../users/user.js";
 import type { UserRepository } from "../users/user.repository.js";
 
-export interface AdminUserWithPenalty extends UserSummary {
+export interface UserWithPenalty extends UserSummary {
   activePenalty: ActivePenaltySummary | null;
 }
 
@@ -19,12 +19,12 @@ function userNotFoundError(): AppError {
   return new AppError(404, "USER_NOT_FOUND", "El usuario no existe.");
 }
 
-export function createAdminService(users: UserRepository, penalties: PenaltiesService) {
+export function createUsersService(users: UserRepository, penalties: PenaltiesService) {
   return {
     async listUsers(
       pagination: PaginationParams,
       filter: UserListFilter = {},
-    ): Promise<PaginatedResult<AdminUserWithPenalty>> {
+    ): Promise<PaginatedResult<UserWithPenalty>> {
       const result = await users.list(pagination, filter);
 
       const items = await Promise.all(

@@ -1,16 +1,16 @@
 import type { AuthedHandler } from "../../lib/auth-route.js";
-import { adminService } from "../../container.js";
+import { usersService } from "../../container.js";
 import { parsePaginationQuery, toPaginationMeta } from "../../lib/pagination.js";
 import {
-  parseApprovalInput,
   parseChangeRoleInput,
+  parseUserStatusInput,
   parseUserStatusQuery,
-} from "./admin.validation.js";
+} from "./users.validation.js";
 
 export const getUsers: AuthedHandler = async (req, res) => {
   const pagination = parsePaginationQuery(req.query);
   const status = parseUserStatusQuery(req.query.status);
-  const result = await adminService.listUsers(pagination, { status });
+  const result = await usersService.listUsers(pagination, { status });
 
   res.status(200).json({
     users: result.items,
@@ -20,14 +20,14 @@ export const getUsers: AuthedHandler = async (req, res) => {
 
 export const changeUserRole: AuthedHandler<{ id: string }> = async (req, res) => {
   const role = parseChangeRoleInput(req.body);
-  const user = await adminService.changeUserRole(req.params.id, role);
+  const user = await usersService.changeUserRole(req.params.id, role);
 
   res.status(200).json(user);
 };
 
-export const changeUserApproval: AuthedHandler<{ id: string }> = async (req, res) => {
-  const status = parseApprovalInput(req.body);
-  const user = await adminService.changeUserStatus(req.user.userId, req.params.id, status);
+export const changeUserStatus: AuthedHandler<{ id: string }> = async (req, res) => {
+  const status = parseUserStatusInput(req.body);
+  const user = await usersService.changeUserStatus(req.user.userId, req.params.id, status);
 
   res.status(200).json(user);
 };

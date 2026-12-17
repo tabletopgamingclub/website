@@ -33,21 +33,21 @@ export const getGlossaryTerm: RequestHandler = async (req, res) => {
   const slug = parseNonEmptyStringParam(req.params.slug, "slug");
   const term = await glossaryService.getTermBySlug(slug);
 
-  res.status(200).json({ term });
+  res.status(200).json(term);
 };
 
 export const createGlossaryTerm: AuthedHandler = async (req, res) => {
   const input = parseCreateGlossaryTermInput(req.body);
   const term = await glossaryService.createTerm(input);
 
-  res.status(201).json({ term });
+  res.status(201).json(term);
 };
 
 export const proposeGlossaryTerm: AuthedHandler = async (req, res) => {
   const input = parseCreateGlossaryTermInput(req.body);
   const term = await glossaryService.proposeTerm(req.user.userId, input);
 
-  res.status(201).json({ term });
+  res.status(201).json(term);
 };
 
 export const listGlossaryProposals: AuthedHandler = async (req, res) => {
@@ -66,7 +66,7 @@ export const reviewGlossaryProposal: AuthedHandler<{ id: string }> = async (req,
   const decision = parseProposalStatus(req.body);
   const term = await glossaryService.reviewProposal(id, decision);
 
-  res.status(200).json({ term });
+  res.status(200).json(term);
 };
 
 export const updateGlossaryTerm: AuthedHandler<{ id: string }> = async (req, res) => {
@@ -74,7 +74,7 @@ export const updateGlossaryTerm: AuthedHandler<{ id: string }> = async (req, res
   const input = parseUpdateGlossaryTermInput(req.body);
   const term = await glossaryService.updateTerm(id, input);
 
-  res.status(200).json({ term });
+  res.status(200).json(term);
 };
 
 export const deleteGlossaryTerm: AuthedHandler<{ id: string }> = async (req, res) => {

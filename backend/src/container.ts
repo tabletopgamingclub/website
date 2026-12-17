@@ -4,7 +4,7 @@ import { signAccessToken } from "./lib/token/index.js";
 import { createRequireAuth } from "./middlewares/require-auth.js";
 import { createRequireAdmin } from "./middlewares/require-role.js";
 import { createActivitiesService } from "./modules/activities/activities.service.js";
-import { createAdminService } from "./modules/admin/admin.service.js";
+import { createUsersService } from "./modules/users/users.service.js";
 import { createAuthService } from "./modules/auth/auth.service.js";
 import { createEventAttendanceService } from "./modules/events/event-attendance.service.js";
 import { createEventsService } from "./modules/events/events.service.js";
@@ -34,7 +34,7 @@ export const requireAdmin = createRequireAdmin();
 export const authService = createAuthService(users, { signAccessToken });
 export const penaltiesService = createPenaltiesService(penalties, users);
 export const profileService = createProfileService(users, penaltiesService);
-export const adminService = createAdminService(users, penaltiesService);
+export const usersService = createUsersService(users, penaltiesService);
 export const eventsService = createEventsService(events);
 export const eventAttendanceService = createEventAttendanceService(eventAttendances, events);
 export const activitiesService = createActivitiesService(

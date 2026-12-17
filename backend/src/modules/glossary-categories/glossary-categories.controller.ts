@@ -14,14 +14,14 @@ export const createGlossaryCategory: AuthedHandler = async (req, res) => {
   const name = parseGlossaryCategoryName(req.body);
   const category = await glossaryCategoriesService.createCategory(name);
 
-  res.status(201).json({ category });
+  res.status(201).json(category);
 };
 
 export const renameGlossaryCategory: AuthedHandler<{ id: string }> = async (req, res) => {
   const name = parseGlossaryCategoryName(req.body);
   const category = await glossaryCategoriesService.renameCategory(req.params.id, name);
 
-  res.status(200).json({ category });
+  res.status(200).json(category);
 };
 
 export const deleteGlossaryCategory: AuthedHandler<{ id: string }> = async (req, res) => {

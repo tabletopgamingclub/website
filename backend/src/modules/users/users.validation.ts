@@ -41,7 +41,7 @@ export function parseUserStatusQuery(status: unknown): UserStatus | undefined {
   return status as UserStatus;
 }
 
-export function parseApprovalInput(body: unknown): ApprovalStatus {
+export function parseUserStatusInput(body: unknown): ApprovalStatus {
   const record = parseJsonObject(body);
   const { status } = record;
 

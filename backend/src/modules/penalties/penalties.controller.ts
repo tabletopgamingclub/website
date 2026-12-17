@@ -14,7 +14,7 @@ export const postUserPenalty: AuthedHandler<{ id: string }> = async (req, res) =
     durationDays,
   });
 
-  res.status(201).json({ penalty });
+  res.status(201).json(penalty);
 };
 
 export const deleteUserPenalty: AuthedHandler<{ id: string; penaltyId: string }> = async (

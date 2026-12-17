@@ -89,12 +89,6 @@ export class PrismaUserRepository implements UserRepository {
     return { user: toUser(credentials), passwordHash: credentials.passwordHash };
   }
 
-  async findRoleById(id: string): Promise<User["role"] | null> {
-    const user = await this.prisma.user.findUnique({ where: { id }, select: { role: true } });
-
-    return user?.role ?? null;
-  }
-
   async findAccessById(id: string): Promise<UserAccess | null> {
     const user = await this.prisma.user.findUnique({
       where: { id },

@@ -1,11 +1,7 @@
 import type { AuthedHandler } from "../../lib/auth-route.js";
 import { activitiesService } from "../../container.js";
 import { parsePaginationQuery, toPaginationMeta } from "../../lib/pagination.js";
-import {
-  parseCreateActivityInput,
-  parseLinkEventInput,
-  parseUpdateActivityInput,
-} from "./activities.validation.js";
+import { parseCreateActivityInput, parseUpdateActivityInput } from "./activities.validation.js";
 
 export const createActivity: AuthedHandler = async (req, res) => {
   const input = parseCreateActivityInput(req.body);
@@ -30,12 +26,13 @@ export const getAllActivities: AuthedHandler = async (req, res) => {
   });
 };
 
-export const linkActivityToEvent: AuthedHandler<{ activityId: string }> = async (req, res) => {
-  const eventId = parseLinkEventInput(req.body);
+export const linkActivityToEvent: AuthedHandler<{ activityId: string; eventId: string }> = async (
+  req,
+  res,
+) => {
+  await activitiesService.linkToEvent(req.user, req.params.activityId, req.params.eventId);
 
-  await activitiesService.linkToEvent(req.user, req.params.activityId, eventId);
-
-  res.status(201).json({ activityId: req.params.activityId, eventId });
+  res.status(204).end();
 };
 
 export const unlinkActivityFromEvent: AuthedHandler<{

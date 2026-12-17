@@ -125,16 +125,3 @@ export function parseUpdateActivityInput(body: unknown): UpdateActivityData {
 
   return input;
 }
-
-export function parseLinkEventInput(body: unknown): string {
-  const record = parseJsonObject(body);
-  const eventId = typeof record.eventId === "string" ? record.eventId.trim() : "";
-
-  if (eventId.length === 0) {
-    throwValidationError("Datos del vínculo inválidos.", {
-      eventId: "Elegí un evento.",
-    });
-  }
-
-  return eventId;
-}

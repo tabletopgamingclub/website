@@ -18,5 +18,5 @@ activitiesRouter.post("/", ...memberRoute(createActivity));
 activitiesRouter.get("/mine", ...memberRoute(getOwnActivities));
 activitiesRouter.patch("/:id", ...memberRoute(updateActivity));
 activitiesRouter.delete("/:id", ...memberRoute(deleteActivity));
-activitiesRouter.post("/:activityId/events", ...memberRoute(linkActivityToEvent));
+activitiesRouter.put("/:activityId/events/:eventId", ...memberRoute(linkActivityToEvent));
 activitiesRouter.delete("/:activityId/events/:eventId", ...memberRoute(unlinkActivityFromEvent));
