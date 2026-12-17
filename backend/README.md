@@ -114,6 +114,10 @@ Al arrancar, si no existe ningún usuario con rol `ADMIN`, el backend crea uno c
 | `GET`    | `/api/events/:id`                             | Detalle de un evento con sus actividades vinculadas                                         |
 | `PATCH`  | `/api/events/:id`                             | Actualiza parcialmente título, descripción o fecha de un evento (solo `ADMIN`)              |
 | `DELETE` | `/api/events/:id`                             | Elimina un evento y sus vínculos con actividades, sin borrar las actividades (solo `ADMIN`) |
+| `GET`    | `/api/events/:id/attendance`                  | Indica si el usuario autenticado está anotado al evento                                     |
+| `POST`   | `/api/events/:id/attendance`                  | Anota al usuario autenticado (`409` si ya está anotado o el evento pasó)                    |
+| `DELETE` | `/api/events/:id/attendance`                  | Desanota al usuario autenticado (`409` si el evento pasó)                                   |
+| `GET`    | `/api/events/:id/attendees`                   | Lista de anotados a un evento (solo `ADMIN`)                                                |
 
 Los listados (`/api/admin/users`, `/api/activities`, `/api/events` y `/api/glossary`) aceptan `limit` (entero entre 1 y 100, por defecto 20) y `offset` (entero mayor o igual a 0, por defecto 0). La respuesta incluye `pagination` con `limit`, `offset`, `total` y `hasMore`.
 

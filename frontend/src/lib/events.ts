@@ -29,19 +29,24 @@ export interface LinkedActivity {
 
 export interface EventDetail extends EventSummary {
   activities: LinkedActivity[];
+  attendeesCount: number;
+}
+
+export interface EventAttendee {
+  id: string;
+  name: string;
+  username: string;
+  signedUpAt: string;
 }
 
 export async function getEventsRequest(
   token: string,
   params: PaginationParams = {},
-): Promise<PaginatedResponse<EventSummary>> {
-  const response = await api.get<{ events: EventSummary[]; pagination: PaginationMeta }>(
-    "/events",
-    {
-      headers: { Authorization: `Bearer ${token}` },
-      params: { ...params, scope: "all" },
-    },
-  );
+): Promise<PaginatedResponse<EventDetail>> {
+  const response = await api.get<{ events: EventDetail[]; pagination: PaginationMeta }>("/events", {
+    headers: { Authorization: `Bearer ${token}` },
+    params: { ...params, scope: "all" },
+  });
 
   return { items: response.data.events, pagination: response.data.pagination };
 }
@@ -89,4 +94,37 @@ export async function deleteEventRequest(token: string, eventId: string): Promis
   await api.delete(`/events/${encodeURIComponent(eventId)}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
+}
+
+function authHeaders(token: string) {
+  return { headers: { Authorization: `Bearer ${token}` } };
+}
+
+export async function getEventAttendanceRequest(token: string, eventId: string): Promise<boolean> {
+  const response = await api.get<{ isAttending: boolean }>(
+    `/events/${encodeURIComponent(eventId)}/attendance`,
+    authHeaders(token),
+  );
+
+  return response.data.isAttending;
+}
+
+export async function attendEventRequest(token: string, eventId: string): Promise<void> {
+  await api.post(`/events/${encodeURIComponent(eventId)}/attendance`, {}, authHeaders(token));
+}
+
+export async function leaveEventRequest(token: string, eventId: string): Promise<void> {
+  await api.delete(`/events/${encodeURIComponent(eventId)}/attendance`, authHeaders(token));
+}
+
+export async function getEventAttendeesRequest(
+  token: string,
+  eventId: string,
+): Promise<EventAttendee[]> {
+  const response = await api.get<{ attendees: EventAttendee[] }>(
+    `/events/${encodeURIComponent(eventId)}/attendees`,
+    authHeaders(token),
+  );
+
+  return response.data.attendees;
 }

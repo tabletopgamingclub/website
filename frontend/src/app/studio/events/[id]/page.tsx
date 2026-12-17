@@ -5,7 +5,12 @@ import { notFound, redirect } from "next/navigation";
 import { BackLink } from "@/components/back-link";
 import { getOwnActivitiesRequest } from "@/lib/activities";
 import { getApiError, isUnauthorizedError } from "@/lib/api-errors";
-import { getEventRequest, type EventDetail } from "@/lib/events";
+import {
+  getEventAttendeesRequest,
+  getEventRequest,
+  type EventAttendee,
+  type EventDetail,
+} from "@/lib/events";
 import { requireSession } from "@/lib/guards";
 import type { Activity } from "@/lib/types";
 import { getUserActivitiesPath } from "@/lib/user-paths";
@@ -33,6 +38,18 @@ async function loadEvent(eventId: string): Promise<EventDetail> {
   }
 }
 
+async function loadAttendees(token: string, eventId: string): Promise<EventAttendee[]> {
+  try {
+    return await getEventAttendeesRequest(token, eventId);
+  } catch (error) {
+    if (isUnauthorizedError(error)) {
+      redirect("/login");
+    }
+
+    throw error;
+  }
+}
+
 async function loadOwnActivities(token: string): Promise<Activity[]> {
   try {
     return await getOwnActivitiesRequest(token);
@@ -52,6 +69,7 @@ export default async function StudioEventPage({ params }: PageProps<"/studio/eve
 
   const ownActivityIds = new Set(ownActivities.map((activity) => activity.id));
   const isAdmin = user.role === "ADMIN";
+  const attendees = isAdmin ? await loadAttendees(token, event.id) : [];
   const linkedActivityIds = new Set(event.activities.map((activity) => activity.id));
   const linkableActivities = ownActivities.filter(
     (activity) => !linkedActivityIds.has(activity.id),
@@ -130,6 +148,27 @@ export default async function StudioEventPage({ params }: PageProps<"/studio/eve
             <LinkActivityForm eventId={event.id} activities={linkableActivities} />
           )}
         </section>
+
+        {isAdmin ? (
+          <section>
+            <h2 className="text-lg font-semibold">Anotados ({attendees.length})</h2>
+            {attendees.length === 0 ? (
+              <p className="mt-4 text-sm opacity-70">Todavía no hay personas anotadas.</p>
+            ) : (
+              <ul className="mt-4 divide-y divide-border rounded-xl border border-border">
+                {attendees.map((attendee) => (
+                  <li
+                    key={attendee.id}
+                    className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3"
+                  >
+                    <span className="font-medium">{attendee.name}</span>
+                    <span className="text-sm opacity-70">@{attendee.username}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : null}
       </div>
     </main>
   );

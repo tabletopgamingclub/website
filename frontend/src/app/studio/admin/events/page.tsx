@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { BackLink } from "@/components/back-link";
 import { PaginationNav } from "@/components/pagination-nav";
 import { isForbiddenError, isUnauthorizedError } from "@/lib/api-errors";
-import { getEventsRequest, type EventSummary } from "@/lib/events";
+import { getEventsRequest, type EventDetail } from "@/lib/events";
 import { requireAdmin } from "@/lib/guards";
 import {
   getOffset,
@@ -31,7 +31,7 @@ const eventDateFormatter = new Intl.DateTimeFormat("es-AR", {
 });
 const createdAtFormatter = new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" });
 
-async function loadEvents(token: string, page: number): Promise<PaginatedResponse<EventSummary>> {
+async function loadEvents(token: string, page: number): Promise<PaginatedResponse<EventDetail>> {
   try {
     const result = await getEventsRequest(token, {
       limit: PAGE_SIZE,
@@ -98,6 +98,9 @@ export default async function AdminEventsPage({ searchParams }: AdminEventsPageP
                       Descripción
                     </th>
                     <th scope="col" className="px-4 py-3 font-medium">
+                      Anotados
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
                       Creado por
                     </th>
                     <th scope="col" className="px-4 py-3 font-medium">
@@ -123,6 +126,7 @@ export default async function AdminEventsPage({ searchParams }: AdminEventsPageP
                         </Link>
                       </td>
                       <td className="px-4 py-3 opacity-80">{event.description ?? "—"}</td>
+                      <td className="px-4 py-3">{event.attendeesCount}</td>
                       <td className="px-4 py-3">{event.author.name}</td>
                       <td className="px-4 py-3">
                         {createdAtFormatter.format(new Date(event.createdAt))}
