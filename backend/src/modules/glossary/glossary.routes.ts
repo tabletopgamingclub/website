@@ -5,6 +5,7 @@ import { requireAuth, requireRole } from "../../container.js";
 import {
   createGlossaryTerm,
   deleteGlossaryTerm,
+  getGlossaryTerm,
   listGlossaryProposals,
   listGlossaryTerms,
   proposeGlossaryTerm,
@@ -17,6 +18,7 @@ export const glossaryRouter = Router();
 glossaryRouter.get("/", listGlossaryTerms);
 glossaryRouter.get("/proposals", requireAuth, listGlossaryProposals);
 glossaryRouter.post("/proposals", requireAuth, proposeGlossaryTerm);
+glossaryRouter.get("/:slug", getGlossaryTerm);
 glossaryRouter.post("/", requireAuth, requireRole(ROLES.admin), createGlossaryTerm);
 glossaryRouter.patch(
   "/:id/approval",

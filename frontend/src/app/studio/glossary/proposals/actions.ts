@@ -16,12 +16,16 @@ export interface ProposalFormState {
   errors?: {
     term?: string;
     definition?: string;
+    externalUrl?: string;
+    categoryId?: string;
   };
   message?: string;
   success?: boolean;
   values?: {
     term: string;
     definition: string;
+    externalUrl: string;
+    categoryId: string;
   };
 }
 
@@ -39,13 +43,15 @@ export async function proposeGlossaryTermAction(
   const values = {
     term: readField(formData, "term").trim(),
     definition: readField(formData, "definition").trim(),
+    externalUrl: readField(formData, "externalUrl").trim(),
+    categoryId: readField(formData, "categoryId"),
   };
 
   try {
     await proposeGlossaryTermRequest(token, values);
   } catch (error) {
     const apiError = handleActionError(error, SESSION_REDIRECTS);
-    const errors = pickFieldErrors(apiError, ["term", "definition"]);
+    const errors = pickFieldErrors(apiError, ["term", "definition", "externalUrl", "categoryId"]);
 
     if (errors) {
       return { values, errors };

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { BackLink } from "@/components/back-link";
+import { getGlossaryCategoriesOrEmpty } from "@/lib/glossary-categories";
 import { requireAdmin } from "@/lib/guards";
 import { GlossaryForm } from "./glossary-form";
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 
 export default async function NewGlossaryTermPage() {
   await requireAdmin();
+  const categories = await getGlossaryCategoriesOrEmpty();
 
   return (
     <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
@@ -22,7 +24,7 @@ export default async function NewGlossaryTermPage() {
         </p>
 
         <div className="mt-8">
-          <GlossaryForm />
+          <GlossaryForm categories={categories} />
         </div>
       </section>
     </main>

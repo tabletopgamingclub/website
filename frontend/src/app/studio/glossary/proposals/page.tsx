@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
 import { getGlossaryProposalsRequest } from "@/lib/glossary";
+import { getGlossaryCategoriesOrEmpty } from "@/lib/glossary-categories";
 import { requireSession } from "@/lib/guards";
 import { isAdmin } from "@/lib/roles";
 import type { GlossaryTerm } from "@/lib/types";
@@ -31,7 +32,10 @@ export default async function GlossaryProposalsPage() {
     redirect("/studio/admin/glossary-terms/new");
   }
 
-  const proposals = await loadOwnProposals(token);
+  const [proposals, categories] = await Promise.all([
+    loadOwnProposals(token),
+    getGlossaryCategoriesOrEmpty(),
+  ]);
 
   return (
     <main id="contenido" className="flex flex-1 justify-center px-6 py-16">
@@ -45,7 +49,7 @@ export default async function GlossaryProposalsPage() {
         </p>
 
         <div className="mt-8">
-          <ProposalForm />
+          <ProposalForm categories={categories} />
         </div>
 
         <section aria-labelledby="mis-propuestas" className="mt-12">

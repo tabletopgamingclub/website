@@ -7,6 +7,8 @@ import type { GlossaryTerm } from "./types";
 export interface CreateGlossaryTermInput {
   term: string;
   definition: string;
+  externalUrl?: string;
+  categoryId?: string;
 }
 
 export type GlossaryProposalDecision = "APPROVED" | "REJECTED";
@@ -14,10 +16,17 @@ export type GlossaryProposalDecision = "APPROVED" | "REJECTED";
 export interface UpdateGlossaryTermInput {
   term?: string;
   definition?: string;
+  externalUrl?: string;
+  categoryId?: string;
+}
+
+export interface GlossarySearchParams extends PaginationParams {
+  q?: string;
+  category?: string;
 }
 
 export async function getGlossaryTermsRequest(
-  params: PaginationParams = {},
+  params: GlossarySearchParams = {},
 ): Promise<PaginatedResponse<GlossaryTerm>> {
   const response = await api.get<{ terms: GlossaryTerm[]; pagination: PaginationMeta }>(
     "/glossary",
@@ -27,6 +36,12 @@ export async function getGlossaryTermsRequest(
   );
 
   return { items: response.data.terms, pagination: response.data.pagination };
+}
+
+export async function getGlossaryTermRequest(slug: string): Promise<GlossaryTerm> {
+  const response = await api.get<{ term: GlossaryTerm }>(`/glossary/${encodeURIComponent(slug)}`);
+
+  return response.data.term;
 }
 
 export async function createGlossaryTermRequest(

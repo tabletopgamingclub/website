@@ -3,10 +3,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
+import { ExternalLink } from "@/components/external-link";
 import { PaginationNav } from "@/components/pagination-nav";
 import { getAdminUsersRequest, type AdminUser } from "@/lib/admin";
 import { isForbiddenError, isUnauthorizedError } from "@/lib/api-errors";
 import { getGlossaryProposalsRequest, getGlossaryTermsRequest } from "@/lib/glossary";
+import { getGlossaryCategoriesOrEmpty } from "@/lib/glossary-categories";
 import { requireAdmin } from "@/lib/guards";
 import {
   getOffset,
@@ -126,11 +128,12 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   const requestedRequestsPage = parsePageNumber(rawRequestsPage);
   const requestedProposalsPage = parsePageNumber(rawProposalsPage);
   const { token } = await requireAdmin();
-  const [result, requests, glossary, proposals] = await Promise.all([
+  const [result, requests, glossary, proposals, categories] = await Promise.all([
     loadUsers(token, "APPROVED", requestedPage),
     loadUsers(token, "PENDING", requestedRequestsPage),
     loadGlossary(requestedTermsPage),
     loadProposals(token, requestedProposalsPage),
+    getGlossaryCategoriesOrEmpty(),
   ]);
   const totalPages = getTotalPages(result.pagination);
   const page = Math.min(requestedPage, totalPages);
@@ -349,6 +352,9 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                     <p className="mt-2 text-sm leading-relaxed whitespace-pre-line opacity-80">
                       {proposal.definition}
                     </p>
+                    {proposal.externalUrl ? (
+                      <ExternalLink href={proposal.externalUrl} className="mt-2" />
+                    ) : null}
                     <p className="mt-3 text-xs opacity-60">
                       Propuesto
                       {proposal.proposedBy
@@ -375,12 +381,20 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         <section className="mt-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="text-2xl font-semibold">Términos del glosario</h2>
-            <Link
-              href="/studio/admin/glossary-terms/new"
-              className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
-            >
-              Nuevo término
-            </Link>
+            <div className="flex flex-wrap gap-4">
+              <Link
+                href="/studio/admin/glossary-categories"
+                className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
+              >
+                Categorías
+              </Link>
+              <Link
+                href="/studio/admin/glossary-terms/new"
+                className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
+              >
+                Nuevo término
+              </Link>
+            </div>
           </div>
 
           {glossary.failed ? (
@@ -391,7 +405,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             <p className="mt-4 text-sm opacity-70">Todavía no hay términos en el glosario.</p>
           ) : (
             <>
-              <GlossaryList terms={glossary.items} />
+              <GlossaryList terms={glossary.items} categories={categories} />
               <PaginationNav
                 pathname="/studio/admin"
                 param="termsPage"
