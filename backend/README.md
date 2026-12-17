@@ -10,6 +10,7 @@ API REST del Tabletop Gaming Club.
 - Prisma 7 con PostgreSQL y `@prisma/adapter-pg`
 - Autenticación con JWT (HS256) y contraseñas con Argon2id
 - Pino para logging
+- `ws` para WebSockets
 
 ## Requisitos
 
@@ -113,6 +114,8 @@ Al arrancar, si no existe ningún usuario con rol `ADMIN`, el backend crea uno c
 | `DELETE` | `/api/activities/:id`                         | Elimina una actividad y sus vínculos (su dueño o un `ADMIN`)                                |
 | `PUT`    | `/api/activities/:activityId/events/:eventId` | Vincula una actividad propia a un evento, idempotente (`403` si tiene sanción)              |
 | `DELETE` | `/api/activities/:activityId/events/:eventId` | Desvincula una actividad de un evento (su dueño o un `ADMIN`)                               |
+| `POST`   | `/api/realtime/tickets`                       | Pase de un solo uso para abrir la conexión de tiempo real (con sesión)                      |
+| `GET`    | `/api/realtime/presence`                      | Quiénes están conectados (solo `ADMIN`)                                                     |
 | `GET`    | `/api/events`                                 | Próximos eventos con sus actividades (`?scope=all` incluye los pasados)                     |
 | `POST`   | `/api/events`                                 | Crea un evento (solo `ADMIN`)                                                               |
 | `GET`    | `/api/events/:id`                             | Detalle de un evento con sus actividades vinculadas                                         |
@@ -148,6 +151,25 @@ Una actividad puede vincular hasta 10 términos publicados del glosario con `glo
 ### Límite de intentos de inicio de sesión
 
 `POST /api/auth/login` permite hasta 10 intentos fallidos por IP cada 15 minutos. Los inicios de sesión exitosos no cuentan para el límite. Al superarlo responde `429 TOO_MANY_REQUESTS` con las cabeceras estándar `RateLimit-*` y `Retry-After`.
+
+### Tiempo real
+
+El servidor acepta conexiones WebSocket en `ws://<host>/ws`, montadas sobre el mismo servidor HTTP que la API.
+
+- **Autenticación:** el navegador no tiene el token de sesión, así que primero se pide un pase con `POST /api/realtime/tickets` (con `Authorization: Bearer`). La respuesta es `201 { "ticket", "expiresIn" }`: el pase vale 30 segundos y sirve una sola vez. Después se abre la conexión con `/ws?ticket=<pase>`.
+- **Conexión anónima:** sin `ticket`, la conexión se acepta igual pero solo recibe mensajes públicos. Un pase inválido, vencido o ya usado se rechaza con `401`.
+- **Origen:** si el navegador envía `Origin`, tiene que estar en `CORS_ORIGIN`; si no, se rechaza con `403`.
+- **Mensajes:** JSON con la forma `{ "type": "...", ... }`. Al conectarse, el servidor envía `{ "type": "ready", "authenticated": true | false }`. El cliente no necesita enviar mensajes; los que superen 1 KB cierran la conexión.
+- **Heartbeat:** el servidor envía `ping` cada 30 segundos y cierra las conexiones que no respondieron al anterior.
+- **Cambio de rol:** al cambiar el rol de un usuario se cierran sus conexiones con el código `4001`, para que el cliente se reconecte con un pase nuevo.
+
+Mensajes que envía el servidor:
+
+- `{ "type": "presence", "count" }` a toda conexión autenticada: cuántas personas están conectadas. Varias pestañas de la misma persona cuentan una vez y las conexiones anónimas no cuentan. Al cerrarse la última conexión de alguien se esperan 5 segundos antes de descontarlo, para que una recarga no lo haga parpadear.
+- `{ "type": "presence:users", "users": [{ "id", "name", "username" }] }` solo a administradores: quiénes están conectados, ordenados por nombre. `GET /api/realtime/presence` (solo `ADMIN`) devuelve lo mismo junto con `count`, para mostrarlo antes de que abra la conexión.
+- `{ "type": "attendance", "eventId", "count" }` a todas las conexiones, anónimas incluidas, cada vez que alguien se anota a un evento o se da de baja. Solo viaja la cantidad, nunca quién.
+
+Las conexiones se guardan en memoria, así que esto funciona con una sola instancia del backend.
 
 ## Scripts
 

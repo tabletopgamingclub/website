@@ -3,6 +3,7 @@ import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js"
 import type { UserRole } from "../../lib/roles.js";
 import { USER_STATUSES, type UserStatus } from "../../lib/user-status.js";
 import type { ActivePenaltySummary, PenaltiesService } from "../penalties/penalties.service.js";
+import type { RealtimeHub } from "../realtime/realtime-hub.js";
 import {
   LastAdminError,
   RoleChangeConflictError,
@@ -19,7 +20,11 @@ function userNotFoundError(): AppError {
   return new AppError(404, "USER_NOT_FOUND", "El usuario no existe.");
 }
 
-export function createUsersService(users: UserRepository, penalties: PenaltiesService) {
+export function createUsersService(
+  users: UserRepository,
+  penalties: PenaltiesService,
+  realtime: Pick<RealtimeHub, "disconnectUser">,
+) {
   return {
     async listUsers(
       pagination: PaginationParams,
@@ -39,7 +44,11 @@ export function createUsersService(users: UserRepository, penalties: PenaltiesSe
 
     async changeUserRole(userId: string, role: UserRole): Promise<User> {
       try {
-        return await users.changeRole(userId, role);
+        const user = await users.changeRole(userId, role);
+
+        realtime.disconnectUser(userId);
+
+        return user;
       } catch (error) {
         if (error instanceof UserNotFoundError) {
           throw userNotFoundError();

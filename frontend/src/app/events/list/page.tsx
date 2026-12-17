@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PageHeader, PageShell } from "@/components/ui/page-shell";
 import { PaginationNav } from "@/components/pagination-nav";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
-import { formatAttendeesCount } from "@/features/events/event-attendance";
+import { LiveAttendeesCount } from "@/features/realtime/components/live-attendees-count";
 import { getUpcomingEventsRequest } from "@/features/events/api";
 import {
   getOffset,
@@ -76,7 +76,7 @@ export default async function EventsListPage({ searchParams }: EventsPageProps) 
                     ) : null}
 
                     <p className="mt-3 text-sm font-medium">
-                      {formatAttendeesCount(event.attendeesCount)}
+                      <LiveAttendeesCount eventId={event.id} initialCount={event.attendeesCount} />
                     </p>
 
                     <h3 className="mt-4 text-sm font-medium">Actividades</h3>
