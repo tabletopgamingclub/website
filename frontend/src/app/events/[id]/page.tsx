@@ -5,7 +5,8 @@ import { BackLink } from "@/components/back-link";
 import { ButtonLink } from "@/components/ui/button";
 import { GlossaryTermChips } from "@/features/glossary/components/glossary-term-chips";
 import { getApiError } from "@/lib/api/errors";
-import { formatAttendeesCount, isPastEventDate } from "@/features/events/event-attendance";
+import { isPastEventDate } from "@/features/events/event-attendance";
+import { LiveAttendeesCount } from "@/features/realtime/components/live-attendees-count";
 import {
   getEventAttendanceRequest,
   getEventRequest,
@@ -71,7 +72,9 @@ export default async function EventDetailPage({ params }: PageProps<"/events/[id
           ) : null}
           <p className="mt-4 text-sm opacity-70">Organiza: {event.author.name}</p>
           <section aria-label="Asistencia" className="mt-6 rounded-xl border border-border p-4">
-            <p className="text-sm font-medium">{formatAttendeesCount(event.attendeesCount)}</p>
+            <p className="text-sm font-medium">
+              <LiveAttendeesCount eventId={event.id} initialCount={event.attendeesCount} />
+            </p>
             {isPast ? (
               <p className="mt-2 text-sm opacity-70">Este evento ya pasó.</p>
             ) : user ? (

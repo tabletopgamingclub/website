@@ -9,7 +9,7 @@ import {
   WEEKDAYS,
   type CalendarMonth,
 } from "@/features/events/calendar";
-import { formatAttendeesCount } from "@/features/events/event-attendance";
+import { LiveAttendeesCount } from "@/features/realtime/components/live-attendees-count";
 import type { EventDetail } from "@/features/events/api";
 
 interface EventCalendarProps {
@@ -143,9 +143,11 @@ export function EventCalendar({ month, currentMonth, today, events }: EventCalen
                             >
                               <span className="block truncate font-medium">{event.title}</span>
                               <span className="block truncate opacity-85">
-                                {event.attendeesCount === 1
-                                  ? "1 anotado"
-                                  : `${event.attendeesCount} anotados`}
+                                <LiveAttendeesCount
+                                  eventId={event.id}
+                                  initialCount={event.attendeesCount}
+                                  variant="short"
+                                />
                               </span>
                             </Link>
                           </li>
@@ -178,7 +180,7 @@ export function EventCalendar({ month, currentMonth, today, events }: EventCalen
                 </time>
                 <span className="mt-1 block text-lg font-semibold">{event.title}</span>
                 <span className="mt-1 block text-sm opacity-80">
-                  {formatAttendeesCount(event.attendeesCount)}
+                  <LiveAttendeesCount eventId={event.id} initialCount={event.attendeesCount} />
                 </span>
               </Link>
             </li>

@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { getCurrentUser } from "@/features/auth/session";
+import { RealtimeProvider } from "@/features/realtime/realtime-provider";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -21,7 +23,9 @@ export const metadata: Metadata = {
   description: "Gestión de miembros, juegos, reservas y actividades del club.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const user = await getCurrentUser();
+
   return (
     <html
       lang="es"
@@ -38,9 +42,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Saltar al contenido
         </a>
-        <SiteHeader />
-        {children}
-        <SiteFooter />
+        <RealtimeProvider isAuthenticated={user !== null}>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+        </RealtimeProvider>
       </body>
     </html>
   );
