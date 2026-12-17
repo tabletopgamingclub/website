@@ -3,17 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-<<<<<<< HEAD:frontend/src/app/studio/activities/actions.ts
-import { createActivityRequest } from "@/lib/activities";
-import { getApiError } from "@/lib/api-errors";
-=======
 import {
   createActivityRequest,
   deleteActivityRequest,
-  getApiError,
   updateActivityRequest,
-} from "@/lib/backend";
->>>>>>> 6841d13 (feat(activities): editar y eliminar actividades propias (US-11)):frontend/src/app/profile/activities/actions.ts
+} from "@/lib/activities";
+import { getApiError } from "@/lib/api-errors";
 import { getSessionToken } from "@/lib/session";
 
 export interface ActivityFormState {
@@ -139,7 +134,7 @@ export async function updateActivityAction(
     };
   }
 
-  revalidatePath("/profile/activities");
+  revalidatePath("/studio/activities");
   revalidatePath("/events");
 
   return { success: true };
@@ -173,7 +168,7 @@ export async function deleteActivityAction(
     return { error: "No se pudo eliminar la actividad. Intentá de nuevo en unos minutos." };
   }
 
-  revalidatePath("/profile/activities");
+  revalidatePath("/studio/activities");
   revalidatePath("/events");
 
   return { success: true };

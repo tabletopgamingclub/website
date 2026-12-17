@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 
-import type { Activity } from "@/lib/backend";
+import type { Activity } from "@/lib/types";
 import {
   deleteActivityAction,
   updateActivityAction,
