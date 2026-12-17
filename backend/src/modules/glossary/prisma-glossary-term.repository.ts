@@ -8,6 +8,8 @@ import {
 import type {
   CreateGlossaryTermData,
   GlossaryTerm,
+  GlossaryTermFilter,
+  GlossaryTermStatus,
   UpdateGlossaryTermData,
 } from "./glossary-term.js";
 import type { GlossaryTermRepository } from "./glossary-term.repository.js";
@@ -19,8 +21,10 @@ interface GlossaryTermRow {
   slug: string;
   term: string;
   definition: string;
+  status: GlossaryTermStatus;
   createdAt: Date;
   updatedAt: Date;
+  proposedBy: { id: string; name: string; username: string } | null;
 }
 
 const GLOSSARY_TERM_SELECT = {
@@ -28,8 +32,10 @@ const GLOSSARY_TERM_SELECT = {
   slug: true,
   term: true,
   definition: true,
+  status: true,
   createdAt: true,
   updatedAt: true,
+  proposedBy: { select: { id: true, name: true, username: true } },
 } as const;
 
 function toGlossaryTerm(row: GlossaryTermRow): GlossaryTerm {
@@ -38,6 +44,8 @@ function toGlossaryTerm(row: GlossaryTermRow): GlossaryTerm {
     slug: row.slug,
     term: row.term,
     definition: row.definition,
+    status: row.status,
+    proposedBy: row.proposedBy,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -54,15 +62,23 @@ function isRecordNotFound(error: unknown): boolean {
 export class PrismaGlossaryTermRepository implements GlossaryTermRepository {
   constructor(private readonly prisma: GlossaryTermClient) {}
 
-  async list(pagination: PaginationParams): Promise<PaginatedResult<GlossaryTerm>> {
+  async list(
+    filter: GlossaryTermFilter,
+    pagination: PaginationParams,
+  ): Promise<PaginatedResult<GlossaryTerm>> {
+    const where = { status: filter.status, proposedById: filter.proposedById };
     const [rows, total] = await Promise.all([
       this.prisma.glossaryTerm.findMany({
+        where,
         select: GLOSSARY_TERM_SELECT,
-        orderBy: [{ slug: "asc" }, { id: "asc" }],
+        orderBy:
+          filter.status === "PENDING"
+            ? [{ createdAt: "asc" }, { id: "asc" }]
+            : [{ slug: "asc" }, { id: "asc" }],
         take: pagination.limit,
         skip: pagination.offset,
       }),
-      this.prisma.glossaryTerm.count(),
+      this.prisma.glossaryTerm.count({ where }),
     ]);
 
     return { items: rows.map(toGlossaryTerm), total };
@@ -103,6 +119,8 @@ export class PrismaGlossaryTermRepository implements GlossaryTermRepository {
           term: data.term,
           normalizedTerm: data.normalizedTerm,
           definition: data.definition,
+          status: data.status,
+          proposedById: data.proposedById,
         },
         select: GLOSSARY_TERM_SELECT,
       });

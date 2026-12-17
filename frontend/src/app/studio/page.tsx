@@ -66,7 +66,11 @@ export default async function UserPanelPage() {
               <Link href="/studio/admin" className={secondaryLinkClassName}>
                 Panel de administración
               </Link>
-            ) : null}
+            ) : (
+              <Link href="/studio/glossary/proposals" className={secondaryLinkClassName}>
+                Proponer un término
+              </Link>
+            )}
           </div>
 
           <div className="mt-6 border-t border-border pt-6">

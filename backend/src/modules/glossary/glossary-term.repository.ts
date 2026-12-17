@@ -2,11 +2,15 @@ import type { PaginatedResult, PaginationParams } from "../../lib/pagination.js"
 import type {
   CreateGlossaryTermData,
   GlossaryTerm,
+  GlossaryTermFilter,
   UpdateGlossaryTermData,
 } from "./glossary-term.js";
 
 export interface GlossaryTermRepository {
-  list(pagination: PaginationParams): Promise<PaginatedResult<GlossaryTerm>>;
+  list(
+    filter: GlossaryTermFilter,
+    pagination: PaginationParams,
+  ): Promise<PaginatedResult<GlossaryTerm>>;
   findById(id: string): Promise<GlossaryTerm | null>;
   findByNormalizedTerm(normalizedTerm: string): Promise<GlossaryTerm | null>;
   findBySlug(slug: string): Promise<GlossaryTerm | null>;

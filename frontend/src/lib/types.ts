@@ -24,11 +24,16 @@ export interface ActivityWithOwner extends Activity {
   owner: ActivityOwner;
 }
 
+export type GlossaryTermStatus = "PENDING" | "APPROVED";
+
 export interface GlossaryTerm {
   id: string;
   slug: string;
   term: string;
   definition: string;
+  status: GlossaryTermStatus;
+  proposedBy: { id: string; name: string; username: string } | null;
+  createdAt: string;
 }
 
 export interface RegisterFormState {

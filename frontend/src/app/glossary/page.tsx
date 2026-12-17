@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { BackLink } from "@/components/back-link";
 import { PaginationNav } from "@/components/pagination-nav";
@@ -10,6 +11,8 @@ import {
   parsePageNumber,
   type PaginatedResponse,
 } from "@/lib/pagination";
+import { isAdmin } from "@/lib/roles";
+import { getCurrentUser } from "@/lib/session";
 import type { GlossaryTerm } from "@/lib/types";
 import { GlossaryList } from "./glossary-list";
 
@@ -48,7 +51,7 @@ async function loadGlossary(page: number): Promise<GlossaryData> {
 export default async function GlossaryPage({ searchParams }: GlossaryPageProps) {
   const { page: rawPage } = await searchParams;
   const requestedPage = parsePageNumber(rawPage);
-  const glossary = await loadGlossary(requestedPage);
+  const [glossary, user] = await Promise.all([loadGlossary(requestedPage), getCurrentUser()]);
   const totalPages = getTotalPages(glossary.pagination);
   const page = Math.min(requestedPage, totalPages);
 
@@ -61,6 +64,14 @@ export default async function GlossaryPage({ searchParams }: GlossaryPageProps) 
         <p className="mt-3 max-w-2xl text-base leading-relaxed opacity-70">
           Términos que usamos en el club, con su definición y un enlace directo a cada uno.
         </p>
+        {user ? (
+          <Link
+            href={isAdmin(user) ? "/studio/admin/glossary-terms/new" : "/studio/glossary/proposals"}
+            className="mt-6 inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {isAdmin(user) ? "Agregar un término" : "Proponer un término"}
+          </Link>
+        ) : null}
 
         <section aria-labelledby="terminos" className="mt-10">
           <h2 id="terminos" className="text-lg font-semibold">

@@ -1,11 +1,22 @@
-model GlossaryTerm {
-  id             String   @id @default(uuid())
-  slug           String   @unique
-  term           String   @unique
-  normalizedTerm String   @unique @map("normalized_term")
-  definition     String
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+enum GlossaryTermStatus {
+  PENDING
+  APPROVED
+}
 
+model GlossaryTerm {
+  id             String             @id @default(uuid())
+  slug           String             @unique
+  term           String             @unique
+  normalizedTerm String             @unique @map("normalized_term")
+  definition     String
+  status         GlossaryTermStatus @default(APPROVED)
+  proposedById   String?            @map("proposed_by_id")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+
+  proposedBy User? @relation(fields: [proposedById], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([proposedById])
   @@map("glossary_terms")
 }

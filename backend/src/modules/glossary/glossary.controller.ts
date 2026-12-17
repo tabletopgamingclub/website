@@ -5,6 +5,7 @@ import { AppError } from "../../errors/app-error.js";
 import { parsePaginationQuery, toPaginationMeta } from "../../lib/pagination.js";
 import {
   parseCreateGlossaryTermInput,
+  parseProposalDecision,
   parseUpdateGlossaryTermInput,
 } from "./glossary.validation.js";
 
@@ -31,6 +32,46 @@ export const createGlossaryTerm: RequestHandler = async (req, res) => {
   const term = await glossaryService.createTerm(input);
 
   res.status(201).json({ term });
+};
+
+function requireUserId(userId: string | undefined): string {
+  if (!userId) {
+    throw new AppError(401, "UNAUTHORIZED", "Se requiere autenticación.");
+  }
+
+  return userId;
+}
+
+export const proposeGlossaryTerm: RequestHandler = async (req, res) => {
+  const userId = requireUserId(req.user?.userId);
+  const input = parseCreateGlossaryTermInput(req.body);
+  const term = await glossaryService.proposeTerm(userId, input);
+
+  res.status(201).json({ term });
+};
+
+export const listGlossaryProposals: RequestHandler = async (req, res) => {
+  const userId = requireUserId(req.user?.userId);
+  const pagination = parsePaginationQuery(req.query);
+  const result = await glossaryService.listProposals(userId, pagination);
+
+  res.status(200).json({
+    terms: result.items,
+    pagination: toPaginationMeta(pagination, result.total),
+  });
+};
+
+export const reviewGlossaryProposal: RequestHandler = async (req, res) => {
+  const id = requireStringParam(req.params.id, "id");
+  const decision = parseProposalDecision(req.body);
+  const term = await glossaryService.reviewProposal(id, decision);
+
+  if (!term) {
+    res.status(204).send();
+    return;
+  }
+
+  res.status(200).json({ term });
 };
 
 export const updateGlossaryTerm: RequestHandler = async (req, res) => {

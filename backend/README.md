@@ -127,6 +127,10 @@ Los listados (`/api/admin/users`, `/api/activities`, `/api/events` y `/api/gloss
 
 Una cuenta creada con `POST /api/auth/register` queda en estado `PENDING` con rol `MEMBER` y no puede iniciar sesión hasta que un `ADMIN` la apruebe con `PATCH /api/admin/users/:id/approval` (`{ "status": "APPROVED" | "REJECTED" }`). El login responde `403 ACCOUNT_PENDING` o `403 ACCOUNT_REJECTED` según el estado, y las rutas protegidas responden `401 ACCOUNT_NOT_APPROVED` si una cuenta deja de estar aprobada aunque tenga un token vigente. Un administrador no puede cambiar el estado de su propia cuenta.
 
+### Propuestas de términos del glosario
+
+Cualquier miembro con sesión puede proponer un término con `POST /api/glossary/proposals` (`{ "term", "definition" }`). La propuesta queda en estado `PENDING` y no aparece en `GET /api/glossary` hasta que un `ADMIN` la revise con `PATCH /api/glossary/:id/approval` (`{ "status": "APPROVED" | "REJECTED" }`): aprobarla la publica y rechazarla la elimina. `GET /api/glossary/proposals` lista las propuestas pendientes: un `ADMIN` ve todas y un miembro solo las suyas. Un término propuesto ocupa su nombre, así que proponerlo otra vez responde `409 TERM_ALREADY_PROPOSED`. Los términos que crea un `ADMIN` con `POST /api/glossary` se publican directamente.
+
 ## Scripts
 
 | Comando                | Acción                                     |

@@ -1,8 +1,18 @@
+export type GlossaryTermStatus = "PENDING" | "APPROVED";
+
+export interface GlossaryTermProposer {
+  id: string;
+  name: string;
+  username: string;
+}
+
 export interface GlossaryTerm {
   id: string;
   slug: string;
   term: string;
   definition: string;
+  status: GlossaryTermStatus;
+  proposedBy: GlossaryTermProposer | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -17,6 +27,8 @@ export interface CreateGlossaryTermData {
   term: string;
   normalizedTerm: string;
   definition: string;
+  status: GlossaryTermStatus;
+  proposedById?: string;
 }
 
 export interface UpdateGlossaryTermInput {
@@ -29,4 +41,12 @@ export interface UpdateGlossaryTermData {
   term?: string;
   normalizedTerm?: string;
   definition?: string;
+  status?: GlossaryTermStatus;
 }
+
+export interface GlossaryTermFilter {
+  status: GlossaryTermStatus;
+  proposedById?: string;
+}
+
+export type GlossaryProposalDecision = "APPROVED" | "REJECTED";
